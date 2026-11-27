@@ -1,19 +1,27 @@
 # Shelly Detached Switch v2 - Pilot Acceptance
 
-This document records Game Room pilot acceptance evidence, rollout acceptance criteria, and remaining deferred/optional test procedures for the Shelly detached-switch + HA-confirmation v2 design.
+This document records final Game Room and Master Bedroom acceptance evidence, rollout acceptance criteria, canonical v2 promotion status, and remaining deferred/optional test procedures for the Shelly detached-switch + HA-confirmation v2 design.
 
 ## Rollout acceptance decision
 
-**Game Room v2 pilot: ACCEPTED for rollout.**
+**Final decision: ACCEPTED for release to `main`.**
 
-The required pilot evidence for normal smart-light operation, external control compatibility, controlled no-confirm fallback behavior, and recovery has passed. Remaining unexecuted tests are **deferred or optional/nonblocking** and are **not marked as passed**. They may be validated during naturally occurring outages or future maintenance.
+- **Game Room deployment: ACCEPTED.** Required pilot evidence for normal smart-light operation, external control compatibility, controlled no-confirm fallback behavior, and recovery passed.
+- **Master Bedroom deployment: ACCEPTED.** Migration to canonical v2 completed; normal-operation HA integration and confirmation behavior verified.
+- **Canonical v2 blueprint promotion: COMPLETE.** Both automations are enabled and reference `Seroph386/Shelly-detached-switch.yaml`.
+- **Combined normal-operation testing: 31/31 successful confirmations** with zero unexpected relay power cuts.
+- **Shared local fallback implementation:** validated in Game Room.
+- **Master Bedroom-specific fallback testing:** not performed; nonblocking. Shared implementation validation plus Master Bedroom normal-operation verification are accepted.
+- **Temporary pilot blueprint cleanup:** deferred; nonblocking. `Seroph386/Shelly-detached-switch-v2-pilot.yaml` is retained because Home Assistant reports `Blueprint in use` despite verified absence of configuration references and a successful automation reload.
+
+Unexecuted tests remain **deferred or optional/nonblocking** and are **not marked as passed**. They may be validated during naturally occurring outages or future maintenance.
 
 ## Scope and guardrails
 
 - **Baseline implementation commit (tested):** `98e1e13192cd58eaba489a821cc8ef7221652406` (`devl`, not merged to `main`).
 - **Architecture unchanged:** Shelly fallback is relay-state based (not wall-switch/requested-light-state/direction-aware). No automatic fixture recovery/power restoration. No extra HA dependencies for local switch operation.
 - **Canonical defaults unchanged:** HA `confirm_timeout_seconds=5`, Shelly `TIMEOUT_MS=8000`.
-- **Live changes:** No JavaScript, blueprint, canonical timeout defaults, live HA configuration, or Shelly devices modified by this documentation update. No automations reloaded, no Master Bedroom migration, no merge to `main`.
+- **Live changes for this documentation update:** No JavaScript, blueprint implementation, canonical timeout defaults, live HA configuration, Shelly devices, automations, or internal storage modified. No additional reloads, restarts, reboots, or merge to `main`. Rollback backups are preserved.
 
 ## Measurement note
 
@@ -29,12 +37,15 @@ The required pilot evidence for normal smart-light operation, external control c
 | Controlled independent fallback (temporary automation disable) | **Completed - PASS** | 3/3 successful power cycles without HA confirmation. Average HA-observed OFF latency **8.131s**; average restoration latency **52ms**. Zero HA confirmations. |
 | Recovery after reenabling Game Room automation | **Completed - PASS** | 11/11 successful smart-light operations and confirmations after re-enable. Zero relay power cuts; responsiveness `Available` throughout. |
 | Rapid switching with HA available | **Completed - PASS** | Multiple physical interactions occurred within the eight-second fallback window during recovery validation without unintended relay power cuts. |
+| Master Bedroom migration to canonical v2 blueprint | **Completed - ACCEPTED** | `automation.master_bedroom_shelly_detached_switch` is enabled and uses `Seroph386/Shelly-detached-switch.yaml`; normal-operation HA integration and confirmation behavior verified. |
+| Master Bedroom-specific controlled fallback | **Not performed - Nonblocking** | Shared local fallback implementation validated in Game Room. Master Bedroom normal-operation verification accepted. Do not mark as passed. |
+| Temporary pilot blueprint cleanup | **Deferred - Nonblocking** | `Seroph386/Shelly-detached-switch-v2-pilot.yaml` retained: HA reports `Blueprint in use` despite no config references found and a successful automation reload. No guard bypass attempted. |
 | Rapid switching without HA confirmation | **Optional - Nonblocking** | Not executed. Sub-timeout coalescing may be validated during naturally occurring outages or future maintenance. Do not mark as passed. |
 | Complete HA outage testing | **Deferred - Not required for rollout acceptance** | Not executed. Deferred due to disruption of the household's HA environment. May be validated during naturally occurring outages or future maintenance. Do not mark as passed. |
 | Shelly reboot and automatic script startup | **Deferred - Not required for rollout acceptance** | Not executed. Deferred due to disruption associated with power cycling the circuit. May be validated during naturally occurring outages or future maintenance. Do not mark as passed. |
 | Shorter fallback timeout tuning (`confirm_timeout_seconds=2`, `TIMEOUT_MS=4000`) | **Optional - Nonblocking** | Not executed. Do not apply to canonical defaults until additional reliable testing establishes timing. |
 
-**Combined normal-operation results (initial pilot + recovery):** **15/15** successful confirmations; confirmation latency range **103-1029 ms** (HA entity-state). The 1.029-second confirmation demonstrates the risk of the original 1000 ms Shelly fallback timeout and supports keeping the conservative canonical defaults.
+**Combined normal-operation results (Game Room initial pilot + recovery + Master Bedroom verification):** **31/31** successful confirmations with zero unexpected relay power cuts. Game Room confirmation latency range **103-1029 ms** (HA entity-state). The 1.029-second confirmation demonstrates the risk of the original 1000 ms Shelly fallback timeout and supports keeping the conservative canonical defaults.
 
 ## Completed evidence
 
@@ -188,6 +199,36 @@ This combines deferred/optional tests A, C, and recovery validation. Run only in
 - HA-observed latency calculations labeled as entity-state timing.
 - Any errors from HA Core/Shelly/Govee logs.
 - Explicit pass/fail per phase. Do not mark unexecuted tests as passed.
+
+## Final merge summary for `main`
+
+**Release readiness: READY.** No blocking acceptance defects remain. `main` has not been merged by this documentation update.
+
+### Accepted scope
+
+- Game Room deployment: **ACCEPTED**.
+- Master Bedroom deployment: **ACCEPTED**.
+- Canonical v2 blueprint promotion: **COMPLETE**; both automations are enabled and reference `Seroph386/Shelly-detached-switch.yaml`.
+- Combined normal-operation testing: **31/31** successful confirmations with zero unexpected relay power cuts.
+- Shared local fallback implementation: **validated in Game Room**.
+- Master Bedroom-specific fallback testing: **not performed**; nonblocking and not marked as passed.
+- Temporary pilot blueprint cleanup: **deferred**; nonblocking. `Seroph386/Shelly-detached-switch-v2-pilot.yaml` remains present because Home Assistant reports `Blueprint in use` despite verified absence of config references and a successful automation reload. No deletion guard bypass was attempted.
+
+### Verification performed for final acceptance
+
+- No configuration references to the temporary pilot blueprint were found.
+- `homeassistant_validate_config` returned `valid`.
+- Both Shelly automations remain enabled and use the canonical v2 blueprint:
+  - `automation.game_room_shelly_detached_switch_smart_light_event_confirm`
+  - `automation.master_bedroom_shelly_detached_switch`
+- Existing rollback backups were preserved; no backups were deleted, replaced, or expired by this work.
+- No JavaScript, blueprint implementation, canonical timeout defaults, Shelly devices, internal storage, or live HA configuration were modified during final documentation preparation. No additional reloads, restarts, or device reboots were performed.
+
+### Merge notes
+
+- Merge the documentation commit from `devl` to `main`; the tested implementation baseline remains `98e1e13192cd58eaba489a821cc8ef7221652406`.
+- Deferred/optional tests remain documented as unexecuted and nonblocking; they must not be represented as passed.
+- If post-merge validation is needed, use the preserved rollback backups and restore the prior documentation/config state. No implementation rollback is indicated by the acceptance evidence.
 
 ## Separate workstream
 
