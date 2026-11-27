@@ -1,51 +1,178 @@
 blueprint:
-  name: Shelly Detached Switch Smart Light (Event Confirm)
-  description: Toggle a light from a Shelly detached input and confirm only if the light state changed.
-  domain: automation
+  name: Shelly Detached Switch Smart Light v2 (Confirm + Relay Fallback)
+  description: >
+    Control a smart light from a Shelly detached binary sensor input.
+    Home Assistant sends confirmation only when the smart-light path is
+    responsive and the expected state is observed. The Shelly script handles
+    local relay fallback based on relay state. This blueprint does not perform
+    direction-aware relay fallback, automatic power restoration, or fixture
+    recovery.
 
+    Pair with Shelly-detached-fallback.js. Shelly TIMEOUT_MS must be greater
+    than HA confirm_timeout_seconds plus HA trigger/service execution/state
+    update/confirm/network latency.
+  domain: automation
   input:
     switch_input:
       name: Shelly Input Sensor
+      description: Detached Shelly input binary sensor.
       selector:
         entity:
-          domain: binary_sensor
-
+          domain:
+            - binary_sensor
+          multiple: false
+          reorder: false
     light_target:
       name: Light
+      description: >
+        Smart light entity to control. For fan lights, use the light entity,
+        not the fan entity.
       selector:
         entity:
-          domain: light
-
+          domain:
+            - light
+          multiple: false
+          reorder: false
     confirm_switch:
       name: Shelly Confirm Switch
+      description: >
+        Switch entity mapped to the Shelly virtual confirm boolean. HA turns
+        this ON only after observed smart-light success.
       selector:
         entity:
-          domain: switch
+          domain:
+            - switch
+          multiple: false
+          reorder: false
+    confirm_timeout_seconds:
+      name: Confirm timeout (seconds)
+      description: >
+        Time to wait for the smart light to reach the expected state after HA
+        sends the command. Shelly TIMEOUT_MS must also cover HA
+        trigger/service-call execution latency and network delay.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 20
+          step: 1
+          mode: slider
+          unit_of_measurement: s
+    responsiveness_entity:
+      name: Optional responsiveness entity
+      description: >
+        Optional health/status entity (for example a Govee status sensor). If
+        this entity is unresponsive, HA will not confirm, including when the
+        light already appears in the expected state.
+      default: ""
+      selector:
+        entity:
+          multiple: false
+          reorder: false
 
+  source_url: https://github.com/Seroph386/igethomeassistant/blob/devl/shelly-mini-automation/Shelly-detached-switch.yaml
 
-trigger:
-  - platform: state
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
     entity_id: !input switch_input
-
+    from: "off"
+    to: "on"
+    id: input_on
+  - trigger: state
+    entity_id: !input switch_input
+    from: "on"
+    to: "off"
+    id: input_off
 
 variables:
   light_entity: !input light_target
+  responsiveness_entity_id: !input responsiveness_entity
+  responsiveness_entity_provided: >-
+    {{ responsiveness_entity_id is string
+       and responsiveness_entity_id | length > 0
+       and responsiveness_entity_id not in ['None', 'none', 'null', 'unknown', 'unavailable'] }}
+  light_is_responsive: >-
+    {{ states(light_entity) not in ['unknown', 'unavailable', 'none', 'None'] }}
+  status_is_responsive: >-
+    {% if not responsiveness_entity_provided %}
+      true
+    {% else %}
+      {% set s = states(responsiveness_entity_id) %}
+      {{ s not in ['unknown', 'unavailable', 'none', 'None', 'missing', 'Missing'] }}
+    {% endif %}
+  smart_path_responsive: "{{ light_is_responsive and status_is_responsive }}"
   initial_state: "{{ states(light_entity) }}"
+  expected_state: >-
+    {% if initial_state == 'on' %}
+      off
+    {% elif initial_state == 'off' %}
+      on
+    {% else %}
+      unknown
+    {% endif %}
 
+actions:
+  # Responsiveness is evaluated before any confirm, including already-correct state.
+  - if:
+      - condition: template
+        value_template: "{{ not smart_path_responsive }}"
+    then:
+      - stop: Smart path unresponsive; no HA confirm sent so Shelly relay fallback can act.
 
-action:
+  - if:
+      - condition: template
+        value_template: "{{ expected_state == 'unknown' }}"
+    then:
+      - stop: Light state unknown/unavailable; no HA confirm sent.
 
-  - service: light.toggle
-    target:
-      entity_id: !input light_target
+  # Confirm only after responsiveness checks pass.
+  - if:
+      - condition: template
+        value_template: "{{ is_state(light_entity, expected_state) }}"
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: !input confirm_switch
+      - stop: Light already in expected responsive state; confirmation sent.
 
-  - wait_template: "{{ states(light_entity) != initial_state }}"
-    timeout: "00:00:02"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ expected_state == 'on' }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: !input light_target
+      - conditions:
+          - condition: template
+            value_template: "{{ expected_state == 'off' }}"
+        sequence:
+          - action: light.turn_off
+            target:
+              entity_id: !input light_target
+
+  - wait_template: "{{ is_state(light_entity, expected_state) }}"
+    timeout:
+      seconds: !input confirm_timeout_seconds
     continue_on_timeout: false
 
-  - service: switch.turn_on
-    target:
-      entity_id: !input confirm_switch
-
-
-mode: restart
+  # Fresh responsiveness check immediately before confirming after wait.
+  - if:
+      - condition: template
+        value_template: >-
+          {% set light_ok = states(light_entity) not in ['unknown', 'unavailable', 'none', 'None'] %}
+          {% if not responsiveness_entity_provided %}
+            {{ light_ok }}
+          {% else %}
+            {% set s = states(responsiveness_entity_id) %}
+            {{ light_ok and s not in ['unknown', 'unavailable', 'none', 'None', 'missing', 'Missing'] }}
+          {% endif %}
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: !input confirm_switch
+    else:
+      - stop: Responsiveness lost before confirm; no HA confirm sent.
