@@ -1,6 +1,12 @@
 # Shelly Detached Switch v2 - Pilot Acceptance
 
-This document records Game Room pilot acceptance evidence, status, and remaining test procedures for the Shelly detached-switch + HA-confirmation v2 design.
+This document records Game Room pilot acceptance evidence, rollout acceptance criteria, and remaining deferred/optional test procedures for the Shelly detached-switch + HA-confirmation v2 design.
+
+## Rollout acceptance decision
+
+**Game Room v2 pilot: ACCEPTED for rollout.**
+
+The required pilot evidence for normal smart-light operation, external control compatibility, controlled no-confirm fallback behavior, and recovery has passed. Remaining unexecuted tests are **deferred or optional/nonblocking** and are **not marked as passed**. They may be validated during naturally occurring outages or future maintenance.
 
 ## Scope and guardrails
 
@@ -23,10 +29,10 @@ This document records Game Room pilot acceptance evidence, status, and remaining
 | Controlled independent fallback (temporary automation disable) | **Completed - PASS** | 3/3 successful power cycles without HA confirmation. Average HA-observed OFF latency **8.131s**; average restoration latency **52ms**. Zero HA confirmations. |
 | Recovery after reenabling Game Room automation | **Completed - PASS** | 11/11 successful smart-light operations and confirmations after re-enable. Zero relay power cuts; responsiveness `Available` throughout. |
 | Rapid switching with HA available | **Completed - PASS** | Multiple physical interactions occurred within the eight-second fallback window during recovery validation without unintended relay power cuts. |
-| Rapid switching without HA confirmation | **Pending** | Sub-timeout coalescing not explicitly exercised in controlled no-confirm test. |
-| Shelly reboot and automatic script startup | **Pending** | Procedure prepared below; not executed. |
-| Complete HA outage | **Pending** | Distinct from automation-disabled controlled test; procedure prepared below. |
-| Optional per-device timeout tuning (`confirm_timeout_seconds=2`, `TIMEOUT_MS=4000`) | **Optional - Not executed** | Do not apply to canonical defaults until additional reliable testing establishes timing. |
+| Rapid switching without HA confirmation | **Optional - Nonblocking** | Not executed. Sub-timeout coalescing may be validated during naturally occurring outages or future maintenance. Do not mark as passed. |
+| Complete HA outage testing | **Deferred - Not required for rollout acceptance** | Not executed. Deferred due to disruption of the household's HA environment. May be validated during naturally occurring outages or future maintenance. Do not mark as passed. |
+| Shelly reboot and automatic script startup | **Deferred - Not required for rollout acceptance** | Not executed. Deferred due to disruption associated with power cycling the circuit. May be validated during naturally occurring outages or future maintenance. Do not mark as passed. |
+| Shorter fallback timeout tuning (`confirm_timeout_seconds=2`, `TIMEOUT_MS=4000`) | **Optional - Nonblocking** | Not executed. Do not apply to canonical defaults until additional reliable testing establishes timing. |
 
 **Combined normal-operation results (initial pilot + recovery):** **15/15** successful confirmations; confirmation latency range **103-1029 ms** (HA entity-state). The 1.029-second confirmation demonstrates the risk of the original 1000 ms Shelly fallback timeout and supports keeping the conservative canonical defaults.
 
@@ -75,7 +81,7 @@ This document records Game Room pilot acceptance evidence, status, and remaining
 
 - **Averages (HA-observed):** OFF latency **8.131s**; restoration latency **52ms**.
 - **Responsiveness:** `sensor.game_room_light_status` remained `Available`.
-- **Rapid-switch sub-timeout coalescing:** Not explicitly exercised in this window; remains **Pending**.
+- **Rapid-switch sub-timeout coalescing:** Not explicitly exercised in this window; remains **optional/nonblocking**.
 
 ### 5) Recovery after re-enabling Game Room automation - PASS
 
@@ -105,47 +111,59 @@ This document records Game Room pilot acceptance evidence, status, and remaining
 - Logbook shows no user/automation/trigger context. No correlated Shelly input, no Game Room detached-switch automation trigger (disabled), no confirm, no relay transition. `sensor.game_room_light_status` was `Available`.
 - **Assessment:** Consistent with fixture recovery or an integration-originated state update after relay restoration, but **not conclusively attributed**. Not a pilot automation action and not a fallback event.
 
-## Pending tests (prepared, not executed)
+## Deferred / optional tests (prepared; not executed, not required for rollout acceptance)
 
-### A. Rapid switching without HA confirmation - PENDING
+These tests are **not marked as passed**. They may be validated during naturally occurring outages or future maintenance.
 
+### A. Complete HA outage testing - DEFERRED (not required for rollout acceptance)
+
+- **Status:** Deferred due to disruption of the household's HA environment.
+- **Purpose:** Validate local Shelly relay-state fallback during true HA unavailability, not just automation-disabled.
+- **Method distinction:** More disruptive than automation disable. Requires approved maintenance window and explicit rollback plan.
+- **Expected:** Shelly behaves as local dumb relay-state fallback: relay OFF->ON immediately on input; relay ON->OFF after `TIMEOUT_MS` from latest interaction with no HA confirmation. After HA recovery, normal smart-light operation resumes only after entities/automation are healthy and responsiveness checks pass.
+- **Evidence to capture:** HA availability/outage window, Shelly/relay/input/light/confirm/status histories, post-recovery normal-operation confirmation.
+
+### B. Shelly reboot and automatic script startup - DEFERRED (not required for rollout acceptance)
+
+- **Status:** Deferred due to disruption associated with power cycling the circuit.
+- **Purpose:** Verify Shelly script auto-start and detached relay-state fallback after reboot.
+- **Preconditions:** Script configured for auto-start on boot; approved maintenance window.
+- **Expected:** After reboot, Shelly reconnects and script runs automatically; detached relay-state fallback behavior restored. HA control resumes only when entities responsive.
+- **Evidence to capture:** Shelly availability timeline, post-reboot input test, relay/confirm/light/responsiveness history, script/startup errors if exposed.
+
+### C. Rapid switching without HA confirmation - OPTIONAL / NONBLOCKING
+
+- **Status:** Optional, nonblocking. Not executed.
 - **Purpose:** Validate Shelly generation/timer behavior when multiple physical inputs occur within `TIMEOUT_MS` while no HA confirmation is delivered.
 - **Preconditions:** Approved maintenance window; controlled no-confirm method (temporary Game Room automation disable, or approved equivalent). Distinct from complete HA outage.
 - **Expected:** Each new input clears confirm and restarts fallback timer; rapid interactions may be coalesced. Relay OFF occurs after timeout from the **latest** interaction when no HA confirmation is received. No stale timer from prior interaction should cut power early/late unexpectedly.
-- **Evidence:** Input timestamps, relay OFF timing relative to latest input, confirm absence, relay ON restoration on next input, responsiveness/errors.
+- **Evidence to capture:** Input timestamps, relay OFF timing relative to latest input, confirm absence, relay ON restoration on next input, responsiveness/errors.
 
-### B. Complete HA outage - PENDING
+### D. Shorter fallback timeout tuning - OPTIONAL / NONBLOCKING
 
-- **Purpose:** Validate local Shelly relay-state fallback during true HA unavailability, not just automation-disabled.
-- **Method distinction:** More disruptive than automation disable. Requires approved maintenance window and explicit rollback plan. Do not execute without approval.
-- **Expected:** Shelly behaves as local dumb relay-state fallback: relay OFF->ON immediately on input; relay ON->OFF after `TIMEOUT_MS` from latest interaction with no HA confirmation. After HA recovery, normal smart-light operation resumes only after entities/automation are healthy and responsiveness checks pass.
-- **Evidence:** HA availability/outage window, Shelly/relay/input/light/confirm/status histories, post-recovery normal-operation confirmation.
-
-### C. Shelly reboot and automatic script startup - PENDING
-
-- **Purpose:** Verify Shelly script auto-start and detached relay-state fallback after reboot.
-- **Preconditions:** Script configured for auto-start on boot; approved maintenance window.
-- **Expected:** After reboot, Shelly reconnects and script runs automatically; detached fallback behavior restored. HA control resumes only when entities responsive.
-- **Evidence:** Shelly availability timeline, post-reboot input test, relay/confirm/light/responsiveness history, script/startup errors if exposed.
+- **Candidate:** `confirm_timeout_seconds = 2`, `TIMEOUT_MS = 4000`.
+- **Status:** Optional, nonblocking. **Do not apply to canonical defaults** until additional reliable testing establishes timing.
+- **Constraints:** Preserve `TIMEOUT_MS > (confirm_timeout_seconds * 1000) + HA execution margin`. The observed 1.029s recovery confirmation indicates tight 1s fallback budgets are risky.
+- **Canonical defaults remain:** `confirm_timeout_seconds = 5`, `TIMEOUT_MS = 8000`.
 
 ## Maintenance-window procedure (prepared; do not execute without approval)
 
-This combines pending tests B, A (without confirmation), and recovery validation. Run only in an approved maintenance window.
+This combines deferred/optional tests A, C, and recovery validation. Run only in an approved maintenance window; not required for rollout acceptance.
 
 ### Phase 0 - Preconditions and approval
-- Confirm no Master Bedroom migration, no canonical default changes, no script/blueprint edits.
+- Confirm no Master Bedroom/canonical/default/script/blueprint changes.
 - Identify rollback: restore HA connectivity/service; re-enable Game Room automation; verify entities healthy.
 - Capture baseline states: automation, input, light, relay, confirm, responsiveness, Shelly availability.
 - Announce test start timestamp (UTC).
 
-### Phase 1 - Complete HA outage / no-confirm fallback
+### Phase 1 - Complete HA outage / no-confirm fallback (Deferred)
 1. **Create outage by approved method** (e.g., controlled HA/service/network isolation appropriate for the environment). Do not use destructive config changes.
 2. Verify HA is unavailable/unreachable from the test perspective; record timestamp.
 3. Physical switch test A: relay ON at input -> expect no HA confirm, relay OFF after ~8s from latest interaction.
 4. Physical switch test B: relay OFF at input -> expect immediate relay ON restoration.
 5. Record observations and timestamps.
 
-### Phase 2 - Rapid switching without HA confirmation
+### Phase 2 - Rapid switching without HA confirmation (Optional/nonblocking)
 1. While outage/no-confirm condition persists and relay is ON, perform rapid physical inputs within `TIMEOUT_MS` (e.g., 2-4 flips over 2-6 seconds).
 2. Expected: coalesced timer behavior; relay OFF occurs after timeout from **latest** interaction; no stale early cutoff. Next input restores relay ON immediately.
 3. Record exact physical input times as best possible; correlate with HA/Shelly entity histories after recovery.
@@ -157,7 +175,7 @@ This combines pending tests B, A (without confirmation), and recovery validation
 4. Perform normal physical switch tests (at least 3-4). Expected: HA trigger, light reaches expected state, confirm ON/OFF, relay continuously energized, no fallback.
 5. Inspect history/logbook and record pass/fail.
 
-### Phase 4 - Shelly reboot / auto-start (can be same or separate maintenance window)
+### Phase 4 - Shelly reboot / auto-start (Deferred; can be same or separate maintenance window)
 1. Capture baseline; confirm Shelly script auto-start enabled in Shelly config (read-only check where possible).
 2. Reboot Game Room Shelly by approved method; record reboot timestamp.
 3. Wait for reconnection; verify Shelly entities return.
@@ -169,16 +187,7 @@ This combines pending tests B, A (without confirmation), and recovery validation
 - `binary_sensor.shelly_game_room_input_0`, `switch.shelly_game_room`, `switch.shelly_game_room_switch`, `light.game_room_light`, `sensor.game_room_light_status`, automation triggers/logbook.
 - HA-observed latency calculations labeled as entity-state timing.
 - Any errors from HA Core/Shelly/Govee logs.
-- Explicit pass/fail per phase.
-
-## Optional test (not executed)
-
-### Optional per-device timeout tuning
-
-- **Candidate:** `confirm_timeout_seconds = 2`, `TIMEOUT_MS = 4000`.
-- **Status:** Optional only. **Do not apply to canonical defaults** until additional reliable testing establishes timing.
-- **Constraints:** Preserve `TIMEOUT_MS > (confirm_timeout_seconds * 1000) + HA execution margin`. The observed 1.029s recovery confirmation indicates tight 1s fallback budgets are risky.
-- **Canonical defaults remain:** `confirm_timeout_seconds = 5`, `TIMEOUT_MS = 8000`.
+- Explicit pass/fail per phase. Do not mark unexecuted tests as passed.
 
 ## Separate workstream
 
