@@ -157,6 +157,10 @@ Perform tests during a maintenance window; relay fallback may briefly cut fixtur
 | Rapid switch flips during HA outage | Flip switch repeatedly while HA unavailable | Rapid interactions may be coalesced because each new interaction cancels and restarts the pending fallback timer. Relay OFF occurs after the timeout from the latest interaction when no HA confirmation is received. | |
 | Delayed/stale confirm | Confirm arrives late from prior interaction/window | Generation/timer guard prevents stale callback action; boolean protocol limitation is documented and simple protocol retained. | |
 
+## Pilot acceptance
+
+- Game Room pilot acceptance status, evidence, and remaining test procedures: [PILOT-ACCEPTANCE.md](./PILOT-ACCEPTANCE.md).
+
 ## Notes
 
 - Do not add automatic power restoration or fixture recovery in HA.
