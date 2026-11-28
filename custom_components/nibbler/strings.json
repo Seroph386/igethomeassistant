@@ -1,0 +1,161 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nibbler local context agent",
+        "description": "Configure the local inference settings and the existing script authorization boundary. This foundation never contacts the configured endpoint during setup.",
+        "data": {
+          "name": "Agent name",
+          "ollama_base_url": "Local inference base URL",
+          "ollama_model": "Model name",
+          "authorization_source": "Script authorization source",
+          "authorized_entity_ids": "Authorized entity IDs",
+          "allowlist": "Optional allowlist",
+          "known_targets_json": "Known targets JSON",
+          "effects": "Available effects",
+          "effect_metadata_json": "Supplemental effect metadata JSON",
+          "device_model": "Device model for compatibility checks",
+          "script_resolve": "Resolve script entity",
+          "script_discovery": "Discovery script entity",
+          "script_apply": "Apply script entity",
+          "script_apply_one": "Apply-one script entity",
+          "session_ttl": "Session lifetime in seconds",
+          "max_choices": "Maximum displayed choices",
+          "ollama_num_ctx": "Context size",
+          "ollama_temperature": "Temperature",
+          "ollama_num_predict": "Maximum predicted tokens",
+          "ollama_keep_alive": "Keep-alive"
+        },
+        "data_description": {
+          "name": "Name shown for the selectable conversation agent.",
+          "ollama_base_url": "Local HTTP endpoint reserved for future mocked classification; no request is made by this foundation.",
+          "ollama_model": "Model identifier used in the bounded classification request contract.",
+          "authorization_source": "Label-backed source enforced by the existing scripts, written as label:<id>.",
+          "authorized_entity_ids": "Comma-separated entity IDs covered by the script boundary.",
+          "allowlist": "Optional comma-separated subset; it may only narrow the script boundary.",
+          "known_targets_json": "JSON object mapping short labels to entity ID, friendly name, source and original text.",
+          "effects": "Comma-separated effect labels available for discovery.",
+          "effect_metadata_json": "Optional local JSON list of verified, inferred or unknown color, palette, theme, mood and animation attributes. Live effect names remain authoritative.",
+          "device_model": "Legacy offline hint. Live compatibility uses the resolved target’s device registry model.",
+          "script_resolve": "Configured script entity for effect resolution.",
+          "script_discovery": "Configured script entity for discovery.",
+          "script_apply": "Configured script entity for apply. Apply routes are disabled in this foundation.",
+          "script_apply_one": "Configured script entity for a single selected effect. Apply routes are disabled in this foundation.",
+          "session_ttl": "Lifetime of in-memory caller-bound session state.",
+          "max_choices": "Maximum number of ordered single-use choices presented.",
+          "ollama_num_ctx": "Future context-window setting; no real inference occurs in this stage.",
+          "ollama_temperature": "Future inference temperature; no real inference occurs in this stage.",
+          "ollama_num_predict": "Future token cap; no real inference occurs in this stage.",
+          "ollama_keep_alive": "Future model residency setting; no real inference occurs in this stage."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Check the values. The allowlist may only narrow the script authorization boundary."
+    },
+    "abort": {
+      "already_configured": "An agent with that name is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nibbler options",
+        "description": "Change mutable settings. The configured authorization boundary and inference endpoint cannot be widened here.",
+        "data": {
+          "name": "Agent name",
+          "allowlist": "Optional allowlist",
+          "known_targets_json": "Known targets JSON",
+          "effects": "Available effects",
+          "effect_metadata_json": "Supplemental effect metadata JSON",
+          "device_model": "Device model for compatibility checks",
+          "script_resolve": "Resolve script entity",
+          "script_discovery": "Discovery script entity",
+          "script_apply": "Apply script entity",
+          "script_apply_one": "Apply-one script entity",
+          "session_ttl": "Session lifetime in seconds",
+          "max_choices": "Maximum displayed choices",
+          "ollama_model": "Model name",
+          "ollama_num_ctx": "Context size",
+          "ollama_temperature": "Temperature",
+          "ollama_num_predict": "Maximum predicted tokens",
+          "ollama_keep_alive": "Keep-alive"
+        },
+        "data_description": {
+          "name": "Name shown for the selectable conversation agent.",
+          "allowlist": "Optional comma-separated subset of the configured authorization boundary.",
+          "known_targets_json": "JSON object mapping short labels to entity ID, friendly name, source and original text.",
+          "effects": "Comma-separated effect labels available for discovery.",
+          "effect_metadata_json": "Optional local JSON list of verified, inferred or unknown color, palette, theme, mood and animation attributes. Live effect names remain authoritative.",
+          "device_model": "Legacy offline hint. Live compatibility uses the resolved target’s device registry model.",
+          "script_resolve": "Configured script entity for effect resolution.",
+          "script_discovery": "Configured script entity for discovery.",
+          "script_apply": "Configured script entity for apply. Apply routes remain disabled.",
+          "script_apply_one": "Configured script entity for a single selected effect. Apply routes remain disabled.",
+          "session_ttl": "Lifetime of in-memory caller-bound session state.",
+          "max_choices": "Maximum number of ordered single-use choices presented.",
+          "ollama_model": "Model identifier in the bounded classification contract.",
+          "ollama_num_ctx": "Future context-window setting; no real inference occurs in this stage.",
+          "ollama_temperature": "Future inference temperature; no real inference occurs in this stage.",
+          "ollama_num_predict": "Future token cap; no real inference occurs in this stage.",
+          "ollama_keep_alive": "Future model residency setting; no real inference occurs in this stage."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "The submitted options do not form a valid, non-expanding configuration."
+    }
+  },
+  "services": {
+    "record_outcome": {
+      "name": "Record structured outcome",
+      "description": "Reserved for verified outcome producers. Stage 4N-R rejects external submissions without changing state.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Config entry ID",
+          "description": "Required when more than one Nibbler agent is configured."
+        },
+        "outcome_id": {
+          "name": "Outcome ID",
+          "description": "Stable event identifier used for deduplication."
+        },
+        "conversation_id": {
+          "name": "Conversation ID",
+          "description": "Conversation identifier the outcome is bound to."
+        },
+        "origin_kind": {
+          "name": "Origin kind",
+          "description": "One of satellite, user, device or anonymous."
+        },
+        "origin_id": {
+          "name": "Origin ID",
+          "description": "Identifier of the named caller; omitted for anonymous."
+        },
+        "kind": {
+          "name": "Outcome kind",
+          "description": "One of command, discovery, clarification or refusal."
+        },
+        "prompt_text": {
+          "name": "Prompt text",
+          "description": "User-facing text that may be spoken on the matching turn."
+        },
+        "target": {
+          "name": "Target",
+          "description": "Optional target already accepted by script authorization."
+        },
+        "accepted_effect": {
+          "name": "Accepted effect",
+          "description": "Optional effect already resolved by a deterministic script."
+        },
+        "options": {
+          "name": "Options",
+          "description": "Ordered numbered choices for a discovery or clarification outcome."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Required explanatory text for a refusal outcome."
+        }
+      }
+    }
+  }
+}

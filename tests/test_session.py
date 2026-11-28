@@ -30,6 +30,42 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
             (await store.get(_turn(Origin("user", "user-b")))).last_target
         )
 
+    async def test_satellite_and_caller_identities_are_separate(self) -> None:
+        store = SessionStore()
+        first_turn = TurnInput(
+            text="test",
+            conversation_id="shared-conversation",
+            origin=Origin("anonymous"),
+            satellite_id="satellite-a",
+            context_user_id="caller-a",
+        )
+        other_satellite = TurnInput(
+            text="test",
+            conversation_id="shared-conversation",
+            origin=Origin("anonymous"),
+            satellite_id="satellite-b",
+            context_user_id="caller-a",
+        )
+        other_caller = TurnInput(
+            text="test",
+            conversation_id="shared-conversation",
+            origin=Origin("anonymous"),
+            satellite_id="satellite-a",
+            context_user_id="caller-b",
+        )
+        first = await store.get_or_create(first_turn)
+        first.last_target = TargetContext(
+            entity_id="light.test_light",
+            friendly_name="Test Light",
+            source="explicit",
+            original_text="Test Light",
+        )
+
+        self.assertNotEqual(first.key, (await store.get_or_create(other_satellite)).key)
+        self.assertNotEqual(first.key, (await store.get_or_create(other_caller)).key)
+        self.assertIsNone((await store.get(other_satellite)).last_target)
+        self.assertIsNone((await store.get(other_caller)).last_target)
+
     async def test_expired_session_is_discarded(self) -> None:
         store = SessionStore()
         session = await store.get_or_create(_turn(Origin("device", "device-a")))

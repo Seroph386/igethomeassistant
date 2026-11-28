@@ -1,104 +1,113 @@
-# Proposed Nibbler integration implementation plan
+# Nibbler integration implementation status — Stage 4N
 
-This is a **proposal only**. Stage 4M stops at the offline harness. Every item
-below that touches Home Assistant requires separate review, explicit approval
-and verification before it is performed.
+Historical foundation report. [Stage 4N-R](stage4nr_review.md) supersedes the
+execution, producer-trust, caller identity and live capability behavior below.
 
-## Guiding constraints
+Stage 4N created a local, installable-package skeleton under
+`custom_components/nibbler/`. It was **not installed into production Home
+Assistant**, no config entry was created, no pipeline was changed, and no device
+or Ollama request was made. Stage 4J remains the installed rollback path.
 
-- Keep Stage 4J, the four lighting scripts, authorization enforcement, entity
-  IDs, device IDs and the Assist pipeline unchanged until a replacement is
-  fully validated.
-- Continue to develop in `igethomeassistant`; reserve
-  `custom_components/nibbler/` and `v0.1.0` for the first installable package.
-- No Stage 5 work, publication, HACS metadata or release automation.
-- Preserve local processing and configured Nibbler server settings.
+The portable implementation lives once in `custom_components/nibbler/core/`.
+`nibbler_core/` and the old `harness/*.py` paths are compatibility shims, so the
+offline harness and the integration cannot drift apart.
 
-## Phase 1 — package skeleton and config flow
+## Guiding constraints still in force
 
-1. Create `custom_components/nibbler/` with a complete `manifest.json` and
-   `__init__.py`.
-2. Add a config flow for the Ollama base URL, model, context size, temperature,
-   max predicted tokens and keep-alive. Store no credentials in YAML or
-   fixtures.
-3. Add an options flow for authorization source, target labels, known target
-   labels, effects and session TTL.
-4. Implement `async_setup_entry` and `async_unload_entry` using the plural,
-   awaited `hass.config_entries.async_forward_entry_setups` form.
+- Preserve Stage 4J, the four lighting scripts, authorization enforcement,
+  entity IDs, device IDs and Assist pipelines until a replacement is fully
+  validated.
+- Keep household values, endpoints, labels, scripts and entity IDs in config
+  entry data; no hardcoded household values or credentials in code or fixtures.
+- No Stage 5, publication, HACS metadata or release automation.
+- Version remains `0.0.0.dev0`; `v0.1.0` is still reserved for the first
+  installable release.
+- Local processing first: deterministic routes and local authorization checks
+  decide; Ollama is only a bounded classifier and is mocked in this stage.
 
-Validation: config flow loads, options round-trip, unload is clean. This phase
-requires a full Home Assistant restart and approval.
+## Implemented foundation
 
-Rollback: remove the newly created integration directory and restart only after
-approval; Stage 4J remains installed and untouched.
+### Package lifecycle and flows
 
-## Phase 2 — conversation entity and deterministic router
+- `manifest.json` declares a config flow and the `conversation` dependency.
+- `__init__.py` provides `async_setup`, `async_setup_entry`,
+  `async_unload_entry` and `async_reload_entry` using the plural, awaited
+  `async_forward_entry_setups` / `async_unload_platforms` APIs.
+- `config_flow.py` validates connection and authorization settings without any
+  network probe. Authorization source is a configurable `label:<id>` string.
+- `options_flow.py` edits mutable settings, cannot widen the stored
+  authorization boundary or endpoint, and relies on the entry update listener
+  for reload.
 
-1. Register `conversation.nibbler_context` as the planned native-first agent.
-2. Port the deterministic router from `harness/router.py` into integration code,
-   keeping the same invocation and execution-owner model.
-3. Preserve the distinction between normal pipeline calls, direct conversation
-   calls and agent-owned continuation.
-4. Ensure sentence triggers are not assumed to run during agent-owned
-   continuation; provide explicit native delegation there.
+### Conversation entity and routing
 
-Validation: synthetic tests first, then a separately approved pipeline test
-using a non-production target. Do not change the existing pipeline during this
-stage.
+- `conversation.py` adds one selectable, tool-free `ConversationEntity` per
+  config entry, with `ConversationEntityFeature(0)`.
+- It converts real `ConversationInput` into the shared `TurnInput`, keeping
+  conversation, origin, equipment and caller identities separate. Hardware IDs
+  identify origin equipment only; they never establish a speaker identity.
+- `core/router.py` remains deterministic-first. A new opt-in
+  `read_handoff_on_direct` flag lets the integration consume its own structured
+  outcomes on an agent-owned turn; the harness default remains unchanged.
+- Apply routes are forced off in normalized settings and in the runtime. Native
+  commands are delegated and never executed by this agent.
 
-## Phase 3 — capability adapters
+### Capabilities and authorization
 
-1. Port the capability provider interface and lighting handler to integration
-   code.
-2. Map the four lighting scripts through configuration, never hard-coded IDs.
-3. Verify configured authorization against script-enforced authorization before
-   apply is enabled; allowlists may only restrict.
-4. Keep explicit-target precedence, invalid-target refusal and anonymous
-   ordinal refusal.
+- The capability-provider interface and lighting handler are shared from
+  `core/capabilities/`.
+- Discovery and effect resolution come from configured effects; no script call
+  is needed for discovery-only behavior.
+- The live HA `effect_list` is read through a read-only provider and takes
+  precedence over configured names. Missing state falls back to configuration.
+- Supplemental metadata is filtered deterministically before any semantic
+  ranking. See `effect_metadata.md`.
+- Configured allowlists may only narrow the configured script boundary.
+- Explicit targets win; invalid or unauthorized explicit targets never fall
+  back to remembered context; anonymous shared satellites cannot execute
+  ordinal choices.
 
-Validation: discovery-only path first; apply only after authorization agreement
-is proven. No device-domain calls from the agent itself.
+### Structured outcome ingestion and sessions
 
-## Phase 4 — structured handoff and session manager
+- `nibbler.record_outcome` is registered with
+  `SupportsResponse.OPTIONAL` and a strict `voluptuous` schema.
+- `outcomes.py` validates, deduplicates, acknowledges and expires structured
+  outcomes in memory, keyed by conversation, origin, originating equipment and
+  authenticated caller. Bounded dedupe state is pruned on the same TTL as
+  records.
+- The public `nibbler.record_outcome` service rejects every caller: no
+  independently attested outcome producer is installed. Only trusted in-process
+  code can write the entry's `OutcomeStore`; a named user origin supplied to
+  that store is treated as a caller identity, while hardware origins remain
+  equipment identities.
+- The outcome store is also a router handoff transport: the matching turn reads
+  it once, then the event is marked delivered. Session state separately records
+  the processed event ID.
+- Refusal outcomes require a reason and invalidate actionable context; no
+  handoff grants execution authority.
 
-1. Define the production handoff schema from `harness/contracts.py`.
-2. Implement session state keyed by conversation ID plus caller/origin.
-3. Implement command, discovery, clarification and refusal handling with
-   `event_id` dedupe and short TTL.
-4. Invalidate actionable context after refusal or authorization failure.
-5. Add the helper-state bridge only after a separate automation change is
-   reviewed and approved. Treat internal events as same-instant notifications,
-   not replayable state.
+### Inference and telemetry
 
-Validation: replay the Stage 4M required-case matrix against integration code in
-a Home Assistant development environment, then perform bounded live session
-tests with a synthetic or non-sensitive target.
+- Runtime uses the shared `FakeOllamaClient` with an empty response list. No
+  HTTP client, endpoint request, real model call or tool call exists in this
+  integration stage.
+- Bounded telemetry and strict Ollama response validation remain in the shared
+  core. Raw wording, endpoints and entity IDs are not logged by the integration.
 
-## Phase 5 — Ollama client and telemetry
+## Validation performed
 
-1. Port the tool-free structured classifier with configurable model, context,
-   temperature, max predicted tokens and keep-alive.
-2. Validate every response against the strict schema before it can route.
-3. Keep Ollama out of all device-control and authorization decisions.
-4. Add redacted, bounded telemetry with spans and event names; never log raw
-   wording, credentials, endpoints or entity IDs.
+See `validation_results.md` for commands and results. In short, the portable
+suite, 25 fixture replays, real-HA import/signature tests, hygiene check,
+compilation and diff check all passed locally.
 
-Validation: mocked tests plus a separately approved local Ollama test. Measure
-actual token and latency behavior instead of assuming 2048 tokens or a
-five-minute residency.
+## Still deferred
 
-## Phase 6 — installable validation and packaging
-
-1. Add integration tests using `pytest-homeassistant-custom-component` in a
-   development checkout.
-2. Document installation, configuration, upgrade and rollback.
-3. Keep `0.1.0` discovery-only; defer controlled apply to `0.2.0` and contextual
-   follow-ups to `0.3.0`.
-4. Add HACS metadata and release automation only after an installable package
-   passes validation.
-
-## Current status
-
-None of Phase 1–6 has been implemented in production. The offline harness in
-this repository is the specification and regression baseline for that future
-work.
+- No production install, config entry, pipeline selection, live Assist session
+  or real device state change.
+- No full `pytest-homeassistant-custom-component` suite against HA 2026.11.3;
+  the published plugin pins an older Core version. See
+  `remaining_limitations.md`.
+- Production effect-metadata collection, independent verification of catalogs
+  and persistent user corrections are not part of this foundation.
+- Controlled apply, contextual follow-ups beyond the foundation, HACS metadata,
+  release automation and `v0.1.0` publication are future stages.

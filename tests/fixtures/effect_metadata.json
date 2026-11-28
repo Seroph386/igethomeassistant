@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "name": "Supplemental effect metadata acceptance fixture",
+  "entries": [
+    {
+      "effect": "Rainbow Glow",
+      "colors": ["pink", "blue"],
+      "palettes": ["pink-blue"],
+      "themes": ["rainbow"],
+      "categories": ["nature"],
+      "moods": [],
+      "animation": [],
+      "speed": "medium",
+      "description": "A verified synthetic pink and blue palette.",
+      "verification": "verified",
+      "source": "synthetic_fixture",
+      "entity_id": "light.test_light",
+      "compatible_models": ["MODEL-A"]
+    },
+    {
+      "effect": "Rose Mist",
+      "colors": ["pink", "rose"],
+      "themes": ["calm"],
+      "verification": "verified",
+      "source": "synthetic_fixture",
+      "entity_id": "light.test_light"
+    },
+    {
+      "effect": "Gentle Fade",
+      "moods": ["relaxing"],
+      "animation": ["slow transitions"],
+      "description": "An inferred slow fade for quiet scenes.",
+      "verification": "inferred",
+      "source": "synthetic_fixture",
+      "entity_id": "light.test_light"
+    },
+    {
+      "effect": "Thunder Roll",
+      "themes": ["thunderstorm"],
+      "categories": ["weather"],
+      "animation": ["flashes"],
+      "verification": "verified",
+      "source": "synthetic_fixture",
+      "entity_id": "light.test_light"
+    },
+    {
+      "effect": "Warm Glow",
+      "colors": ["amber"],
+      "verification": "unknown",
+      "source": "synthetic_fixture",
+      "entity_id": "light.test_light"
+    }
+  ]
+}

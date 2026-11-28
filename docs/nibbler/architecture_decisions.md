@@ -1,16 +1,23 @@
 # Stage 4L/4M architecture decisions
 
-Status: **design decisions implemented only inside the offline harness**. No
-Home Assistant configuration, pipeline, automation, script, integration, device
-or Ollama server was changed. Stage 5 is out of scope.
+Status: **design decisions implemented in the offline harness and in the local
+Stage 4N integration foundation**. No Home Assistant configuration, pipeline,
+automation, script, installed integration, device or Ollama server was changed.
+Stage 5 is out of scope.
+
+Stage 4N-R preserves this architecture but supersedes earlier execution,
+invocation, producer-trust and live-capability behavior. See
+[Stage 4N-R remediation](stage4nr_review.md); the notes below describe the
+original design intent, not the current fail-closed runtime.
 
 ## Repository and release
 
 - Keep the harness and all design work in the existing public
   `igethomeassistant` repository under GPL-3.0. The repository decision is
   retained, not replaced.
-- `custom_components/nibbler/` remains a future path only. The current harness
-  is pre-alpha (`0.0.0.dev0`) and is not installable.
+- `custom_components/nibbler/` now exists as a local foundation but is not
+  installed into production. The current harness and integration foundation are
+  pre-alpha (`0.0.0.dev0`) and are not a release.
 - `v0.1.0` is reserved for the first installable integration.
 - Independently installable lighting capabilities are a future packaging
   objective. HACS metadata, release automation and publication stay deferred
@@ -28,18 +35,31 @@ or Ollama server was changed. Stage 5 is out of scope.
   scripts, effects and endpoints come from configuration, never from code.
 - There is no LLM device-control tool path.
 
+## Supplemental effect metadata
+
+- The live HA `effect_list` is authoritative for effect existence. Local metadata
+  only adds searchable attributes and explicit model compatibility.
+- Deterministic attribute filtering runs before semantic ranking; missing
+  metadata is reported as unknown and never interpreted as no effects.
+- Verification state, source and user corrections are local and configurable.
+  Production metadata collection and persistence remain deferred.
+
 ## Structured handoff and sessions
 
 - Handoff envelopes have four kinds: `command`, `discovery`, `clarification`
-  and `refusal`. Each has an `event_id`, a conversation/caller binding and a
-  short TTL.
+  and `refusal`. Each has an `event_id`, a binding across conversation, origin,
+  originating equipment and authenticated caller, and a short TTL.
 - Handoff is advisory context only. It never grants authority to execute, and
   every execution re-checks the existing script-enforced authorization.
-- Session state is keyed by `conversation_id` plus caller/origin key. There is
-  no household-wide “last target” variable.
+- Session state is keyed by `conversation_id`, origin, originating equipment
+  (`device_id`/`satellite_id`) and authenticated caller. There is no
+  household-wide “last target” variable. Hardware identifies origin equipment,
+  never a physical speaker.
 - Command handoffs record a service-accepted target and effect. Clarification
   handoffs preserve ordered, single-use choices. Refusal handoffs invalidate
-  all actionable context.
+  all actionable context. `last_target` is display history only; execution
+  additionally requires a single-use token or a caller/equipment-bound handoff,
+  and a native command clears that binding while leaving the history visible.
 - Duplicate event IDs are ignored. Missing, mismatched, expired or dropped
   events seed nothing.
 - Helper-state handoff is the recommended bridge from a future Stage 4J-style
@@ -60,7 +80,10 @@ or Ollama server was changed. Stage 5 is out of scope.
 ## Invocation and execution ownership
 
 - Normal pipeline calls, direct conversation API calls and agent-owned
-  continuations are modeled separately.
+  continuations are modeled separately in synthetic fixtures. Real HA
+  `ConversationInput` does not attest invocation source or continuation
+  ownership, so the installed adapter reports `invocation="unknown"` and
+  `agent_owned_continuation=False`.
 - Stage 4J sentence triggers belong to the normal pipeline path. Once the
   conversation agent owns the next turn, sentence triggers and local intents
   are skipped; native commands must be explicitly delegated.
@@ -72,15 +95,17 @@ or Ollama server was changed. Stage 5 is out of scope.
 
 ## Authorization
 
-- Compatibility option 2 is implemented: configured authorization must agree
-  with the authorization enforced by the existing scripts before apply is
-  enabled.
+- Compatibility option 2 is implemented in the portable router: configured
+  authorization must agree with freshly verified script/label facts. Stage 4N-R
+  has no live verifier installed, so configured facts alone cannot enable
+  execution.
 - Configured allowlists may restrict the script boundary but can never expand
   it. A mismatch disables apply.
 - Explicit targets always win. Invalid or unauthorized explicit targets are
   refused and never fall back to remembered, handoff or satellite-derived
   context.
-- Anonymous shared callers cannot execute ordinal choices.
+- Anonymous shared callers cannot execute ordinal choices or a named effect
+  from contextual state; an explicit target is required instead.
 
 ## Inference configuration
 

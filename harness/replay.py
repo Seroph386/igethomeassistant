@@ -195,6 +195,20 @@ async def run_fixture(path: Path) -> ReplayResult:
     turn = TurnInput.from_dict(fixture["turn"])
     config = RouterConfig.from_dict(fixture["config"])
     hass = FakeHass()
+    # Stage 4M's fixture catalogs model the *available simulated device*.
+    # Populate its state here, not a configured-list fallback in the router.
+    for target in config.known_targets.values():
+        hass.states.set(target.entity_id, "off", {"effect_list": list(config.effects)})
+    def live_effects(entity_id: str) -> tuple[str, ...] | None:
+        state = hass.states.get(entity_id)
+        if state is None or state.state not in ("on", "off"):
+            return None
+        return tuple(state.attributes["effect_list"])
+    config.live_effect_provider = live_effects
+    policy = config.script_enforced_authorization
+    labels = {policy.source_id: policy.entity_ids}
+    config.policy_provider = lambda: policy
+    config.label_provider = labels.get
 
     _register_script_responses(hass, config, fixture)
     sessions = SessionStore(config.session_ttl)

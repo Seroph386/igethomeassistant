@@ -13,6 +13,7 @@ instance or Ollama server.
 - [Proposed integration implementation plan](docs/nibbler/integration_implementation_plan.md)
 - [Versioning](docs/nibbler/versioning.md)
 - [Validation results](docs/nibbler/validation_results.md)
+- [Stage 4N-R remediation](docs/nibbler/stage4nr_review.md)
 - [Security and public-repository rules](docs/nibbler/security.md)
 
 Run locally:

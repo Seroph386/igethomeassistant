@@ -1,0 +1,134 @@
+"""Capability handler interface used by the offline router."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from ..authorization import AuthorizationCheck
+from .metadata import EffectMetadataStore
+from ..models import (
+    AuthorizationBoundary,
+    Resolution,
+    RouteCandidate,
+    ScriptResponse,
+    SessionRecord,
+    TargetContext,
+    TurnInput,
+)
+
+
+@dataclass
+class HandlerContext:
+    """All inputs available to a capability handler.
+
+    ``hass`` is any adapter exposing ``services.async_call``. The harness uses
+    FakeHass; the integration uses a gateway that blocks device calls.
+    """
+
+    hass: Any
+    configured_authorization: AuthorizationBoundary
+    script_enforced_authorization: AuthorizationBoundary | None
+    known_targets: dict[str, TargetContext] = field(default_factory=dict)
+    effects: tuple[str, ...] = ()
+    scripts: dict[str, tuple[str, str]] = field(default_factory=dict)
+    config: dict[str, Any] = field(default_factory=dict)
+    effect_metadata: EffectMetadataStore | None = None
+    device_model: str | None = None
+    live_effects: tuple[str, ...] | None = None
+    live_effect_provider: Callable[[str], tuple[str, ...] | None] | None = None
+    model_provider: Callable[[str], str | None] | None = None
+    policy_provider: Callable[[], AuthorizationBoundary | None] | None = None
+    label_provider: Callable[[str], frozenset[str] | None] | None = None
+
+    def execution_authorization(self) -> AuthorizationCheck:
+        """Require fresh enforcement facts independent of UI settings."""
+        from ..authorization import verify_authorization
+
+        declared = self.authorization_check()
+        if not declared.compatible:
+            return declared
+        try:
+            policy = self.policy_provider() if self.policy_provider else None
+            members = self.label_provider(policy.source_id) if policy and self.label_provider else None
+        except (LookupError, ValueError, OSError):
+            policy, members = None, None
+        if not policy or members is None or policy.entity_ids != members:
+            return AuthorizationCheck(False, "live policy or label membership unverified", frozenset())
+        current = verify_authorization(configured=self.configured_authorization, script_enforced=policy)
+        if not current.compatible:
+            return current
+        return AuthorizationCheck(True, current.reason, current.effective_entities & declared.effective_entities)
+
+    def model_for(self, entity_id: str) -> str | None:
+        if self.model_provider:
+            return self.model_provider(entity_id)
+        # Legacy single-target fixture model; never borrow it for another light.
+        ids = {target.entity_id for target in self.known_targets.values()}
+        return self.device_model if ids == {entity_id} else None
+
+    def capability_facts(self) -> dict[str, Any]:
+        """Return bounded, non-sensitive facts suitable for routing/prompting."""
+
+        metadata = (
+            self.effect_metadata.summary(
+                device_model=self.device_model,
+                live_effects=self.effects if self.live_effects is None else self.live_effects,
+            )
+            if self.effect_metadata is not None
+            else {"available": False, "verification_counts": {}, "entries": 0}
+        )
+        return {
+            "targets": sorted(self.known_targets),
+            "effects": list(self.effects),
+            "effect_metadata": metadata,
+            "authorization_compatible": self.authorization_check().compatible,
+        }
+
+    def authorization_check(self) -> AuthorizationCheck:
+        from ..authorization import verify_authorization
+
+        return verify_authorization(
+            configured=self.configured_authorization,
+            script_enforced=self.script_enforced_authorization,
+        )
+
+
+class CapabilityHandler(ABC):
+    """Domain-independent capability plugin contract."""
+
+    domain: str = "base"
+    id: str = "base"
+
+    async def setup(self, context: HandlerContext) -> None:
+        """Optional synthetic setup hook."""
+
+    @abstractmethod
+    async def capabilities(self, context: HandlerContext) -> dict[str, Any]:
+        """Return bounded capability facts."""
+
+    @abstractmethod
+    async def match(
+        self, turn: TurnInput, session: SessionRecord | None, context: HandlerContext
+    ) -> RouteCandidate | None:
+        """Claim a turn deterministically, or return None to pass it on."""
+
+    @abstractmethod
+    async def resolve(
+        self,
+        candidate: RouteCandidate,
+        turn: TurnInput,
+        session: SessionRecord | None,
+        context: HandlerContext,
+    ) -> Resolution:
+        """Resolve wording into bounded, non-executable data."""
+
+    @abstractmethod
+    async def validate(self, resolution: Resolution, context: HandlerContext) -> AuthorizationCheck:
+        """Re-check authority immediately before execution."""
+
+    @abstractmethod
+    async def execute(self, resolution: Resolution, context: HandlerContext) -> ScriptResponse:
+        """Call a recorded fake script; never call a device service."""

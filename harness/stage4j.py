@@ -53,6 +53,8 @@ class Stage4JOutcomeSimulator:
             kind=kind,  # type: ignore[arg-type]
             conversation_id=turn.conversation_id,
             origin_key=turn.origin.key,
+            equipment_key=turn.equipment_key,
+            caller_key=turn.caller_key,
             prompt_text=prompt_text,
             event_id=event_id or f"stage4j-{next(self._counter):04d}",
             target=target,

@@ -1,0 +1,11 @@
+{
+  "domain": "nibbler",
+  "name": "Nibbler Local Context Agent",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["conversation"],
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "0.0.0.dev0"
+}

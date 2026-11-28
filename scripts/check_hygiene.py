@@ -41,9 +41,9 @@ def main() -> int:
     checked = 0
 
     for path in sorted(REPO_ROOT.rglob("*")):
-        if ".git" in path.parts:
+        if ".git" in path.parts or "__pycache__" in path.parts:
             continue
-        if not path.is_file():
+        if not path.is_file() or path.suffix.lower() == ".pyc":
             continue
         relative = _relative(path)
         lowered = relative.lower()

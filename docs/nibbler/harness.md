@@ -1,8 +1,10 @@
-# Nibbler offline harness (Stage 4M)
+# Nibbler offline harness (Stage 4M/4N)
 
-This repository contains a **pre-alpha, offline harness** for the planned
-Nibbler conversation integration. It is not installable in Home Assistant and
-is not a custom integration.
+This repository contains a **pre-alpha, offline harness** plus a local Stage 4N
+integration foundation. Neither is installed in production Home Assistant, and
+neither is a release. Stage 4N-R adds local remediation and regression tests;
+it is still not approved for deployment. See
+[Stage 4N-R remediation](stage4nr_review.md).
 
 ## Boundaries
 
@@ -12,12 +14,14 @@ The harness:
 - records service calls in memory instead of performing them;
 - uses a fake Ollama client with scripted JSON payloads;
 - never imports Home Assistant;
-- never writes to `/homeassistant`;
+- never writes to the production configuration directory;
 - never changes an agent, pipeline, configuration entry, device or entity;
 - never commits, pushes, tags or publishes anything.
 
-Version `0.0.0.dev0` is reserved for this harness. The first installable
-integration will be `0.1.0`.
+Version `0.0.0.dev0` covers the harness and local foundation. The first
+installable release will be `0.1.0`. The portable core now lives under
+`custom_components/nibbler/core/`; `harness/*.py` and `nibbler_core/` remain
+compatibility shims.
 
 ## Layout
 
@@ -63,14 +67,18 @@ No package installation, Home Assistant instance or Ollama server is needed.
 - clarification outcomes preserve ordered, single-use choices;
 - refusal outcomes invalidate actionable context;
 - missing, duplicate, mismatched, dropped and expired handoffs seed nothing;
-- handoff is bound to conversation ID and caller/origin;
+- handoff is bound to conversation, origin, equipment and caller identity;
 - a handoff cannot authorize an unapproved target or device action;
 - normal pipeline calls, direct conversation calls and agent-owned continuation
   are distinct;
 - unrelated native commands during pending clarification stay with the native
   path;
 - each request has exactly one execution owner: native or custom, never both;
-- concurrent sessions remain isolated by conversation and origin;
+- concurrent sessions remain isolated by conversation, origin, equipment and
+  caller;
+- concurrent duplicate choices are reserved atomically before a service call;
+- real HA lifecycle, caller/satellite evidence and bounded runtime stores are
+  checked against HA 2026.11.3 in an isolated interpreter;
 - restart loses in-memory session context;
 - anonymous shared callers cannot execute ordinal choices;
 - Ollama output is schema-validated and cannot name entities or services;

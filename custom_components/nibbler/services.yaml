@@ -1,0 +1,84 @@
+record_outcome:
+  name: Record structured outcome
+  description: >-
+    Reserved for verified outcome producers. Stage 4N-R has no trusted
+    external producer and rejects service submissions without changing state.
+  fields:
+    config_entry_id:
+      name: Config entry ID
+      description: Required when more than one Nibbler agent is configured.
+      example: "nibbler-entry"
+      selector:
+        text:
+    outcome_id:
+      name: Outcome ID
+      description: Stable event identifier used for deduplication.
+      example: "outcome-001"
+      required: true
+      selector:
+        text:
+    conversation_id:
+      name: Conversation ID
+      description: Conversation identifier this outcome is bound to.
+      example: "conversation-example"
+      required: true
+      selector:
+        text:
+    origin_kind:
+      name: Origin kind
+      description: One of satellite, user, device or anonymous.
+      example: "user"
+      required: true
+      selector:
+        select:
+          options:
+            - satellite
+            - user
+            - device
+            - anonymous
+    origin_id:
+      name: Origin ID
+      description: Identifier of the named caller; omit for anonymous.
+      example: "caller-example"
+      selector:
+        text:
+    kind:
+      name: Outcome kind
+      description: One of command, discovery, clarification or refusal.
+      example: "discovery"
+      required: true
+      selector:
+        select:
+          options:
+            - command
+            - discovery
+            - clarification
+            - refusal
+    prompt_text:
+      name: Prompt text
+      description: User-facing text that may be spoken on the matching turn.
+      example: "Available effects are ready."
+      required: true
+      selector:
+        text:
+    target:
+      name: Target
+      description: Optional target already accepted by script authorization.
+      selector:
+        object:
+    accepted_effect:
+      name: Accepted effect
+      description: Optional effect already resolved by a deterministic script.
+      selector:
+        object:
+    options:
+      name: Options
+      description: Ordered numbered choices for discovery or clarification.
+      selector:
+        object:
+    reason:
+      name: Reason
+      description: Required explanatory text for a refusal outcome.
+      example: ""
+      selector:
+        text:
