@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "name": "omitted target asks for clarification without script calls",
+  "turn": {
+    "text": "Set the lighting effect to Aurora",
+    "conversation_id": "conv-test-003",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "script_responses": {
+    "resolve": {"status": "ok", "data": {"effect": "aurora"}}
+  },
+  "expected": {
+    "route": "clarify",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "session": {"last_target_entity": null}
+  }
+}

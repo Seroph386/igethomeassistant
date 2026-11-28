@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "name": "direct conversation API cannot delegate native commands to a pipeline",
+  "turn": {
+    "text": "Turn off the Test Room light",
+    "conversation_id": "conv-test-020",
+    "origin": {"kind": "user", "id": "test-user"},
+    "invocation": "direct_conversation"
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "script_responses": {},
+  "expected": {
+    "route": "clarify",
+    "execution_owner": "none",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "telemetry_events": ["invocation:direct_conversation", "handoff_skipped:direct_conversation"]
+  }
+}

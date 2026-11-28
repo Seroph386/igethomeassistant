@@ -1,0 +1,59 @@
+{
+  "synthetic": true,
+  "name": "unauthorized explicit target never falls back to remembered target",
+  "turn": {
+    "text": "Set the lighting effect to Aurora for Other Room",
+    "conversation_id": "conv-test-002",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "seed_sessions": [
+    {
+      "conversation_id": "conv-test-002",
+      "origin_key": "user:test-user",
+      "last_target": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "explicit",
+        "original_text": "Test Room"
+      },
+      "last_route": "deterministic_apply"
+    }
+  ],
+  "script_responses": {
+    "resolve": {"status": "ok", "data": {"effect": "aurora"}},
+    "apply": {"status": "ok", "message": "Applied aurora."}
+  },
+  "expected": {
+    "route": "refuse",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "session": {
+      "last_target_entity": null,
+      "pending_count": 0,
+      "refusal_memory": "explicit target is not recognized"
+    }
+  }
+}

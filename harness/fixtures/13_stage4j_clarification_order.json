@@ -1,0 +1,70 @@
+{
+  "synthetic": true,
+  "name": "Stage 4J clarification seeds ordered pending choices",
+  "turn": {
+    "text": "Use the first one",
+    "conversation_id": "conv-test-013",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "stage4j_outcome": {
+    "kind": "clarification",
+    "event_id": "evt-test-013",
+    "target": {
+      "entity_id": "light.test_light",
+      "friendly_name": "Test Room Light",
+      "source": "stage4j",
+      "original_text": "Test Room"
+    },
+    "prompt_text": "Choose Volcano, Aurora or Forest?",
+    "options": [
+      {"index": 1, "label": "Volcano", "effect_key": "volcano"},
+      {"index": 2, "label": "Aurora", "effect_key": "aurora"},
+      {"index": 3, "label": "Forest", "effect_key": "forest"}
+    ]
+  },
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Volcano."}
+  },
+  "expected": {
+    "route": "deterministic_followup",
+    "execution_owner": "custom",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_call_count": 1,
+    "script_calls": [
+      {
+        "domain": "script",
+        "service": "test_light_effect_apply_one",
+        "data": {"effect": "volcano"}
+      }
+    ],
+    "no_domains": ["light"],
+    "telemetry_events": ["handoff_seeded:clarification"],
+    "session": {
+      "last_target_entity": "light.test_light",
+      "last_effect_key": "volcano",
+      "pending_count": 0
+    }
+  }
+}

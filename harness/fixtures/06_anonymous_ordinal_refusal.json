@@ -1,0 +1,62 @@
+{
+  "synthetic": true,
+  "name": "anonymous shared satellite cannot execute an ordinal",
+  "turn": {
+    "text": "Use the second one",
+    "conversation_id": "conv-test-006",
+    "origin": {"kind": "anonymous"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "seed_sessions": [
+    {
+      "conversation_id": "conv-test-006",
+      "origin_key": "anonymous",
+      "last_target": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "handoff",
+        "original_text": "Test Room"
+      },
+      "awaiting_followup": true,
+      "single_use_token": "test-token",
+      "pending_choices": [
+        {"index": 1, "label": "Aurora", "effect_key": "aurora"},
+        {"index": 2, "label": "Volcano", "effect_key": "volcano"}
+      ]
+    }
+  ],
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Volcano."}
+  },
+  "expected": {
+    "route": "refuse",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "session": {
+      "pending_count": 0,
+      "refusal_memory": "anonymous shared satellite cannot execute an ordinal choice"
+    }
+  }
+}

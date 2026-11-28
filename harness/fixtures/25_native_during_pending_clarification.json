@@ -1,0 +1,65 @@
+{
+  "synthetic": true,
+  "name": "unrelated native command during pending clarification stays native only",
+  "turn": {
+    "text": "Turn off the Test Room light",
+    "conversation_id": "conv-test-025",
+    "origin": {"kind": "user", "id": "test-user"},
+    "invocation": "pipeline"
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "seed_sessions": [
+    {
+      "conversation_id": "conv-test-025",
+      "origin_key": "user:test-user",
+      "last_target": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "handoff",
+        "original_text": "Test Room"
+      },
+      "awaiting_followup": true,
+      "single_use_token": "test-token",
+      "pending_choices": [
+        {"index": 1, "label": "Aurora", "effect_key": "aurora"},
+        {"index": 2, "label": "Volcano", "effect_key": "volcano"}
+      ]
+    }
+  ],
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Aurora."}
+  },
+  "expected": {
+    "route": "pass_to_pipeline",
+    "execution_owner": "native",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "telemetry_events": ["invocation:pipeline", "native_hint"],
+    "session": {
+      "pending_count": 2,
+      "last_target_entity": "light.test_light"
+    }
+  }
+}

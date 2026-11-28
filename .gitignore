@@ -416,3 +416,26 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Home Assistant sensitive state and private home data
+.secret/
+.storage/
+.cloud/
+secrets.yaml
+home-assistant_v2.db
+*.db
+*.log
+*.trace
+*.trace.json
+backups/
+backups/**
+traces/
+raw-traces/
+conversation-traces/
+
+# Root-level Home Assistant configuration files
+/configuration.yaml
+/automations.yaml
+/scripts.yaml
+/scenes.yaml
+/homekit.yaml

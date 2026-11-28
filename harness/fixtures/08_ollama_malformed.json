@@ -1,0 +1,61 @@
+{
+  "synthetic": true,
+  "name": "malformed inference never reaches execution",
+  "turn": {
+    "text": "Do something clever",
+    "conversation_id": "conv-test-008",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"],
+    "ollama_responses": [
+      {"schema_version": 1, "route": "lighting_apply", "confidence": 1.7}
+    ]
+  },
+  "seed_sessions": [
+    {
+      "conversation_id": "conv-test-008",
+      "origin_key": "user:test-user",
+      "last_target": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "explicit",
+        "original_text": "Test Room"
+      },
+      "awaiting_followup": true,
+      "single_use_token": "test-token",
+      "pending_choices": [
+        {"index": 1, "label": "Aurora", "effect_key": "aurora"}
+      ]
+    }
+  ],
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Aurora."}
+  },
+  "expected": {
+    "route": "clarify",
+    "ollama_requested": true,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "session": {"pending_count": 1}
+  }
+}

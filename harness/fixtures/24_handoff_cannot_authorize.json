@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "name": "Stage 4J handoff cannot authorize an unapproved target",
+  "turn": {
+    "text": "Set the lighting effect to Aurora",
+    "conversation_id": "conv-test-024",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "stage4j_outcome": {
+    "kind": "command",
+    "event_id": "evt-test-024",
+    "target": {
+      "entity_id": "light.test_other",
+      "friendly_name": "Other Room Light",
+      "source": "stage4j",
+      "original_text": "Other Room"
+    },
+    "effect": "aurora"
+  },
+  "script_responses": {
+    "resolve": {"status": "ok", "data": {"effect": "aurora"}},
+    "apply": {"status": "ok", "message": "Applied aurora."}
+  },
+  "expected": {
+    "route": "refuse",
+    "execution_owner": "none",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "telemetry_events": ["handoff_seeded:command"],
+    "session": {
+      "last_target_entity": null,
+      "last_effect_key": null,
+      "pending_count": 0,
+      "refusal_memory": "target is outside script authorization"
+    }
+  }
+}

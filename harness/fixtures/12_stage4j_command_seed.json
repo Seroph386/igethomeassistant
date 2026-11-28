@@ -1,0 +1,61 @@
+{
+  "synthetic": true,
+  "name": "successful Stage 4J command seeds the correct session",
+  "turn": {
+    "text": "Turn on the Test Room light",
+    "conversation_id": "conv-test-012",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "stage4j_outcome": {
+    "kind": "command",
+    "event_id": "evt-test-012",
+    "target": {
+      "entity_id": "light.test_light",
+      "friendly_name": "Test Room Light",
+      "source": "stage4j",
+      "original_text": "Test Room"
+    },
+    "effect": "aurora",
+    "requested_text": "set Aurora in Test Room"
+  },
+  "script_responses": {},
+  "expected": {
+    "route": "pass_to_pipeline",
+    "execution_owner": "native",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "telemetry_events": ["handoff_seeded:command", "native_hint"],
+    "telemetry_spans": ["route_total", "handoff", "match"],
+    "session": {
+      "last_target_entity": "light.test_light",
+      "last_effect_key": "aurora",
+      "last_event_id": "evt-test-012",
+      "processed_event_count": 1,
+      "pending_count": 0,
+      "last_route": "handoff_command"
+    }
+  }
+}

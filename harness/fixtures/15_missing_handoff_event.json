@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "name": "missing Stage 4J handoff event seeds nothing",
+  "turn": {
+    "text": "Use the first one",
+    "conversation_id": "conv-test-015",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Aurora."}
+  },
+  "expected": {
+    "route": "clarify",
+    "execution_owner": "none",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "session": {"pending_count": 0, "last_target_entity": null}
+  }
+}

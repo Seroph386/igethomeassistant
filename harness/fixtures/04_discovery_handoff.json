@@ -1,0 +1,62 @@
+{
+  "synthetic": true,
+  "name": "structured handoff seeds discovery context",
+  "turn": {
+    "text": "What lighting effects are available?",
+    "conversation_id": "conv-test-004",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"],
+    "max_choices": 3
+  },
+  "handoff": {
+    "kind": "discovery",
+    "event_id": "evt-test-004",
+    "conversation_id": "conv-test-004",
+    "origin_key": "user:test-user",
+    "prompt_text": "Available effects:",
+    "target": {
+      "entity_id": "light.test_light",
+      "friendly_name": "Test Room Light",
+      "source": "handoff",
+      "original_text": "Test Room"
+    },
+    "options": []
+  },
+  "script_responses": {
+    "discovery": {"status": "ok", "data": {"effects": ["Aurora", "Forest", "Volcano"]}}
+  },
+  "expected": {
+    "route": "deterministic_discover",
+    "ollama_requested": false,
+    "continue_conversation": true,
+    "script_calls": [
+      {"domain": "script", "service": "test_light_effect_discovery"}
+    ],
+    "no_domains": ["light"],
+    "session": {
+      "last_target_entity": "light.test_light",
+      "pending_count": 3,
+      "last_route": "handoff_discovery"
+    }
+  }
+}

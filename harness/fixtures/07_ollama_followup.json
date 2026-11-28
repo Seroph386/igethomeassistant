@@ -1,0 +1,89 @@
+{
+  "synthetic": true,
+  "name": "structured inference maps wording to a supplied option only",
+  "turn": {
+    "text": "Use Volcano",
+    "conversation_id": "conv-test-007",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"],
+    "ollama_model": "test-classifier",
+    "ollama_num_ctx": 1024,
+    "ollama_temperature": 0.2,
+    "ollama_num_predict": 64,
+    "ollama_keep_alive": "30s",
+    "ollama_responses": [
+      {
+        "schema_version": 1,
+        "route": "followup_replace",
+        "confidence": 0.91,
+        "effect_text": "Volcano",
+        "reason": "matches supplied option"
+      }
+    ]
+  },
+  "seed_sessions": [
+    {
+      "conversation_id": "conv-test-007",
+      "origin_key": "user:test-user",
+      "last_target": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "explicit",
+        "original_text": "Test Room"
+      },
+      "awaiting_followup": true,
+      "single_use_token": "test-token",
+      "pending_choices": [
+        {"index": 1, "label": "Aurora", "effect_key": "aurora"},
+        {"index": 2, "label": "Volcano", "effect_key": "volcano"}
+      ]
+    }
+  ],
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Volcano."}
+  },
+  "expected": {
+    "route": "ollama_followup",
+    "ollama_requested": true,
+    "continue_conversation": false,
+    "execution_owner": "custom",
+    "ollama_model": "test-classifier",
+    "ollama_options": {
+      "num_ctx": 1024,
+      "temperature": 0.2,
+      "num_predict": 64
+    },
+    "ollama_keep_alive": "30s",
+    "telemetry_events": ["invocation:pipeline"],
+    "telemetry_spans": ["route_total", "handoff", "match", "ollama", "execute"],
+    "script_calls": [
+      {
+        "domain": "script",
+        "service": "test_light_effect_apply_one",
+        "data": {"effect": "volcano"}
+      }
+    ],
+    "no_domains": ["light"],
+    "session": {"pending_count": 0, "last_target_entity": "light.test_light"}
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "synthetic": true,
+  "name": "expired Stage 4J handoff is refused by session manager",
+  "turn": {
+    "text": "What lighting effects are available?",
+    "conversation_id": "conv-test-022",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "handoff_transport": "event",
+  "handoff_ttl": -1,
+  "handoff": {
+    "kind": "discovery",
+    "event_id": "evt-test-022",
+    "conversation_id": "conv-test-022",
+    "origin_key": "user:test-user",
+    "prompt_text": "Available effects:",
+    "target": {
+      "entity_id": "light.test_light",
+      "friendly_name": "Test Room Light",
+      "source": "stage4j",
+      "original_text": "Test Room"
+    },
+    "options": []
+  },
+  "script_responses": {
+    "discovery": {"status": "ok", "data": {"effects": ["Aurora"]}}
+  },
+  "expected": {
+    "route": "clarify",
+    "execution_owner": "none",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [],
+    "no_domains": ["light"],
+    "telemetry_events": ["handoff_mismatch"],
+    "session": {"pending_count": 0, "processed_event_count": 0}
+  }
+}

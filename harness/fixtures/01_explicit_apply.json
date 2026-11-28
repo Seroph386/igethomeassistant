@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "name": "explicit target applies without inference",
+  "turn": {
+    "text": "Set the lighting effect to Aurora for Test Room",
+    "conversation_id": "conv-test-001",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "script_responses": {
+    "resolve": {"status": "ok", "data": {"effect": "aurora"}},
+    "apply": {"status": "ok", "message": "Applied aurora."},
+    "discovery": {"status": "ok", "data": {"effects": ["Aurora", "Forest", "Volcano"]}},
+    "apply_one": {"status": "ok", "message": "Applied selected effect."}
+  },
+  "expected": {
+    "route": "deterministic_apply",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_calls": [
+      {"domain": "script", "service": "test_light_effect_resolve"},
+      {"domain": "script", "service": "test_light_effect_apply"}
+    ],
+    "no_domains": ["light"],
+    "session": {"last_target_entity": "light.test_light", "last_route": "deterministic_apply"}
+  }
+}

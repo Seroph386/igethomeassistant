@@ -1,0 +1,69 @@
+{
+  "synthetic": true,
+  "name": "duplicate Stage 4J handoff event executes once",
+  "turn": {
+    "text": "Use the second one",
+    "conversation_id": "conv-test-016",
+    "origin": {"kind": "user", "id": "test-user"}
+  },
+  "config": {
+    "configured_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "script_enforced_authorization": {
+      "source_type": "label",
+      "source_id": "label.test_authorized",
+      "entity_ids": ["light.test_light"]
+    },
+    "known_targets": {
+      "Test Room": {
+        "entity_id": "light.test_light",
+        "friendly_name": "Test Room Light",
+        "source": "configured",
+        "original_text": "Test Room"
+      }
+    },
+    "effects": ["Aurora", "Forest", "Volcano"]
+  },
+  "handoff_transport": "event",
+  "handoff_copies": 2,
+  "handoff": {
+    "kind": "clarification",
+    "event_id": "evt-test-016",
+    "conversation_id": "conv-test-016",
+    "origin_key": "user:test-user",
+    "prompt_text": "Choose Aurora or Volcano?",
+    "target": {
+      "entity_id": "light.test_light",
+      "friendly_name": "Test Room Light",
+      "source": "stage4j",
+      "original_text": "Test Room"
+    },
+    "options": [
+      {"index": 1, "label": "Aurora", "effect_key": "aurora"},
+      {"index": 2, "label": "Volcano", "effect_key": "volcano"}
+    ]
+  },
+  "script_responses": {
+    "apply_one": {"status": "ok", "message": "Applied Volcano."}
+  },
+  "expected": {
+    "route": "deterministic_followup",
+    "execution_owner": "custom",
+    "ollama_requested": false,
+    "continue_conversation": false,
+    "script_call_count": 1,
+    "script_calls": [
+      {
+        "domain": "script",
+        "service": "test_light_effect_apply_one",
+        "data": {"effect": "volcano"}
+      }
+    ],
+    "no_domains": ["light"],
+    "telemetry_events": ["handoff_seeded:clarification"],
+    "session": {"pending_count": 0, "processed_event_count": 1}
+  }
+}
