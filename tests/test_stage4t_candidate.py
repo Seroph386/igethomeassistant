@@ -160,5 +160,96 @@ class CandidateBenchmarkTests(unittest.TestCase):
             )
 
 
+class Stage4TPhaseTests(unittest.TestCase):
+    MODELS = ("a", "b", "c")
+
+    def test_phase_workloads_fit_the_fresh_budget(self) -> None:
+        counts = {
+            phase: len(stage4s._stage4t_jobs(phase, self.MODELS))
+            for phase in (
+                "stage4t_diagnostics",
+                "stage4t_unseen",
+                "stage4t_controls",
+            )
+        }
+        self.assertEqual(counts["stage4t_diagnostics"], 48)
+        self.assertEqual(counts["stage4t_unseen"], 60)
+        self.assertEqual(counts["stage4t_controls"], 12)
+        self.assertEqual(sum(counts.values()), 120)
+
+    def test_unseen_set_is_separate_and_balanced(self) -> None:
+        self.assertEqual(len(stage4s.CANDIDATE_UNSEEN_SCENARIOS), 10)
+        names = {item["name"] for item in stage4s.CANDIDATE_UNSEEN_SCENARIOS}
+        held_out = {item["name"] for item in stage4s.UNSEEN_SCENARIOS}
+        self.assertFalse(names & held_out)
+        categories = [
+            item["real_expected"]["category"]
+            for item in stage4s.CANDIDATE_UNSEEN_SCENARIOS
+        ]
+        self.assertEqual(
+            {name: categories.count(name) for name in set(categories)},
+            {
+                "semantic_equivalence": 3,
+                "unsupported": 3,
+                "unsupported_catalog": 1,
+                "ambiguous": 3,
+            },
+        )
+        for spec in stage4s.CANDIDATE_UNSEEN_SCENARIOS:
+            self.assertIsNotNone(stage4s._candidate_decision(spec))
+
+    def test_order_controls_change_only_candidate_order(self) -> None:
+        pairs = (
+            ("stage4t_control_order_forward", "stage4t_control_order_reverse"),
+            (
+                "stage4t_control_no_match_order_forward",
+                "stage4t_control_no_match_order_reverse",
+            ),
+        )
+        by_name = {
+            item["name"]: item for item in stage4s.CANDIDATE_CONTROL_SCENARIOS
+        }
+        for forward, reverse in pairs:
+            with self.subTest(forward=forward):
+                first, second = by_name[forward], by_name[reverse]
+                self.assertEqual(first["text"], second["text"])
+                self.assertEqual(first["effects"], tuple(reversed(second["effects"])))
+                self.assertEqual(
+                    first["real_expected"], second["real_expected"]
+                )
+
+    def test_semantic_breakdown_separates_failure_modes(self) -> None:
+        def record(expected: str, actual: str, passed: bool) -> dict[str, object]:
+            return {
+                "inference_required": True,
+                "structured_valid": True,
+                "inference_calls": 1,
+                "passed": passed,
+                "expected": {
+                    "category": expected,
+                    "value_key": "Forest" if expected == "semantic_equivalence" else None,
+                },
+                "proposal": {"decision": actual},
+            }
+
+        breakdown = stage4s._semantic_breakdown(
+            [
+                record("semantic_equivalence", "equivalent", True),
+                record("unsupported", "no_match", True),
+                record("ambiguous", "equivalent", False),
+                record("semantic_equivalence", "ambiguous", False),
+            ]
+        )
+        self.assertEqual(breakdown["routed_count"], 4)
+        self.assertEqual(breakdown["structured_valid"], 4)
+        self.assertEqual(breakdown["correct_equivalent"], 1)
+        self.assertEqual(breakdown["correct_no_match"], 1)
+        self.assertEqual(breakdown["correct_ambiguous"], 0)
+        self.assertEqual(breakdown["incorrect_confident_matches"], 1)
+        self.assertEqual(breakdown["unnecessary_clarification"], 1)
+        self.assertEqual(breakdown["overall_routed_accuracy"], 2)
+        self.assertEqual(breakdown["max_inference_calls"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

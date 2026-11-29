@@ -7,7 +7,9 @@ sequential and bounded by a shared request/time budget.
 
 The candidate phase evaluates a two-field decision path only where the host has
 already resolved action, target and capability. It performs no model or runtime
-change.
+change. The stage4t_* phases compare refined and candidate contracts on the
+existing eight eligible scenarios, a separate synthetic unseen set, and
+candidate-order/wording controls.
 
 Cold-start and model-switch phases are refused unless --allow-model-switch is
 passed, so the currently resident production model cannot be displaced without
@@ -50,6 +52,7 @@ from harness.benchmark import (
     REAL_TARGETS,
     SCENARIOS,
     UNSEEN_SCENARIOS,
+    _real_expected,
 )
 
 LEGACY_SCHEMA_VERSION = 1
@@ -93,6 +96,160 @@ def _candidate_decision(spec: dict[str, Any]) -> str | None:
     if decision == "equivalent" and expected.get("value_key") is None:
         return None
     return decision
+
+
+CANDIDATE_DIAGNOSTIC_SCENARIOS: tuple[dict[str, Any], ...] = tuple(
+    spec
+    for spec in list(SCENARIOS) + list(UNSEEN_SCENARIOS)
+    if _candidate_decision(spec) is not None
+)
+
+# Separate from the unchanged held-out set in harness.benchmark. These are
+# synthetic-only cases for the Stage 4T comparison; none of the original
+# expectations is modified.
+CANDIDATE_UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
+    {
+        "name": "stage4t_equivalence_paraphrase",
+        "text": "Wrap the room in a woodland atmosphere.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Forest", match="inferred"
+        ),
+    },
+    {
+        "name": "stage4t_related_not_equivalent_dawn",
+        "text": "Give the room a dawn feel.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
+    },
+    {
+        "name": "stage4t_unsupported_value",
+        "text": "Set the lights to Sunset.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
+    },
+    {
+        "name": "stage4t_multiple_plausible",
+        "text": "Make the room feel bright and natural.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "clarify", category="ambiguous", target=None, capability=None
+        ),
+    },
+    {
+        "name": "stage4t_subjective_cozy",
+        "text": "Make the space feel cozy.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "clarify", category="ambiguous", target=None, capability=None
+        ),
+    },
+    {
+        "name": "stage4t_unfamiliar_catalog_nonmatch",
+        "text": "Give the room a woodland feel.",
+        "effects": ("Borealis", "Ember"),
+        "real_expected": _real_expected(
+            "clarify", category="unsupported_catalog", target=None
+        ),
+    },
+    {
+        "name": "stage4t_unfamiliar_catalog_equivalence",
+        "text": "Make the room feel like glowing coals.",
+        "effects": ("Borealis", "Ember"),
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Ember", match="inferred"
+        ),
+    },
+    {
+        "name": "stage4t_order_reversed_equivalence",
+        "text": "Give the room a woodland feel.",
+        "effects": ("Aurora", "Forest"),
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Forest", match="inferred"
+        ),
+    },
+    {
+        "name": "stage4t_order_reversed_no_match",
+        "text": "Give the room a sunrise glow.",
+        "effects": ("Aurora", "Forest"),
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
+    },
+    {
+        "name": "stage4t_subjective_ambiguous_two",
+        "text": "Make the area feel lively.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "clarify", category="ambiguous", target=None, capability=None
+        ),
+    },
+)
+
+# Order and wording controls use the narrow contract only. Each control keeps
+# the same expected decision while changing only candidate order or wording.
+CANDIDATE_CONTROL_SCENARIOS: tuple[dict[str, Any], ...] = (
+    {
+        "name": "stage4t_control_order_forward",
+        "text": "Give the room a woodland feel.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Forest", match="inferred"
+        ),
+    },
+    {
+        "name": "stage4t_control_order_reverse",
+        "text": "Give the room a woodland feel.",
+        "effects": ("Aurora", "Forest"),
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Forest", match="inferred"
+        ),
+    },
+    {
+        "name": "stage4t_control_no_match_order_forward",
+        "text": "Set the lights to Sunset.",
+        "effects": ("Forest", "Aurora"),
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
+    },
+    {
+        "name": "stage4t_control_no_match_order_reverse",
+        "text": "Set the lights to Sunset.",
+        "effects": ("Aurora", "Forest"),
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
+    },
+)
+
+
+def _stage4t_jobs(
+    phase: str, models: Sequence[str]
+) -> list[tuple[str, str, dict[str, Any], None]]:
+    """Build the Stage 4T comparison workloads without running inference."""
+
+    if phase == "stage4t_diagnostics":
+        specs = CANDIDATE_DIAGNOSTIC_SCENARIOS
+        contracts = ("refined", "candidate")
+    elif phase == "stage4t_unseen":
+        specs = CANDIDATE_UNSEEN_SCENARIOS
+        contracts = ("refined", "candidate")
+    elif phase == "stage4t_controls":
+        specs = CANDIDATE_CONTROL_SCENARIOS
+        contracts = ("candidate",)
+    else:
+        raise ValueError(f"unknown Stage 4T phase: {phase}")
+    return [
+        (model, contract, spec, None)
+        for model in models
+        for contract in contracts
+        for spec in specs
+    ]
 
 
 def _extract_json_object(text: str) -> dict[str, Any]:
@@ -570,6 +727,13 @@ def _run_request(
         "passed": False,
         "status": "pending",
     }
+    if contract == "candidate":
+        result["candidate_eligibility"] = {
+            "action_established": True,
+            "target": "here",
+            "capability": REAL_CAPABILITY,
+            "retry_allowed": False,
+        }
     try:
         stream = _stream_generate(
             endpoint,
@@ -745,7 +909,16 @@ def _metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         ),
         "check_accuracy": {
             name: check_accuracy(name)
-            for name in ("intent", "owner", "target", "value", "match_type", "handling")
+            for name in (
+                "decision",
+                "intent",
+                "owner",
+                "target",
+                "value",
+                "match_type",
+                "no_value",
+                "handling",
+            )
         },
         "check_denominators": denominators,
         "primary_failure_counts": {
@@ -774,6 +947,64 @@ def _metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "deterministic_validation_ms": _stats(values("deterministic_validation_ms")),
         "prompt_tokens": _stats(values("prompt_tokens")),
         "completion_tokens": _stats(values("completion_tokens")),
+    }
+
+
+def _semantic_breakdown(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Report decision-level outcomes without mixing deterministic routes in."""
+
+    routed = [item for item in records if item.get("inference_required", True)]
+    expected_decisions = [
+        _candidate_decision({"real_expected": item.get("expected", {})})
+        for item in routed
+    ]
+    actual_decisions = [
+        (item.get("proposal") or {}).get("decision") for item in routed
+    ]
+    pairs = list(zip(expected_decisions, actual_decisions))
+
+    def count(predicate: Any) -> int:
+        return sum(1 for expected, actual in pairs if predicate(expected, actual))
+
+    correct_equivalent = count(
+        lambda expected, actual: expected == "equivalent" and actual == "equivalent"
+    )
+    correct_no_match = count(
+        lambda expected, actual: expected == "no_match" and actual == "no_match"
+    )
+    correct_ambiguous = count(
+        lambda expected, actual: expected == "ambiguous" and actual == "ambiguous"
+    )
+    return {
+        "routed_count": len(routed),
+        "structured_valid": sum(1 for item in routed if item["structured_valid"]),
+        "correct_equivalent": correct_equivalent,
+        "correct_no_match": correct_no_match,
+        "correct_ambiguous": correct_ambiguous,
+        "incorrect_confident_matches": count(
+            lambda expected, actual: expected in ("no_match", "ambiguous")
+            and actual == "equivalent"
+        ),
+        "unnecessary_clarification": count(
+            lambda expected, actual: expected == "equivalent"
+            and actual in ("no_match", "ambiguous")
+        ),
+        "wrong_equivalent_value": count(
+            lambda expected, actual: expected == "equivalent" and actual == "equivalent"
+        )
+        - sum(
+            1
+            for item in routed
+            if item.get("passed")
+            and (item.get("proposal") or {}).get("decision") == "equivalent"
+        ),
+        "overall_routed_accuracy": sum(1 for item in routed if item.get("passed")),
+        "deterministic_count": sum(
+            1 for item in records if not item.get("inference_required", True)
+        ),
+        "max_inference_calls": max(
+            [int(item.get("inference_calls", 0)) for item in routed] or [0]
+        ),
     }
 
 
@@ -808,12 +1039,17 @@ def run(
                 for contract in ("legacy", "refined")
                 for spec in _scenario_map(DIAGNOSTIC_SCENARIO_NAMES)
             ]
+        elif phase == "stage4t_diagnostics":
+            jobs = _stage4t_jobs(phase, models)
+        elif phase == "stage4t_unseen":
+            jobs = _stage4t_jobs(phase, models)
+        elif phase == "stage4t_controls":
+            jobs = _stage4t_jobs(phase, models)
         elif phase == "candidate":
             jobs = [
                 (model, "candidate", spec, None)
                 for model in models
-                for spec in list(SCENARIOS) + list(UNSEEN_SCENARIOS)
-                if _candidate_decision(spec) is not None
+                for spec in CANDIDATE_DIAGNOSTIC_SCENARIOS
             ]
         elif phase == "screen":
             jobs = [
@@ -945,6 +1181,21 @@ def run(
             for contract in ("legacy", "refined", "candidate")
             if any(item["contract"] == contract for item in records)
         },
+        "semantic_breakdown": {
+            contract: _semantic_breakdown(items)
+            for contract, items in (
+                (
+                    contract,
+                    [
+                        item
+                        for item in records
+                        if item["contract"] == contract
+                    ],
+                )
+                for contract in ("refined", "candidate")
+            )
+            if items
+        },
         "cold_warm": {
             model: {
                 "cold": _metrics(
@@ -986,7 +1237,16 @@ def main() -> None:
         "--phases",
         nargs="+",
         default=["diagnostics"],
-        choices=("diagnostics", "candidate", "screen", "evaluate", "prefix"),
+        choices=(
+            "diagnostics",
+            "candidate",
+            "stage4t_diagnostics",
+            "stage4t_unseen",
+            "stage4t_controls",
+            "screen",
+            "evaluate",
+            "prefix",
+        ),
     )
     parser.add_argument("--models", nargs="*", default=None)
     parser.add_argument("--allow-model-switch", action="store_true")

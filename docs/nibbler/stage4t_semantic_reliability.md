@@ -2,9 +2,16 @@
 
 Status: branch-only on `stage4s/inference-contract-performance`. No merge, PR,
 tag, release, deployment, production configuration change, Home Assistant
-restart, device action, model download/create/delete/modify, or model switch was
-made. No Stage 4T inference request was run. The Stage 4S budget remains
-**5/120 requests** and **377.154/1800 active seconds** used.
+restart, device action, model download/create/delete/modify, or production
+Assist model change was made.
+
+Checkpoint `25e11a2` was accepted by the owner. Its full HA runtime, container
+startup smoke and `validate` workflows all completed successfully. A fresh
+budget of up to **120 sequential inference requests**, 60 s per request and
+1800 active seconds was authorized for the focused evaluation below, superseding
+the unused Stage 4S remainder. Temporary model switching during a quiet period
+was approved; persistent Ollama configuration and production Assist model
+selection remain unchanged.
 
 ## Evidence reviewed before inference
 
