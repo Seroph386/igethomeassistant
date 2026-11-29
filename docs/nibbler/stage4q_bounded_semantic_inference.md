@@ -71,6 +71,27 @@ These are synthetic measurements. They validate structure, compactness and
 separation of metrics; they are **not** real model quality, token, Ollama,
 Home Assistant pipeline or device latency measurements.
 
+## Validation evidence
+
+The branch was committed as `4976e4b` and pushed to
+`stage4q/bounded-semantic-inference`. Local checks passed: `134` unit tests
+(`OK (skipped=16)`), the same `134` tests under the isolated HA 2026.11.3 venv
+(`OK`), `25/25` fixture replays, repository hygiene, byte compilation and
+`git diff --check`. The benchmark above ran again locally with `8/8` quality and
+a `894`-character maximum prompt.
+
+GitHub Actions on commit `4976e4b` reported:
+
+| Workflow | Run | Conclusion |
+|---|---|---|
+| Validate | `46213647248` | `success` |
+| Stage 4O runtime validation | `46213647253` | `success` |
+
+The runtime run produced evidence artifact `stage4o-evidence-46213647253`
+(`sha256:fdba3ff249a2abe4de4b484ea6c5e9a8c0756a4081db2cb7f82879db8250a2e9`).
+Its inference endpoint is a fake at `http://ollama.invalid`; no real Ollama
+request, model-quality measurement or production device action occurred.
+
 ## Remaining boundary
 
 A native-first command that terminates before Nibbler receives the turn still
