@@ -34,6 +34,7 @@ from .models import (
     TurnInput,
 )
 from .ollama_client import FakeOllamaClient
+from .responses import summarize_execution
 from .session import SessionStore
 from .telemetry import TelemetryClock, TelemetryCollector
 
@@ -76,6 +77,11 @@ class RouterConfig:
     model_provider: Callable[[str], str | None] | None = None
     policy_provider: Callable[[], AuthorizationBoundary | None] | None = None
     label_provider: Callable[[str], frozenset[str] | None] | None = None
+    entity_facts_provider: Callable[[str], Any] | None = None
+    entity_ids_provider: Callable[[], Sequence[Any]] | None = None
+    area_entities_provider: Callable[[str], Any] | None = None
+    area_name_provider: Callable[[str], str | None] | None = None
+    satellite_area_provider: Callable[[TurnInput], str | None] | None = None
 
     ollama_model: str = "test-model"
     ollama_responses: list[dict[str, Any] | None] = field(default_factory=list)
@@ -183,6 +189,11 @@ class Router:
             model_provider=config.model_provider,
             policy_provider=config.policy_provider,
             label_provider=config.label_provider,
+            entity_facts_provider=config.entity_facts_provider,
+            entity_ids_provider=config.entity_ids_provider,
+            area_entities_provider=config.area_entities_provider,
+            area_name_provider=config.area_name_provider,
+            satellite_area_provider=config.satellite_area_provider,
         )
         self.registry = CapabilityRegistry(handlers or [LightingHandler()])
         self.handoff_transports = (
@@ -310,6 +321,10 @@ class Router:
     ) -> RouteDecision:
         handler, candidate = matched
         resolution = await handler.resolve(candidate, turn, session, self.context)
+        if resolution.clear_context:
+            # A fresh explicit or equipment-derived target supersedes any older
+            # displayed choice. It never executes from stale context.
+            await self.sessions.disarm(session)
 
         if resolution.status == "pass":
             return RouteDecision(
@@ -402,20 +417,35 @@ class Router:
         action: str,
         notes: list[str],
     ) -> RouteDecision:
-        if response.status != "ok":
-            if response.status in ("clarify", "unsupported"):
-                return RouteDecision(
-                    route="clarify",
-                    speech=response.message or "I need a little more information.",
-                    session_key=session.key,
-                    notes=(*notes, f"script_{response.status}"),
-                )
+        summary = summarize_execution(response)
+        derived = summary.speech()
+
+        if response.status in ("clarify", "unsupported"):
+            return RouteDecision(
+                route="clarify",
+                speech=derived or response.message or "I need a little more information.",
+                session_key=session.key,
+                notes=(*notes, f"script_{response.status}"),
+            )
+        if response.status not in ("ok", "partial"):
             await self.sessions.record_refusal(session, response.message or response.status)
             return RouteDecision(
                 route="refuse",
-                speech="I can't apply that effect right now.",
+                speech=derived or "I can't apply that effect right now.",
                 session_key=session.key,
                 notes=(*notes, f"script_{response.status}"),
+            )
+        if summary.has_structured_rows and not summary.succeeded:
+            # A script can report "ok" or "partial" while every physical member
+            # was skipped. That is not a successful application.
+            await self.sessions.record_refusal(
+                session, derived or response.message or "no accepted targets"
+            )
+            return RouteDecision(
+                route="refuse",
+                speech=derived or "I can't apply that effect right now.",
+                session_key=session.key,
+                notes=(*notes, "script_no_accepted_target"),
             )
 
         if resolution.target is not None and resolution.effect_key is not None:
@@ -434,9 +464,10 @@ class Router:
             "apply": "deterministic_apply",
             "followup": "deterministic_followup",
         }.get(action, "deterministic_apply")
+        notes = [*notes] if response.status != "partial" else [*notes, "script_partial"]
         return RouteDecision(
             route=route,
-            speech=response.message or "Done.",
+            speech=derived or response.message or "Done.",
             session_key=session.key,
             notes=tuple(notes),
             execution_owner="custom",

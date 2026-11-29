@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - stage4o/runtime-validation
+      - stage4p/orchestration-resolution
   pull_request:
   workflow_dispatch:
 
@@ -57,3 +58,20 @@ jobs:
           path: ${{ runner.temp }}/stage4o-evidence
           if-no-files-found: error
           retention-days: 30
+
+  container-startup-smoke:
+    name: HA container import/startup smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Import and initialize integration inside the pinned HA container
+        run: |
+          docker run --rm --network none --env PYTHONDONTWRITEBYTECODE=1 \
+            --entrypoint python3 \
+            --volume "${{ github.workspace }}:/workspace:ro" \
+            --workdir /workspace \
+            ghcr.io/home-assistant/home-assistant:2026.11.3 \
+            /workspace/scripts/container_startup_smoke.py

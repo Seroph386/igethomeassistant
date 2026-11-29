@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -42,6 +42,13 @@ class HandlerContext:
     model_provider: Callable[[str], str | None] | None = None
     policy_provider: Callable[[], AuthorizationBoundary | None] | None = None
     label_provider: Callable[[str], frozenset[str] | None] | None = None
+    # Stage 4P host facts. They are advisory inputs to target resolution; the
+    # host adapter owns exposure, registry and live state access.
+    entity_facts_provider: Callable[[str], Mapping[str, Any] | None] | None = None
+    entity_ids_provider: Callable[[], Sequence[str]] | None = None
+    area_entities_provider: Callable[[str], Sequence[str]] | None = None
+    area_name_provider: Callable[[str], str | None] | None = None
+    satellite_area_provider: Callable[[TurnInput], str | None] | None = None
 
     def execution_authorization(self) -> AuthorizationCheck:
         """Require fresh enforcement facts independent of UI settings."""

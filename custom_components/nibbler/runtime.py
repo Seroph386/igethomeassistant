@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 
 from .const import (
     CONF_EFFECTS,
@@ -83,6 +83,168 @@ def _device_model(hass: HomeAssistant, entity_id: str) -> str | None:
     return (device.model_id or device.model) if device else None
 
 
+def _registry_entry(hass: HomeAssistant, entity_id: str) -> Any | None:
+    try:
+        return er.async_get(hass).async_get(entity_id)
+    except (LookupError, AttributeError, TypeError, ValueError, OSError):
+        return None
+
+
+def _exposed(entry: Any | None) -> bool:
+    """Read the conversation exposure override without changing it."""
+
+    if entry is None:
+        return True
+    options = getattr(entry, "options", None)
+    if not isinstance(options, Mapping):
+        return True
+    conversation = options.get("conversation")
+    if isinstance(conversation, Mapping):
+        for key in ("should_expose", "exposed"):
+            if key in conversation:
+                return bool(conversation[key])
+    if "should_expose" in options:
+        return bool(options["should_expose"])
+    return True
+
+
+def _effective_area_id(hass: HomeAssistant, entry: Any | None) -> str | None:
+    if entry is None:
+        return None
+    area_id = getattr(entry, "area_id", None)
+    if area_id:
+        return str(area_id)
+    device_id = getattr(entry, "device_id", None)
+    if not device_id:
+        return None
+    try:
+        device = dr.async_get(hass).async_get(str(device_id))
+    except (LookupError, AttributeError, TypeError, ValueError, OSError):
+        return None
+    area_id = getattr(device, "area_id", None) if device else None
+    return str(area_id) if area_id else None
+
+
+def _group_members(attributes: Mapping[str, Any]) -> tuple[str, ...]:
+    raw = attributes.get("entity_id")
+    if isinstance(raw, str):
+        values = (raw,)
+    elif isinstance(raw, (list, tuple)):
+        values = raw
+    else:
+        return ()
+    return tuple(
+        value.strip()
+        for value in values
+        if isinstance(value, str) and value.strip().startswith("light.")
+    )
+
+
+def _ha_entity_facts(
+    hass: HomeAssistant,
+) -> Callable[[str], Mapping[str, Any] | None]:
+    """Read-only exposure, availability, area and capability facts."""
+
+    def provider(entity_id: str) -> Mapping[str, Any] | None:
+        entry = _registry_entry(hass, entity_id)
+        try:
+            state = getattr(hass, "states", None).get(entity_id)
+        except (AttributeError, LookupError, TypeError, ValueError, OSError):
+            state = None
+        if entry is None and state is None:
+            return None
+        attributes = getattr(state, "attributes", {}) or {}
+        if not isinstance(attributes, Mapping):
+            attributes = {}
+        effect_list = attributes.get("effect_list")
+        effects = (
+            tuple(str(value) for value in effect_list if str(value).strip())
+            if isinstance(effect_list, (list, tuple))
+            else ()
+        )
+        name = getattr(entry, "name", None) or attributes.get("friendly_name") or entity_id
+        state_value = getattr(state, "state", None)
+        return {
+            "entity_id": entity_id,
+            "friendly_name": str(name),
+            "exposed": _exposed(entry),
+            "available": state_value not in ("unavailable", "unknown"),
+            "effect_list": effects,
+            "members": _group_members(attributes) if entity_id.startswith("light.") else (),
+            "area_id": _effective_area_id(hass, entry),
+        }
+
+    return provider
+
+
+def _ha_entity_ids(hass: HomeAssistant) -> Callable[[], Sequence[str]]:
+    def provider() -> Sequence[str]:
+        try:
+            return tuple(sorted(
+                entity_id
+                for entity_id in er.async_get(hass).entities
+                if str(entity_id).startswith("light.")
+            ))
+        except (LookupError, AttributeError, TypeError, ValueError, OSError):
+            return ()
+
+    return provider
+
+
+def _ha_area_entities(hass: HomeAssistant) -> Callable[[str], Sequence[str]]:
+    """Resolve effective area membership from the registries, read-only."""
+
+    def provider(area_id: str) -> Sequence[str]:
+        try:
+            registry = er.async_get(hass)
+            entries = tuple(registry.entities.values())
+        except (LookupError, AttributeError, TypeError, ValueError, OSError):
+            return ()
+        return tuple(sorted(
+            entry.entity_id
+            for entry in entries
+            if entry.entity_id.startswith("light.")
+            and _effective_area_id(hass, entry) == area_id
+        ))
+
+    return provider
+
+
+def _ha_area_name(hass: HomeAssistant) -> Callable[[str], str | None]:
+    def provider(area_id: str) -> str | None:
+        try:
+            area = ar.async_get(hass).async_get_area(area_id)
+        except (LookupError, AttributeError, TypeError, ValueError, OSError):
+            return None
+        return str(getattr(area, "name", "")) or None if area else None
+
+    return provider
+
+
+def _ha_satellite_area(hass: HomeAssistant) -> Callable[[Any], str | None]:
+    """Map an originating satellite/device to its effective area."""
+
+    def provider(turn: Any) -> str | None:
+        reference = getattr(turn, "satellite_id", None) or getattr(turn, "device_id", None)
+        if not reference:
+            return None
+        reference = str(reference)
+        device_id: str | None = reference
+        if "." in reference:
+            entry = _registry_entry(hass, reference)
+            device_id = str(getattr(entry, "device_id", "")) if entry else None
+        if not device_id:
+            return None
+        try:
+            device = dr.async_get(hass).async_get(device_id)
+        except (LookupError, AttributeError, TypeError, ValueError, OSError):
+            return None
+        area_id = getattr(device, "area_id", None) if device else None
+        return str(area_id) if area_id else None
+
+    return provider
+
+
 def _scripts(settings: Mapping[str, Any]) -> dict[str, tuple[str, str]]:
     scripts: dict[str, tuple[str, str]] = {}
     for key, entity_id in (
@@ -128,6 +290,11 @@ class NibblerRuntime:
             ),
             model_provider=lambda entity_id: _device_model(hass, entity_id),
             live_effect_provider=_ha_live_effects(hass),
+            entity_facts_provider=_ha_entity_facts(hass),
+            entity_ids_provider=_ha_entity_ids(hass),
+            area_entities_provider=_ha_area_entities(hass),
+            area_name_provider=_ha_area_name(hass),
+            satellite_area_provider=_ha_satellite_area(hass),
             ollama_model=str(self.settings[CONF_OLLAMA_MODEL]),
             ollama_responses=[],
             ollama_num_ctx=self.settings.get(CONF_OLLAMA_NUM_CTX),

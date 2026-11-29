@@ -6,6 +6,7 @@ here. All of those values arrive through HandlerContext.
 
 from __future__ import annotations
 
+from dataclasses import replace
 import re
 from typing import Any
 
@@ -20,6 +21,7 @@ from ..models import (
     TargetContext,
     TurnInput,
 )
+from ..targets import EntityFacts, TargetCatalog, TargetSelection
 from .base import CapabilityHandler, HandlerContext
 from .metadata import MetadataFilterResult, tokenize_query
 
@@ -27,6 +29,12 @@ _EXPLICIT_TARGET_RE = re.compile(
     r"\b(?:for|on|in)\s+(?:the\s+)?"
     r"(?!them\b|it\b|this\b|that\b|there\b)"
     r"([a-z0-9][a-z0-9 _.-]*?)(?=\s+(?:to|with)\b|[?.!]|$)"
+)
+_ACTION_VERB_RE = re.compile(
+    r"^(?:please\s+)?(?:set|change|use|switch|activate|apply)\b"
+)
+_NEGATIVE_RE = re.compile(
+    r"\b(?:not|no|never|without|except|exclude|don t|dont|avoid|instead)\b"
 )
 _ORDINAL_WORDS = {
     "first": 1,
@@ -53,6 +61,28 @@ def _ordinal_index(normalized: str) -> int | None:
     return _ORDINAL_WORDS.get(match[1]) or int(match[1][:-2])
 
 
+def _has_dynamic_targets(context: HandlerContext) -> bool:
+    return any(
+        (
+            context.entity_facts_provider,
+            context.entity_ids_provider,
+            context.area_entities_provider,
+            context.area_name_provider,
+            context.satellite_area_provider,
+        )
+    )
+
+
+def _selection_metadata(selection: TargetSelection) -> dict[str, Any]:
+    return {
+        "members": tuple(item.to_dict() for item in selection.members),
+        "target_kind": selection.kind,
+        "target_selector": selection.selector,
+        "context_source": selection.source,
+        "clear_context": selection.source not in ("handoff", "configured", "stage4j"),
+    }
+
+
 class LightingHandler(CapabilityHandler):
     domain = "light"
     id = "lighting"
@@ -70,15 +100,20 @@ class LightingHandler(CapabilityHandler):
         if _ordinal_index(text) is not None and session and session.single_use_token:
             return RouteCandidate(self.id, "followup")
 
-        if "effect" not in text:
+        if "effect" in text:
+            if any(word in text for word in ("list", "available", "what", "which", "show", "find")):
+                return RouteCandidate(self.id, "discover")
+            if _ACTION_VERB_RE.match(text):
+                return RouteCandidate(self.id, "apply")
             return None
 
-        if any(word in text for word in ("list", "available", "what", "which", "show", "find")):
-            return RouteCandidate(self.id, "discover")
-
-        if re.match(r"^(?:please )?(?:set|change|use|switch|activate)\b", text):
-            return RouteCandidate(self.id, "apply")
-
+        # Ordinary phrasing such as "set the lights to <effect>" has no effect
+        # keyword. Claim it only when the exact supported value is known; this
+        # keeps brightness, colour and unrelated lighting commands with native
+        # intents instead of guessing.
+        if _ACTION_VERB_RE.match(text) and re.search(r"\b(?:light|lights|lighting)\b", text):
+            if self._extract_effect(turn, None, context) is not None:
+                return RouteCandidate(self.id, "apply")
         return None
 
     async def resolve(
@@ -91,20 +126,65 @@ class LightingHandler(CapabilityHandler):
         auth = context.authorization_check()
         text = _normalized(turn.text)
 
-        if re.search(r"\b(?:not|no|never|without|except|exclude|don t|dont|avoid|instead)\b", text):
-            return Resolution(status="clarify", reason="negative_request",
-                              prompt_text="Please specify the effect or attributes you want.")
+        if _NEGATIVE_RE.search(text):
+            return Resolution(
+                status="clarify", reason="negative_request", clear_context=True,
+                prompt_text="Please specify the effect or attributes you want.",
+            )
         if candidate.action in ("apply", "followup") and context.config.get("apply_disabled"):
             return Resolution(status="refuse", reason="apply_disabled")
         if candidate.action in ("apply", "followup") and not auth.compatible:
             return Resolution(status="refuse", reason=auth.reason)
 
-        explicit = self._explicit_target(text, context)
-        if explicit.status == "refuse":
-            return explicit
+        explicit_text = self._explicit_target_text(text)
+        if "here" in text.split() and not explicit_text and not _has_dynamic_targets(context):
+            return Resolution(status="refuse", reason="origin room is not available in the harness")
 
+        selection: TargetSelection | None = None
+        meta: dict[str, Any] = {}
+        explicit_target: TargetContext | None = None
+
+        if candidate.action in ("apply", "discover") and (
+            explicit_text or _has_dynamic_targets(context)
+        ):
+            catalog = self._catalog(context, auth, candidate.action)
+            selection = catalog.resolve(
+                turn=turn,
+                text=None if "here" in text.split() and not explicit_text else explicit_text,
+                action=candidate.action,
+                source="explicit",
+                implicit_area=not explicit_text,
+            )
+            meta = _selection_metadata(selection)
+            if selection.status == "refuse":
+                reason = selection.reason
+                if explicit_text and reason == "target_not_recognized":
+                    # Preserve the established refusal contract for a named
+                    # target that is neither configured nor dynamically known.
+                    reason = "explicit target is not recognized"
+                return replace(Resolution(
+                    status="refuse", reason=reason,
+                    target=selection.to_context() if selection.selector else None,
+                ), **meta)
+            if selection.status == "clarify":
+                return replace(Resolution(
+                    status="clarify", reason=selection.reason, clear_context=True,
+                    prompt_text="Which room or light do you mean?",
+                ), **meta)
+            explicit_target = selection.to_context()
+        elif explicit_text:
+            legacy = self._explicit_target(explicit_text, context)
+            if legacy.status == "refuse":
+                return legacy
+            explicit_target = legacy.target
+
+        allowed = (
+            context.configured_authorization.effective_entities
+            if candidate.action == "discover" and context.config.get("discovery_from_config")
+            else auth.effective_entities
+        )
         if candidate.action == "discover":
-            target = explicit.target or (session.last_target if session else None)
+            target = explicit_target or (session.last_target if session else None)
         elif candidate.action == "followup":
             target = (
                 session.actionable_target
@@ -112,70 +192,155 @@ class LightingHandler(CapabilityHandler):
                 else None
             )
         else:
-            # An apply never inherits display history. Only a current explicit
-            # target or a caller/equipment-bound handoff may supply one.
-            target = explicit.target or (
+            binding_target = (
                 session.actionable_target
                 if session is not None and session.has_valid_context_binding
                 else None
             )
-        # Read-only local discovery is limited to the configured target set.
-        allowed = (context.configured_authorization.effective_entities
-                   if candidate.action == "discover" and context.config.get("discovery_from_config")
-                   else auth.effective_entities)
-        if target is None or target.entity_id not in allowed:
-            if target is not None:
-                return Resolution(status="refuse", reason="target is outside script authorization")
-            return Resolution(
-                status="clarify",
-                reason="target_missing",
-                prompt_text="Which room or light do you mean?",
-            )
+            target = explicit_target or binding_target
+
+        # Authorization is checked before effect resolution for every source,
+        # including a caller/equipment-bound handoff. Discovery uses its own
+        # independently configured boundary.
+        if target is not None and not self._target_allowed(target, selection, allowed):
+            return replace(Resolution(
+                status="refuse", reason="target is outside script authorization",
+                target=target,
+            ), **meta)
 
         if candidate.action == "discover":
-            return await self._resolve_discovery(turn, target, context)
+            if target is None:
+                return Resolution(
+                    status="clarify", reason="target_missing",
+                    prompt_text="Which room or light do you mean?",
+                )
+            return replace(
+                await self._resolve_discovery(
+                    turn, target, context,
+                    tuple(
+                        member.to_dict() if hasattr(member, "to_dict") else dict(member)
+                        for member in selection.members
+                    ) if selection is not None else (),
+                ), **meta
+            )
 
         if candidate.action == "followup":
-            return self._resolve_followup(turn, session, target, context)
+            if target is None:
+                return Resolution(status="clarify", reason="context_missing", target=None)
+            return replace(self._resolve_followup(turn, session, target, context), **meta)
 
-        return await self._resolve_apply(turn, explicit.target, session, context)
+        if target is None:
+            return Resolution(
+                status="clarify", reason="target_missing",
+                prompt_text="Which room or light do you mean?",
+            )
+        result = await self._resolve_apply(turn, target, explicit_target, session, context)
+        if (
+            result.status == "ok"
+            and result.effect_key
+            and selection is not None
+            and selection.status == "ok"
+            and context.entity_facts_provider is not None
+        ):
+            # Independent capability evidence is checked against every eligible
+            # physical member, not just the selector.
+            filtered = TargetCatalog.apply_effect_support(
+                selection, context.entity_facts_provider, result.effect_key
+            )
+            meta = _selection_metadata(filtered)
+            result = replace(result, **meta)
+            if filtered.status == "refuse":
+                result = replace(result, status="refuse", reason=filtered.reason)
+        return replace(result, **meta)
+
+    @staticmethod
+    def _catalog(
+        context: HandlerContext, auth: AuthorizationCheck, action: str
+    ) -> TargetCatalog:
+        discovery_allowed = (
+            context.configured_authorization.effective_entities
+            if context.config.get("discovery_from_config")
+            else auth.effective_entities
+        )
+        return TargetCatalog(
+            known_targets=context.known_targets,
+            authorized=auth.effective_entities,
+            discovery_authorized=discovery_allowed,
+            entity_facts=context.entity_facts_provider,
+            entity_ids=context.entity_ids_provider,
+            area_entities=context.area_entities_provider,
+            area_name=context.area_name_provider,
+            satellite_area=context.satellite_area_provider,
+        )
+
+    @staticmethod
+    def _target_allowed(
+        target: TargetContext, selection: TargetSelection | None, allowed: frozenset[str]
+    ) -> bool:
+        if selection is not None and selection.members:
+            return any(
+                member["status"] == "eligible" and member["entity_id"] in allowed
+                for member in (item.to_dict() for item in selection.members)
+            )
+        return target.entity_id in allowed
 
     async def validate(self, resolution: Resolution, context: HandlerContext) -> AuthorizationCheck:
         auth = context.execution_authorization()
+        if not auth.compatible:
+            return auth
         if resolution.target is None:
             return AuthorizationCheck(
-                compatible=False,
-                reason="resolution has no target",
+                compatible=False, reason="resolution has no target",
                 effective_entities=auth.effective_entities,
             )
-        allowed = resolution.target.entity_id in auth.effective_entities
-        compatible = bool(auth.compatible and allowed)
-        reason = auth.reason if not auth.compatible or allowed else "target is outside script authorization"
 
-        if compatible and resolution.effect_key:
-            live_effects = self._live_effects(resolution.target, context)
-            if live_effects is None:
-                compatible = False
-                reason = "live device capabilities unavailable"
-            else:
-                live = {effect.casefold() for effect in live_effects}
-                if resolution.effect_key.casefold() not in live:
-                    compatible = False
-                    reason = "effect is no longer available on the live light"
-            if compatible and context.effect_metadata is not None:
-                if not context.effect_metadata.is_compatible(
+        if resolution.members:
+            eligible = tuple(
+                str(member.get("entity_id") or "")
+                for member in resolution.members
+                if member.get("status") == "eligible"
+            )
+            if not eligible or any(entity_id not in auth.effective_entities for entity_id in eligible):
+                return AuthorizationCheck(
+                    compatible=False, reason="resolved member is outside script authorization",
+                    effective_entities=auth.effective_entities,
+                )
+            check_ids = eligible
+        else:
+            if resolution.target.entity_id not in auth.effective_entities:
+                return AuthorizationCheck(
+                    compatible=False, reason="target is outside script authorization",
+                    effective_entities=auth.effective_entities,
+                )
+            check_ids = (resolution.target.entity_id,)
+
+        if not auth.compatible:
+            return AuthorizationCheck(False, auth.reason, auth.effective_entities)
+
+        if resolution.effect_key:
+            wanted = resolution.effect_key.casefold()
+            for entity_id in check_ids:
+                live_effects = self._live_effects_for_entity(entity_id, context)
+                if live_effects is None:
+                    return AuthorizationCheck(
+                        False, "live device capabilities unavailable", auth.effective_entities
+                    )
+                if wanted not in {effect.casefold() for effect in live_effects}:
+                    return AuthorizationCheck(
+                        False, "effect is no longer available on the live light",
+                        auth.effective_entities,
+                    )
+                if context.effect_metadata is not None and not context.effect_metadata.is_compatible(
                     resolution.effect_key,
-                    entity_id=resolution.target.entity_id,
-                    device_model=context.model_for(resolution.target.entity_id),
+                    entity_id=entity_id,
+                    device_model=context.model_for(entity_id),
                 ):
-                    compatible = False
-                    reason = "effect metadata is incompatible with this device model"
+                    return AuthorizationCheck(
+                        False, "effect metadata is incompatible with this device model",
+                        auth.effective_entities,
+                    )
 
-        return AuthorizationCheck(
-            compatible=compatible,
-            reason=reason,
-            effective_entities=auth.effective_entities,
-        )
+        return AuthorizationCheck(True, auth.reason, auth.effective_entities)
 
     async def execute(self, resolution: Resolution, context: HandlerContext) -> ScriptResponse:
         if resolution.target is None or not resolution.effect_key:
@@ -184,9 +349,7 @@ class LightingHandler(CapabilityHandler):
         if script_key not in context.scripts:
             return ScriptResponse(status="unavailable", message=f"unknown script key: {script_key}")
         domain, service = context.scripts[script_key]
-        return await self._call(context,
-            domain,
-            service,
+        return await self._call(context, domain, service,
             target={"entity_id": resolution.target.entity_id},
             data={"effect": resolution.effect_key},
         )
@@ -198,29 +361,36 @@ class LightingHandler(CapabilityHandler):
             return ScriptResponse(status="error", message="invalid script response")
         return response
 
-    def _explicit_target(
-        self, normalized: str, context: HandlerContext
-    ) -> Resolution:
-        if re.search(r"\bhere\b", normalized):
-            return Resolution(status="refuse", reason="origin room is not available in the harness")
-
+    @staticmethod
+    def _explicit_target_text(normalized: str) -> str | None:
         match = _EXPLICIT_TARGET_RE.search(normalized)
         if match is None:
-            return Resolution(status="ok")
-
+            return None
         captured = match.group(1).strip()
+        # "here" is an origin fact supplied by the satellite adapter, never a
+        # household-specific target name.
+        return None if captured == "here" else captured
+
+    def _explicit_target(
+        self, captured: str, context: HandlerContext
+    ) -> Resolution:
         for label, target in sorted(
             context.known_targets.items(), key=lambda item: len(item[0]), reverse=True
         ):
-            if captured == _normalized(label):
+            if _normalized(captured) == _normalized(label):
                 return Resolution(status="ok", target=target)
-
         return Resolution(status="refuse", reason="explicit target is not recognized")
 
     async def _resolve_discovery(
-        self, turn: TurnInput, target: TargetContext, context: HandlerContext
+        self,
+        turn: TurnInput,
+        target: TargetContext,
+        context: HandlerContext,
+        members: tuple[dict[str, Any], ...] = (),
     ) -> Resolution:
         live_effects = self._live_effects(target, context)
+        if live_effects is None and members and context.config.get("discovery_from_config"):
+            live_effects = self._effects_for_members(members, context)
         script_calls: tuple[ScriptCall, ...] = ()
         if context.config.get("discovery_from_config"):
             if live_effects is None:
@@ -232,32 +402,30 @@ class LightingHandler(CapabilityHandler):
             raw_effects = live_effects
         else:
             domain, service = context.scripts["discovery"]
-            call = ScriptCall(
-                domain=domain,
-                service=service,
-                target={"entity_id": target.entity_id},
-            )
+            call = ScriptCall(domain=domain, service=service,
+                              target={"entity_id": target.entity_id})
             script_calls = (call,)
-            response = await self._call(context,
-                domain, service, target=call.target
-            )
+            response = await self._call(context, domain, service, target=call.target)
             if response.status != "ok":
                 return Resolution(
                     status="refuse"
                     if response.status in ("unauthorized", "unavailable")
                     else "clarify",
                     reason=response.message or f"discovery script returned {response.status}",
-                    target=target,
-                    script_calls=script_calls,
+                    target=target, script_calls=script_calls,
                 )
             raw_effects = response.data.get("effects")
-            if not isinstance(raw_effects, (list, tuple)) or not all(isinstance(x, str) for x in raw_effects):
-                return Resolution(status="refuse", reason="invalid discovery response", target=target)
+            if not isinstance(raw_effects, (list, tuple)) or not all(
+                isinstance(item, str) for item in raw_effects
+            ):
+                return Resolution(status="refuse", reason="invalid discovery response",
+                                  target=target, script_calls=script_calls)
 
         max_choices = int(context.config.get("max_choices", 3))
         effects = [str(item) for item in raw_effects]
         if not effects:
-            return Resolution(status="ok", target=target, prompt_text="The light reports an empty effect list.")
+            return Resolution(status="ok", target=target,
+                              prompt_text="The light reports an empty effect list.")
         filter_result = self._metadata_filter(turn, effects, target, context)
         status_note = "unclassified metadata"
         if filter_result.query_tokens:
@@ -276,32 +444,54 @@ class LightingHandler(CapabilityHandler):
             Choice(index=index, label=effect, effect_key=effect)
             for index, effect in enumerate(effects, start=1)
         )
-        labels = {c.effect: f"{c.effect} ({c.verification} metadata match)" for c in filter_result.candidates}
+        labels = {choice.effect: f"{choice.effect} ({choice.verification} metadata match)"
+                  for choice in filter_result.candidates}
         if labels and filter_result.metadata_available:
             status_note += "; unclassified attributes may also match"
         return Resolution(
-            status="ok",
-            target=target,
-            options=options,
-            prompt_text=f"Available effects ({status_note}): " + ", ".join(labels.get(e, e) for e in effects) + "?",
+            status="ok", target=target, options=options,
+            prompt_text=f"Available effects ({status_note}): "
+                        + ", ".join(labels.get(effect, effect) for effect in effects) + "?",
             script_calls=script_calls,
         )
 
     @staticmethod
-    def _live_effects(
-        target: TargetContext, context: HandlerContext
-    ) -> tuple[str, ...] | None:
-        """Read the authoritative live effect list when a provider is present."""
-
+    def _live_effects_for_entity(entity_id: str, context: HandlerContext) -> tuple[str, ...] | None:
         if context.live_effect_provider is None:
             return None
         try:
-            live = context.live_effect_provider(target.entity_id)
+            live = context.live_effect_provider(entity_id)
         except (LookupError, TypeError, ValueError, OSError):
-            live = None
-        if not isinstance(live, (tuple, list)) or not all(isinstance(e, str) and e.strip() for e in live):
+            return None
+        if not isinstance(live, (tuple, list)) or not all(
+            isinstance(effect, str) and effect.strip() for effect in live
+        ):
             return None
         return tuple(dict.fromkeys(live))
+
+    @classmethod
+    def _effects_for_members(
+        cls, members: tuple[dict[str, Any], ...], context: HandlerContext
+    ) -> tuple[str, ...] | None:
+        """Collect live capabilities from eligible physical members only."""
+
+        collected: list[str] = []
+        for member in members:
+            if member.get("status") != "eligible":
+                continue
+            entity_id = str(member.get("entity_id") or "")
+            if not entity_id:
+                continue
+            effects = cls._live_effects_for_entity(entity_id, context)
+            if effects:
+                collected.extend(effects)
+        return tuple(dict.fromkeys(collected)) or None
+
+    @classmethod
+    def _live_effects(cls, target: TargetContext | None, context: HandlerContext) -> tuple[str, ...] | None:
+        if target is None or ":" in target.entity_id:
+            return None
+        return cls._live_effects_for_entity(target.entity_id, context)
 
     @staticmethod
     def _metadata_filter(
@@ -310,18 +500,12 @@ class LightingHandler(CapabilityHandler):
         target: TargetContext,
         context: HandlerContext,
     ) -> MetadataFilterResult:
-        """Filter live names by local metadata before any semantic classification."""
-
         if context.effect_metadata is None or not context.effect_metadata.entries():
             return MetadataFilterResult(
-                query_tokens=tokenize_query(
-                    turn.text, exclude_phrases=context.known_targets
-                )
+                query_tokens=tokenize_query(turn.text, exclude_phrases=context.known_targets)
             )
         return context.effect_metadata.filter(
-            turn.text,
-            effects,
-            entity_id=target.entity_id,
+            turn.text, effects, entity_id=target.entity_id,
             device_model=context.model_for(target.entity_id),
             exclude_phrases=context.known_targets,
         )
@@ -339,84 +523,61 @@ class LightingHandler(CapabilityHandler):
                 reason="anonymous shared satellite cannot execute an ordinal choice",
                 target=target,
             )
-
         index = _ordinal_index(_normalized(turn.text))
         if index is None or session is None:
             return Resolution(status="clarify", reason="ordinal_missing", target=target)
-
-        choices = {choice.index: choice for choice in session.pending_choices}
-        choice = choices.get(index)
+        choice = {option.index: option for option in session.pending_choices}.get(index)
         if choice is None:
             return Resolution(status="clarify", reason="ordinal_unknown", target=target)
-
-        return Resolution(
-            status="ok",
-            target=target,
-            effect_key=choice.effect_key,
-            script="apply_one",
-        )
+        return Resolution(status="ok", target=target, effect_key=choice.effect_key,
+                          script="apply_one")
 
     async def _resolve_apply(
         self,
         turn: TurnInput,
+        target: TargetContext,
         explicit_target: TargetContext | None,
         session: SessionRecord | None,
         context: HandlerContext,
     ) -> Resolution:
         if explicit_target is None and turn.origin.kind != "user":
-            return Resolution(
-                status="refuse",
-                reason="anonymous_contextual_effect_refused",
-            )
-
-        binding_target = (
-            session.actionable_target
-            if session is not None and session.has_valid_context_binding
-            else None
-        )
-        target = explicit_target or binding_target
+            return Resolution(status="refuse", reason="anonymous_contextual_effect_refused")
         effect_text = self._extract_effect(turn, target, context)
 
-        if explicit_target is None and binding_target is not None and session:
-            if session.pending_choices:
-                presented = {
-                    choice.effect_key.casefold() for choice in session.pending_choices
-                }
-                accepted = effect_text is not None and effect_text.casefold() in presented
-            elif session.last_effect is not None:
-                accepted = (
-                    effect_text is not None
-                    and effect_text.casefold()
-                    == session.last_effect.resolved_effect.casefold()
-                )
-            else:
-                accepted = False
+        if explicit_target is None and session is not None and session.pending_choices:
+            presented = {choice.effect_key.casefold() for choice in session.pending_choices}
+            accepted = effect_text is not None and effect_text.casefold() in presented
             if not accepted:
                 return Resolution(
-                    status="clarify",
-                    reason="effect_not_presented",
+                    status="clarify", reason="effect_not_presented", target=target,
                     prompt_text="Please choose one of the listed effects.",
                 )
-
-        if target is None:
+        elif explicit_target is None and session is not None and session.last_effect is not None:
+            accepted = (
+                effect_text is not None
+                and effect_text.casefold() == session.last_effect.resolved_effect.casefold()
+            )
+            if not accepted:
+                return Resolution(
+                    status="clarify", reason="effect_not_presented", target=target,
+                    prompt_text="Please choose one of the listed effects.",
+                )
+        elif explicit_target is None and session is not None:
             return Resolution(
-                status="clarify",
-                reason="target_missing",
-                prompt_text="Which room or light do you mean?",
+                status="clarify", reason="effect_not_presented", target=target,
+                prompt_text="Please choose one of the listed effects.",
             )
 
         if effect_text is None:
             suggestions = await self._resolve_discovery(turn, target, context)
             return Resolution(
-                status="clarify",
-                reason="effect_missing",
-                target=target,
+                status="clarify", reason="effect_missing", target=target,
                 prompt_text=suggestions.prompt_text or "Which effect should I use?",
-                options=suggestions.options,
+                options=suggestions.options, script_calls=suggestions.script_calls,
             )
 
-        script_calls: tuple[ScriptCall, ...] = ()
         effect_key = effect_text
+        script_calls: tuple[ScriptCall, ...] = ()
         if context.config.get("resolve_from_config"):
             for configured in context.effects:
                 if configured.lower() == effect_text.lower():
@@ -424,50 +585,76 @@ class LightingHandler(CapabilityHandler):
                     break
         else:
             domain, service = context.scripts["resolve"]
-            call = ScriptCall(
-                domain=domain,
-                service=service,
-                target={"entity_id": target.entity_id},
-                data={"search": effect_text},
-            )
+            call = ScriptCall(domain=domain, service=service,
+                              target={"entity_id": target.entity_id},
+                              data={"search": effect_text})
             script_calls = (call,)
-            response = await self._call(context,
-                domain, service, target=call.target, data=call.data
-            )
+            response = await self._call(context, domain, service,
+                                        target=call.target, data=call.data)
             if response.status != "ok":
                 return Resolution(
                     status="refuse"
                     if response.status in ("unauthorized", "unavailable")
                     else "clarify",
                     reason=response.message or f"resolve script returned {response.status}",
-                    target=target,
-                    script_calls=script_calls,
+                    target=target, script_calls=script_calls,
                 )
-            effect_key = response.data.get("effect")
-            if not isinstance(effect_key, str) or effect_key.casefold() != effect_text.casefold():
-                return Resolution(status="refuse", reason="invalid resolved effect", target=target)
+            resolved = response.data.get("effect")
+            if not isinstance(resolved, str) or resolved.casefold() != effect_text.casefold():
+                return Resolution(status="refuse", reason="invalid resolved effect",
+                                  target=target, script_calls=script_calls)
+            effect_key = resolved
 
-        return Resolution(
-            status="ok",
-            target=target,
-            effect_key=effect_key,
-            script="apply",
-            script_calls=script_calls,
-        )
+        return Resolution(status="ok", target=target, effect_key=effect_key,
+                          script="apply", script_calls=script_calls)
 
-    @staticmethod
+    @classmethod
+    def _candidate_effects(
+        cls, target: TargetContext | None, context: HandlerContext
+    ) -> tuple[str, ...]:
+        live = cls._live_effects(target, context)
+        if live:
+            return live
+        if context.live_effects:
+            return context.live_effects
+        return context.effects
+
+    @classmethod
     def _extract_effect(
-        turn: TurnInput, target: TargetContext | None, context: HandlerContext
+        cls, turn: TurnInput, target: TargetContext | None, context: HandlerContext
     ) -> str | None:
-        normalized = _normalized(turn.text)
-        labels = [re.escape(_normalized(label)) for label, item in context.known_targets.items()
-                  if target is not None and item.entity_id == target.entity_id]
-        if labels:
-            normalized = re.sub(r" (?:for|on|in) (?:the )?(?:" + "|".join(labels) + r")\.?$", "", normalized)
-        # A partial name inside a descriptive, conditional or conflicting
-        # request is not explicit delegation to select that effect.
-        matches = [effect for effect in LightingHandler._live_effects(target, context) or ()
-                   if re.fullmatch(r"(?:please )?(?:set|change|activate|use|switch) (?:the )?"
-                                   r"(?:(?:lighting )?effect (?:to )?)?" + re.escape(_normalized(effect))
-                                   + r"(?: (?:lighting )?effect)?\.?", normalized)]
-        return matches[0] if len(matches) == 1 else None
+        cleaned = _normalized(turn.text)
+        phrases: list[str] = []
+        if target is not None:
+            phrases.extend((target.original_text, target.friendly_name, target.entity_id))
+        for label, item in context.known_targets.items():
+            phrases.extend((label, item.friendly_name, item.entity_id))
+        for phrase in phrases:
+            key = _normalized(phrase)
+            if key:
+                cleaned = re.sub(rf"(?<!\w){re.escape(key)}(?!\w)", " ", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if "to" not in cleaned.split() and "effect" not in cleaned:
+            return None
+
+        matches: list[str] = []
+        for effect in cls._candidate_effects(target, context):
+            key = _normalized(effect)
+            if not key:
+                continue
+            if re.search(rf"(?<!\w){re.escape(key)}(?!\w)", cleaned):
+                matches.append(effect)
+        unique = sorted(set(matches), key=lambda effect: len(_normalized(effect)), reverse=True)
+        if not unique:
+            return None
+        # An exact supported value takes precedence over an inferred equivalent.
+        # A shorter value contained by another present value is not a second
+        # independent match; genuinely distinct values remain ambiguous.
+        unambiguous = [
+            effect for effect in unique
+            if not any(
+                effect != other and _normalized(effect) in _normalized(other)
+                for other in unique
+            )
+        ]
+        return unambiguous[0] if len(unambiguous) == 1 else None

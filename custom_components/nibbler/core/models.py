@@ -24,6 +24,7 @@ ALLOWED_ROUTES = (
 
 SCRIPT_STATUSES = (
     "ok",
+    "partial",
     "clarify",
     "unauthorized",
     "unavailable",
@@ -613,6 +614,13 @@ class Resolution:
     prompt_text: str | None = None
     script: str | None = None
     script_calls: tuple[ScriptCall, ...] = ()
+    # Stage 4P: bounded classification of a dynamically resolved selector. The
+    # values are TargetMember-like mappings supplied by the portable catalog.
+    members: tuple[dict[str, Any], ...] = ()
+    target_kind: str | None = None
+    target_selector: str | None = None
+    context_source: str | None = None
+    clear_context: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -624,6 +632,11 @@ class Resolution:
             "prompt_text": self.prompt_text,
             "script": self.script,
             "script_calls": [call.to_dict() for call in self.script_calls],
+            "members": [dict(item) for item in self.members],
+            "target_kind": self.target_kind,
+            "target_selector": self.target_selector,
+            "context_source": self.context_source,
+            "clear_context": self.clear_context,
         }
 
 
