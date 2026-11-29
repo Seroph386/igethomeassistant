@@ -35,6 +35,11 @@ from .models import (
 )
 from .ollama_client import FakeOllamaClient
 from .responses import summarize_execution
+from .response_policy import (
+    ResponsePolicyConfig,
+    ResponsePolicyContext,
+    evaluate_response_policy,
+)
 from .semantic import FakeSemanticInferenceClient, SemanticInferenceEngine
 from .session import SessionStore
 from .telemetry import TelemetryClock, TelemetryCollector
@@ -85,6 +90,7 @@ class RouterConfig:
     satellite_area_provider: Callable[[TurnInput], str | None] | None = None
     semantic_client: Any | None = None
     semantic_min_confidence: float = 0.7
+    response_policy: ResponsePolicyConfig = field(default_factory=ResponsePolicyConfig)
 
     ollama_model: str = "test-model"
     ollama_responses: list[dict[str, Any] | None] = field(default_factory=list)
@@ -141,6 +147,7 @@ class RouterConfig:
             ollama_temperature=data.get("ollama_temperature"),
             ollama_num_predict=data.get("ollama_num_predict"),
             ollama_keep_alive=data.get("ollama_keep_alive"),
+            response_policy=ResponsePolicyConfig.from_dict(data.get("response_policy")),
         )
 
     def ollama_options(self) -> dict[str, Any]:
@@ -172,6 +179,7 @@ class Router:
     ) -> None:
         self.hass = hass
         self.config = config
+        self.response_policy = config.response_policy
         self.context = HandlerContext(
             hass=hass,
             configured_authorization=config.configured_authorization,
@@ -671,12 +679,40 @@ class Router:
             "followup": "deterministic_followup",
         }.get(action, "deterministic_apply")
         notes = [*notes] if response.status != "partial" else [*notes, "script_partial"]
-        return RouteDecision(
+        decision = RouteDecision(
             route=route,
             speech=derived or response.message or "Done.",
             session_key=session.key,
             notes=tuple(notes),
             execution_owner="custom",
+        )
+        if self.response_policy.mode == "verbose":
+            return decision
+        policy_context = ResponsePolicyContext(
+            satellite_area_provider=self.config.satellite_area_provider,
+            entity_facts_provider=self.config.entity_facts_provider,
+            area_entities_provider=self.config.area_entities_provider,
+        )
+        mode, evidence = evaluate_response_policy(
+            config=self.response_policy,
+            context=policy_context,
+            turn=turn,
+            action=action,
+            response=response,
+            decision=decision,
+            known_targets=self.config.known_targets,
+        )
+        if mode == "silent_same_area_observable_success":
+            speech = ""
+        elif mode == "concise_success":
+            speech = self.response_policy.concise_success
+        else:
+            speech = decision.speech
+        return replace(
+            decision,
+            speech=speech,
+            response_mode=mode,
+            response_policy_evidence=evidence,
         )
 
     async def _handle_unmatched(

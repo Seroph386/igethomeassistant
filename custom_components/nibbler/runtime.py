@@ -20,6 +20,7 @@ from .const import (
     CONF_OLLAMA_NUM_CTX,
     CONF_OLLAMA_NUM_PREDICT,
     CONF_OLLAMA_TEMPERATURE,
+    CONF_RESPONSE_MODE,
     CONF_SESSION_TTL,
     CONF_SCRIPT_APPLY,
     CONF_SCRIPT_APPLY_ONE,
@@ -33,6 +34,7 @@ from .core.models import (
     TargetContext,
 )
 from .core.ollama_client import FakeOllamaClient
+from .core.response_policy import ResponsePolicyConfig
 from .core.router import Router, RouterConfig
 from .outcomes import OutcomeStore
 from .schemas import authorization_boundary
@@ -295,6 +297,9 @@ class NibblerRuntime:
             area_entities_provider=_ha_area_entities(hass),
             area_name_provider=_ha_area_name(hass),
             satellite_area_provider=_ha_satellite_area(hass),
+            response_policy=ResponsePolicyConfig.from_dict(
+                {"mode": self.settings.get(CONF_RESPONSE_MODE, "verbose")}
+            ),
             ollama_model=str(self.settings[CONF_OLLAMA_MODEL]),
             ollama_responses=[],
             ollama_num_ctx=self.settings.get(CONF_OLLAMA_NUM_CTX),

@@ -24,6 +24,7 @@ from .const import (
     CONF_OLLAMA_NUM_CTX,
     CONF_OLLAMA_NUM_PREDICT,
     CONF_OLLAMA_TEMPERATURE,
+    CONF_RESPONSE_MODE,
     CONF_SCRIPT_APPLY,
     CONF_SCRIPT_APPLY_ONE,
     CONF_SCRIPT_DISCOVERY,
@@ -31,6 +32,7 @@ from .const import (
     CONF_SESSION_TTL,
     DEFAULT_MAX_CHOICES,
     DEFAULT_NAME,
+    DEFAULT_RESPONSE_MODE,
     DEFAULT_SCRIPT_APPLY,
     DEFAULT_SCRIPT_APPLY_ONE,
     DEFAULT_SCRIPT_DISCOVERY,
@@ -38,6 +40,7 @@ from .const import (
     DEFAULT_SESSION_TTL,
     DOMAIN,
 )
+from .core.response_policy import RESPONSE_MODES
 from .schemas import normalize_settings
 
 _TEXT = vol.All(str, vol.Length(min=1, max=255))
@@ -79,6 +82,9 @@ def _config_schema() -> vol.Schema:
                 vol.Coerce(int), vol.Range(min=1, max=4096)
             ),
             vol.Optional(CONF_OLLAMA_KEEP_ALIVE): str,
+            vol.Optional(CONF_RESPONSE_MODE, default=DEFAULT_RESPONSE_MODE): vol.In(
+                RESPONSE_MODES
+            ),
         },
         extra=vol.PREVENT_EXTRA,
     )

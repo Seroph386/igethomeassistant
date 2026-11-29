@@ -774,6 +774,11 @@ class RouteDecision:
     semantic_error: str | None = None
     semantic_prompt_chars: int = 0
     semantic_duration_ms: float = 0.0
+    # Stage 4R response steering. Wording is derived after execution from a
+    # separate, deterministic policy; routing, structured rows and telemetry
+    # are never rewritten to make a success quiet.
+    response_mode: str = "verbose"
+    response_policy_evidence: dict[str, Any] = field(default_factory=dict)
 
     @property
     def light_calls(self) -> tuple[ScriptCall, ...]:
@@ -797,4 +802,6 @@ class RouteDecision:
             "semantic_error": self.semantic_error,
             "semantic_prompt_chars": self.semantic_prompt_chars,
             "semantic_duration_ms": self.semantic_duration_ms,
+            "response_mode": self.response_mode,
+            "response_policy_evidence": dict(self.response_policy_evidence),
         }

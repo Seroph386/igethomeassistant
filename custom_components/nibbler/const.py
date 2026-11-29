@@ -35,6 +35,10 @@ CONF_MAX_CHOICES = "max_choices"
 CONF_MOCK_OLLAMA = "mock_ollama"
 CONF_APPLY_DISABLED = "apply_disabled"
 
+# Stage 4R: portable response steering, independent of inference/authorization.
+CONF_RESPONSE_MODE = "response_mode"
+DEFAULT_RESPONSE_MODE = "verbose"
+
 SERVICE_RECORD_OUTCOME = "record_outcome"
 
 FIELD_OUTCOME_ID = "outcome_id"

@@ -32,6 +32,7 @@ from .const import (
     CONF_OLLAMA_NUM_CTX,
     CONF_OLLAMA_NUM_PREDICT,
     CONF_OLLAMA_TEMPERATURE,
+    CONF_RESPONSE_MODE,
     CONF_SCRIPT_APPLY,
     CONF_SCRIPT_APPLY_ONE,
     CONF_SCRIPT_DISCOVERY,
@@ -39,6 +40,7 @@ from .const import (
     CONF_SESSION_TTL,
     DEFAULT_MAX_CHOICES,
     DEFAULT_NAME,
+    DEFAULT_RESPONSE_MODE,
     DEFAULT_SCRIPT_APPLY,
     DEFAULT_SCRIPT_APPLY_ONE,
     DEFAULT_SCRIPT_DISCOVERY,
@@ -47,6 +49,7 @@ from .const import (
 )
 from .core.capabilities.metadata import EffectMetadataStore
 from .core.models import AuthorizationBoundary
+from .core.response_policy import ResponsePolicyConfig
 
 _ENTITY_ID_RE = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 _TARGET_SOURCES = frozenset({"explicit", "satellite", "configured", "handoff", "stage4j"})
@@ -72,6 +75,7 @@ CONFIG_FIELDS: tuple[str, ...] = (
     CONF_OLLAMA_TEMPERATURE,
     CONF_OLLAMA_NUM_PREDICT,
     CONF_OLLAMA_KEEP_ALIVE,
+    CONF_RESPONSE_MODE,
 )
 
 OPTION_FIELDS: tuple[str, ...] = (
@@ -92,6 +96,7 @@ OPTION_FIELDS: tuple[str, ...] = (
     CONF_OLLAMA_TEMPERATURE,
     CONF_OLLAMA_NUM_PREDICT,
     CONF_OLLAMA_KEEP_ALIVE,
+    CONF_RESPONSE_MODE,
 )
 
 
@@ -242,6 +247,9 @@ def normalize_settings(payload: Mapping[str, Any]) -> dict[str, Any]:
     )
     if max_choices is None:
         max_choices = DEFAULT_MAX_CHOICES
+    response_mode = ResponsePolicyConfig.from_dict(
+        {"mode": payload.get(CONF_RESPONSE_MODE, DEFAULT_RESPONSE_MODE)}
+    ).mode
 
     scripts = {
         "resolve": _require_entity_id(payload.get(CONF_SCRIPT_RESOLVE, DEFAULT_SCRIPT_RESOLVE)),
@@ -268,6 +276,7 @@ def normalize_settings(payload: Mapping[str, Any]) -> dict[str, Any]:
         **{f"script_{key}": value for key, value in scripts.items()},
         CONF_SESSION_TTL: ttl,
         CONF_MAX_CHOICES: max_choices,
+        CONF_RESPONSE_MODE: response_mode,
         CONF_MOCK_OLLAMA: True,
         CONF_APPLY_DISABLED: True,
     }
