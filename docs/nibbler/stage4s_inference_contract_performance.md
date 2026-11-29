@@ -179,5 +179,5 @@ scenario-specific synonyms.
 - The runtime workflow `stage4o-runtime-validation.yml` does not trigger on this
   branch, so only `Validate` ran unless dispatched or a PR is opened.
 
-Branch tip at report time: `bf19972` plus the evidence/restoration commits that
-follow it.
+Branch tip at report time: `ae65b88`. Code CI was last run on `bf19972`, the
+preceding code commit; the only later commits added evidence and this report.
