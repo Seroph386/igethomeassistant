@@ -316,9 +316,8 @@ not production ownership, which the adapter still cannot observe.
 - `git diff --check`: clean.
 - CI workflow YAML validated with the authenticated Home Assistant YAML language
   server (HA 2026.11.3), zero diagnostics.
-- `e03bc33` CI: `HA container import/startup smoke`, `validate` and `Real HA
-  runtime on GitHub-hosted runner` all completed with `success`. The runtime
-  validator returns its failed-check count as its exit code, so this confirms
-  objective 15 passed.
-- `360bd99` CI was pushed before the agent-owned-routing doc/test change; its
-  check evidence is retained in the commit history.
+- CI check runs for `360bd99`, `e03bc33`, `277df16`, `3b14f6b` and `04e7dca`
+  all completed with `success` for `HA container import/startup smoke`,
+  `validate` and `Real HA runtime on GitHub-hosted runner`. The runtime
+  validator returns its failed-check count as its exit code, so this also
+  confirms objective 15 passed in the disposable HA instance.
