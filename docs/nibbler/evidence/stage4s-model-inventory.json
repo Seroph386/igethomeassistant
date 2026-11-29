@@ -1,0 +1,334 @@
+{
+  "endpoint": "<ollama-host>",
+  "installed_count": 7,
+  "installed_models": [
+    {
+      "capabilities": [
+        "tools",
+        "completion"
+      ],
+      "details": {
+        "family": "qwen2",
+        "format": "gguf",
+        "parameter_size": "1.54B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "7cff8a9eb0ed04af02e5c940561eb4f5ec539bd662a346a6e636dfe5c0aea45b",
+      "model_info_selected": {
+        "general.architecture": "qwen2",
+        "general.basename": "xLAM-2",
+        "general.file_type": 15,
+        "general.finetune": "fc-r",
+        "general.organization": "Salesforce",
+        "general.parameter_count": 1543714304,
+        "general.quantization_version": 2,
+        "general.size_label": "1B",
+        "general.type": "model"
+      },
+      "modified_at": "2026-11-28T01:23:48.010676651Z",
+      "parameters": "stop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"",
+      "size": 986048963,
+      "tag": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M"
+    },
+    {
+      "capabilities": [
+        "tools",
+        "completion"
+      ],
+      "details": {
+        "family": "gemma3",
+        "format": "gguf",
+        "parameter_size": "268M",
+        "quantization_level": "BF16"
+      },
+      "digest": "09ac4069432a9723c95780b402c137b306592c99e97c3a9dcd77a50731660eb2",
+      "model_info_selected": {
+        "general.architecture": "gemma3",
+        "general.base_model.0.name": "Functiongemma 270m It",
+        "general.base_model.0.organization": "Google",
+        "general.base_model.0.repo_url": "https://huggingface.co/google/functiongemma-270m-it",
+        "general.base_model.count": 1,
+        "general.basename": "Home-FunctionGemma",
+        "general.dataset.0.name": "Workspace/Data/Datasets/Sample.Jsonl",
+        "general.dataset.0.repo_url": "https://huggingface.co//workspace/data/datasets/sample.jsonl",
+        "general.dataset.count": 1,
+        "general.file_type": 32,
+        "general.license": "gemma",
+        "general.parameter_count": 268099456,
+        "general.quantization_version": 2,
+        "general.sampling.top_k": 64,
+        "general.sampling.top_p": 0.95,
+        "general.size_label": "270M",
+        "general.tags": [
+          "generated_from_trainer"
+        ],
+        "general.type": "model"
+      },
+      "modified_at": "2026-11-28T01:23:25.970581645Z",
+      "parameters": "stop                           \"<end_of_turn>\"",
+      "size": 542851690,
+      "tag": "hf.co/acon96/Home-FunctionGemma-270m:BF16"
+    },
+    {
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "details": {
+        "family": "llama",
+        "format": "gguf",
+        "parameter_size": "3.21B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "5d0b9addd39cad4deee4124e77621b55a4b0968530afa48c7a7f9ff9aa152b46",
+      "model_info_selected": {
+        "general.architecture": "llama",
+        "general.author": "acon96",
+        "general.basename": "Llama-3.2",
+        "general.dataset.0.name": "Home Assistant Requests",
+        "general.dataset.0.organization": "Acon96",
+        "general.dataset.0.repo_url": "https://huggingface.co/acon96/Home-Assistant-Requests",
+        "general.dataset.count": 1,
+        "general.description": "A model fine-tuned to act as a personal assistant in the Home Assistant automation software.",
+        "general.file_type": 15,
+        "general.finetune": "Home Assistant",
+        "general.languages": [
+          "en",
+          "de",
+          "fr",
+          "es"
+        ],
+        "general.license": "other",
+        "general.license.link": "https://huggingface.co/acon96/Home-Llama-3.2-3B/raw/main/LICENSE",
+        "general.organization": "Meta Llama",
+        "general.parameter_count": 3212749888,
+        "general.quantization_version": 2,
+        "general.repo_url": "https://github.com/acon96/home-llm",
+        "general.size_label": "3B",
+        "general.tags": [
+          "automation",
+          "home",
+          "assistant",
+          "text-generation"
+        ],
+        "general.type": "model",
+        "general.url": "https://huggingface.co/acon96/Home-Llama-3.2-3B",
+        "llama.attention.head_count": 24,
+        "llama.attention.head_count_kv": 8,
+        "llama.attention.key_length": 128,
+        "llama.attention.layer_norm_rms_epsilon": 1e-05,
+        "llama.attention.value_length": 128,
+        "llama.block_count": 28,
+        "llama.context_length": 131072,
+        "llama.embedding_length": 3072,
+        "llama.feed_forward_length": 8192,
+        "llama.rope.dimension_count": 128,
+        "llama.rope.freq_base": 500000,
+        "llama.vocab_size": 128256
+      },
+      "modified_at": "2026-11-28T01:23:07.21449876Z",
+      "parameters": "stop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\"",
+      "size": 2019388148,
+      "tag": "hf.co/acon96/Home-Llama-3.2-3B:Q4_K_M"
+    },
+    {
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "details": {
+        "family": "lfm2moe",
+        "format": "gguf",
+        "parameter_size": "8.5B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "9cf756159fc2f3b9128c6a3f544ec90c5e9b8afdbb4179a57b8aea9de589cfb2",
+      "model_info_selected": {
+        "general.architecture": "lfm2moe",
+        "general.file_type": 15,
+        "general.parameter_count": 8467856832,
+        "general.quantization_version": 2
+      },
+      "modified_at": "2026-11-28T00:34:16.916657062Z",
+      "parameters": "repeat_penalty                 1.05\ntemperature                    0.2\ntop_k                          80",
+      "size": 5156075525,
+      "tag": "lfm2.5:8b"
+    },
+    {
+      "capabilities": [
+        "tools",
+        "thinking",
+        "completion"
+      ],
+      "details": {
+        "family": "granite",
+        "format": "gguf",
+        "parameter_size": "3.7B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "40577dc168a3a9ad34e9a1234e0c2570be86097fa75a236d4574ae985705d3c4",
+      "model_info_selected": {
+        "general.architecture": "granite",
+        "general.base_model.0.name": "Granite 4.1 3b Base",
+        "general.base_model.0.organization": "Ibm Granite",
+        "general.base_model.0.repo_url": "https://huggingface.co/ibm-granite/granite-4.1-3b-base",
+        "general.base_model.count": 1,
+        "general.basename": "granite-4.2",
+        "general.file_type": 15,
+        "general.languages": [
+          "en",
+          "de",
+          "es",
+          "fr",
+          "ja",
+          "pt",
+          "ar",
+          "cs",
+          "it",
+          "ko",
+          "nl",
+          "zh"
+        ],
+        "general.license": "apache-2.0",
+        "general.parameter_count": 3659737600,
+        "general.quantization_version": 2,
+        "general.sampling.temp": 1,
+        "general.sampling.top_p": 0.95,
+        "general.size_label": "3B",
+        "general.tags": [
+          "granite",
+          "granite-4.2",
+          "reasoning",
+          "thinking",
+          "tool-calling",
+          "ibm",
+          "text-generation"
+        ],
+        "general.type": "model",
+        "granite.attention.head_count": 40,
+        "granite.attention.head_count_kv": 8,
+        "granite.attention.layer_norm_rms_epsilon": 1e-05,
+        "granite.attention.scale": 0.015625,
+        "granite.block_count": 40,
+        "granite.context_length": 131072,
+        "granite.embedding_length": 2560,
+        "granite.embedding_scale": 1,
+        "granite.feed_forward_length": 8192,
+        "granite.logit_scale": 1,
+        "granite.residual_scale": 1,
+        "granite.rope.dimension_count": 64,
+        "granite.rope.freq_base": 10000000,
+        "granite.vocab_size": 100352
+      },
+      "modified_at": "2026-11-28T00:29:40.792594164Z",
+      "parameters": "temperature                    1\ntop_p                          0.95",
+      "size": 2244023965,
+      "tag": "granite4.2:3b"
+    },
+    {
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "details": {
+        "family": "qwen3",
+        "format": "gguf",
+        "parameter_size": "8.2B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "model_info_selected": {
+        "general.architecture": "qwen3",
+        "general.basename": "Qwen3",
+        "general.file_type": 15,
+        "general.license": "apache-2.0",
+        "general.parameter_count": 8190735360,
+        "general.quantization_version": 2,
+        "general.size_label": "8B",
+        "general.type": "model",
+        "qwen3.attention.head_count": 32,
+        "qwen3.attention.head_count_kv": 8,
+        "qwen3.attention.key_length": 128,
+        "qwen3.attention.layer_norm_rms_epsilon": 1e-06,
+        "qwen3.attention.value_length": 128,
+        "qwen3.block_count": 36,
+        "qwen3.context_length": 40960,
+        "qwen3.embedding_length": 4096,
+        "qwen3.feed_forward_length": 12288,
+        "qwen3.rope.freq_base": 1000000
+      },
+      "modified_at": "2026-11-28T00:23:26.652587953Z",
+      "parameters": "repeat_penalty                 1\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.6\ntop_k                          20\ntop_p                          0.95",
+      "size": 5225388164,
+      "tag": "qwen3:8b"
+    },
+    {
+      "capabilities": [
+        "tools",
+        "thinking",
+        "completion"
+      ],
+      "details": {
+        "family": "qwen3",
+        "format": "gguf",
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "model_info_selected": {
+        "general.architecture": "qwen3",
+        "general.basename": "Qwen3",
+        "general.file_type": 15,
+        "general.finetune": "Instruct",
+        "general.license": "apache-2.0",
+        "general.license.link": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE",
+        "general.parameter_count": 4022468096,
+        "general.quantization_version": 2,
+        "general.size_label": "4B",
+        "general.tags": [
+          "text-generation"
+        ],
+        "general.type": "model",
+        "general.version": "2507",
+        "qwen3.attention.head_count": 32,
+        "qwen3.attention.head_count_kv": 8,
+        "qwen3.attention.key_length": 128,
+        "qwen3.attention.layer_norm_rms_epsilon": 1e-06,
+        "qwen3.attention.value_length": 128,
+        "qwen3.block_count": 36,
+        "qwen3.context_length": 262144,
+        "qwen3.embedding_length": 2560,
+        "qwen3.feed_forward_length": 9728,
+        "qwen3.rope.freq_base": 5000000
+      },
+      "modified_at": "2026-11-27T21:34:36.287234337Z",
+      "parameters": "stop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.7\ntop_k                          20\ntop_p                          0.8\nrepeat_penalty                 1",
+      "size": 2497293803,
+      "tag": "qwen3:4b-instruct"
+    }
+  ],
+  "ollama_version": "0.40.18",
+  "resident_before": [
+    {
+      "context_length": 2048,
+      "details": {
+        "families": [
+          "qwen3"
+        ],
+        "family": "qwen3",
+        "format": "gguf",
+        "parameter_size": "8.2B",
+        "parent_model": "",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "expires_at": "2319-03-11T15:54:49.089641667Z",
+      "model": "qwen3:8b",
+      "name": "qwen3:8b",
+      "size": 5282505686,
+      "size_vram": 5282505686
+    }
+  ]
+}
