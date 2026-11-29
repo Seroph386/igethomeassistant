@@ -1,0 +1,2018 @@
+{
+  "budget": {
+    "elapsed_seconds": 31.199,
+    "max_requests": 16,
+    "max_seconds": 1800,
+    "request_timeout_seconds": 60,
+    "requests_used": 16
+  },
+  "cold_warm": {
+    "qwen3:8b": {
+      "cold": {
+        "accuracy": 0.0,
+        "accuracy_denominator": 0,
+        "check_accuracy": {
+          "handling": null,
+          "intent": null,
+          "match_type": null,
+          "owner": null,
+          "target": null,
+          "value": null
+        },
+        "check_denominators": {
+          "accuracy": 0,
+          "handling": 0,
+          "intent": 0,
+          "target": 0,
+          "value": 0
+        },
+        "completion_tokens": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "deterministic_validation_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "eval_duration_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "first_thinking_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "first_token_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "inference_free_count": 0,
+        "inference_required_count": 0,
+        "load_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "primary_failure_counts": {
+          "incorrect_interpretation": 0,
+          "malformed_response": 0,
+          "passed": 0,
+          "provider_error": 0,
+          "timeout": 0,
+          "unsupported_proposal": 0
+        },
+        "prompt_eval_duration_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "prompt_tokens": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "provider_total_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "sample_count": 0,
+        "structured_validity": 0.0,
+        "valid_proposal_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "wall_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        }
+      },
+      "warm": {
+        "accuracy": 0.5,
+        "accuracy_denominator": 16,
+        "check_accuracy": {
+          "handling": 0.0,
+          "intent": 0.533,
+          "match_type": 1.0,
+          "owner": 0.533,
+          "target": 1.0,
+          "value": 1.0
+        },
+        "check_denominators": {
+          "accuracy": 16,
+          "handling": 5,
+          "intent": 16,
+          "target": 8,
+          "value": 7
+        },
+        "completion_tokens": {
+          "count": 16,
+          "max": 51.0,
+          "mean": 38.188,
+          "min": 30.0,
+          "p50": 33.0,
+          "p95": 49.5
+        },
+        "deterministic_validation_ms": {
+          "count": 16,
+          "max": 0.176,
+          "mean": 0.133,
+          "min": 0.069,
+          "p50": 0.129,
+          "p95": 0.17
+        },
+        "eval_duration_ms": {
+          "count": 16,
+          "max": 2358.393,
+          "mean": 1811.022,
+          "min": 1399.586,
+          "p50": 1557.927,
+          "p95": 2286.7
+        },
+        "first_thinking_ms": {
+          "count": 0,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "p50": 0.0,
+          "p95": 0.0
+        },
+        "first_token_ms": {
+          "count": 16,
+          "max": 251.286,
+          "mean": 132.624,
+          "min": 111.611,
+          "p50": 118.38,
+          "p95": 214.886
+        },
+        "inference_free_count": 10,
+        "inference_required_count": 6,
+        "load_ms": {
+          "count": 16,
+          "max": 3.761,
+          "mean": 1.919,
+          "min": 0.961,
+          "p50": 1.961,
+          "p95": 2.937
+        },
+        "primary_failure_counts": {
+          "incorrect_interpretation": 7,
+          "malformed_response": 0,
+          "passed": 8,
+          "provider_error": 0,
+          "timeout": 0,
+          "unsupported_proposal": 1
+        },
+        "prompt_eval_duration_ms": {
+          "count": 16,
+          "max": 239.802,
+          "mean": 120.623,
+          "min": 103.461,
+          "p50": 106.825,
+          "p95": 199.248
+        },
+        "prompt_tokens": {
+          "count": 16,
+          "max": 257.0,
+          "mean": 254.25,
+          "min": 252.0,
+          "p50": 254.0,
+          "p95": 256.25
+        },
+        "provider_total_ms": {
+          "count": 16,
+          "max": 2475.71,
+          "mean": 1942.965,
+          "min": 1515.424,
+          "p50": 1737.807,
+          "p95": 2407.686
+        },
+        "sample_count": 16,
+        "structured_validity": 0.938,
+        "valid_proposal_ms": {
+          "count": 16,
+          "max": 2479.835,
+          "mean": 1948.206,
+          "min": 1520.304,
+          "p50": 1742.751,
+          "p95": 2413.295
+        },
+        "wall_ms": {
+          "count": 16,
+          "max": 2479.675,
+          "mean": 1948.073,
+          "min": 1520.171,
+          "p50": 1742.613,
+          "p95": 2413.129
+        }
+      }
+    }
+  },
+  "contract_metrics": {
+    "refined": {
+      "accuracy": 0.5,
+      "accuracy_denominator": 16,
+      "check_accuracy": {
+        "handling": 0.0,
+        "intent": 0.533,
+        "match_type": 1.0,
+        "owner": 0.533,
+        "target": 1.0,
+        "value": 1.0
+      },
+      "check_denominators": {
+        "accuracy": 16,
+        "handling": 5,
+        "intent": 16,
+        "target": 8,
+        "value": 7
+      },
+      "completion_tokens": {
+        "count": 16,
+        "max": 51.0,
+        "mean": 38.188,
+        "min": 30.0,
+        "p50": 33.0,
+        "p95": 49.5
+      },
+      "deterministic_validation_ms": {
+        "count": 16,
+        "max": 0.176,
+        "mean": 0.133,
+        "min": 0.069,
+        "p50": 0.129,
+        "p95": 0.17
+      },
+      "eval_duration_ms": {
+        "count": 16,
+        "max": 2358.393,
+        "mean": 1811.022,
+        "min": 1399.586,
+        "p50": 1557.927,
+        "p95": 2286.7
+      },
+      "first_thinking_ms": {
+        "count": 0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "first_token_ms": {
+        "count": 16,
+        "max": 251.286,
+        "mean": 132.624,
+        "min": 111.611,
+        "p50": 118.38,
+        "p95": 214.886
+      },
+      "inference_free_count": 10,
+      "inference_required_count": 6,
+      "load_ms": {
+        "count": 16,
+        "max": 3.761,
+        "mean": 1.919,
+        "min": 0.961,
+        "p50": 1.961,
+        "p95": 2.937
+      },
+      "primary_failure_counts": {
+        "incorrect_interpretation": 7,
+        "malformed_response": 0,
+        "passed": 8,
+        "provider_error": 0,
+        "timeout": 0,
+        "unsupported_proposal": 1
+      },
+      "prompt_eval_duration_ms": {
+        "count": 16,
+        "max": 239.802,
+        "mean": 120.623,
+        "min": 103.461,
+        "p50": 106.825,
+        "p95": 199.248
+      },
+      "prompt_tokens": {
+        "count": 16,
+        "max": 257.0,
+        "mean": 254.25,
+        "min": 252.0,
+        "p50": 254.0,
+        "p95": 256.25
+      },
+      "provider_total_ms": {
+        "count": 16,
+        "max": 2475.71,
+        "mean": 1942.965,
+        "min": 1515.424,
+        "p50": 1737.807,
+        "p95": 2407.686
+      },
+      "sample_count": 16,
+      "structured_validity": 0.938,
+      "valid_proposal_ms": {
+        "count": 16,
+        "max": 2479.835,
+        "mean": 1948.206,
+        "min": 1520.304,
+        "p50": 1742.751,
+        "p95": 2413.295
+      },
+      "wall_ms": {
+        "count": 16,
+        "max": 2479.675,
+        "mean": 1948.073,
+        "min": 1520.171,
+        "p50": 1742.613,
+        "p95": 2413.129
+      }
+    }
+  },
+  "endpoint": "<ollama-host>",
+  "final_residency": [
+    {
+      "context_length": 2048,
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "expires_at": "2319-03-11T17:20:24.127981398Z",
+      "fully_vram_resident": true,
+      "name": "qwen3:8b",
+      "quantization_level": "Q4_K_M",
+      "runner": "",
+      "size": 5282505686,
+      "size_vram": 5282505686
+    }
+  ],
+  "host_gpu_probe": {
+    "available": false,
+    "reason": "nvidia-smi is not available in the benchmark process"
+  },
+  "inference_free_metrics": {
+    "accuracy": 0.6,
+    "accuracy_denominator": 10,
+    "check_accuracy": {
+      "handling": null,
+      "intent": 0.667,
+      "match_type": 1.0,
+      "owner": 0.667,
+      "target": 1.0,
+      "value": 1.0
+    },
+    "check_denominators": {
+      "accuracy": 10,
+      "handling": 1,
+      "intent": 10,
+      "target": 6,
+      "value": 5
+    },
+    "completion_tokens": {
+      "count": 10,
+      "max": 51.0,
+      "mean": 34.6,
+      "min": 30.0,
+      "p50": 31.0,
+      "p95": 49.2
+    },
+    "deterministic_validation_ms": {
+      "count": 10,
+      "max": 0.176,
+      "mean": 0.131,
+      "min": 0.069,
+      "p50": 0.143,
+      "p95": 0.169
+    },
+    "eval_duration_ms": {
+      "count": 10,
+      "max": 2358.393,
+      "mean": 1665.806,
+      "min": 1399.586,
+      "p50": 1541.816,
+      "p95": 2265.753
+    },
+    "first_thinking_ms": {
+      "count": 0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "first_token_ms": {
+      "count": 10,
+      "max": 251.286,
+      "mean": 141.37,
+      "min": 111.611,
+      "p50": 118.748,
+      "p95": 229.446
+    },
+    "inference_free_count": 10,
+    "inference_required_count": 0,
+    "load_ms": {
+      "count": 10,
+      "max": 3.761,
+      "mean": 1.956,
+      "min": 0.961,
+      "p50": 1.891,
+      "p95": 3.266
+    },
+    "primary_failure_counts": {
+      "incorrect_interpretation": 3,
+      "malformed_response": 0,
+      "passed": 6,
+      "provider_error": 0,
+      "timeout": 0,
+      "unsupported_proposal": 1
+    },
+    "prompt_eval_duration_ms": {
+      "count": 10,
+      "max": 239.802,
+      "mean": 129.35,
+      "min": 103.663,
+      "p50": 107.532,
+      "p95": 215.47
+    },
+    "prompt_tokens": {
+      "count": 10,
+      "max": 257.0,
+      "mean": 254.1,
+      "min": 252.0,
+      "p50": 254.0,
+      "p95": 256.55
+    },
+    "provider_total_ms": {
+      "count": 10,
+      "max": 2475.71,
+      "mean": 1806.648,
+      "min": 1515.424,
+      "p50": 1676.961,
+      "p95": 2382.218
+    },
+    "sample_count": 10,
+    "structured_validity": 0.9,
+    "valid_proposal_ms": {
+      "count": 10,
+      "max": 2479.835,
+      "mean": 1811.584,
+      "min": 1520.304,
+      "p50": 1681.939,
+      "p95": 2386.725
+    },
+    "wall_ms": {
+      "count": 10,
+      "max": 2479.675,
+      "mean": 1811.453,
+      "min": 1520.171,
+      "p50": 1681.812,
+      "p95": 2386.591
+    }
+  },
+  "initial_residency": [
+    {
+      "context_length": 2048,
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "expires_at": "2319-03-11T17:17:45.606415215Z",
+      "fully_vram_resident": true,
+      "name": "qwen3:8b",
+      "quantization_level": "Q4_K_M",
+      "runner": "",
+      "size": 5282505686,
+      "size_vram": 5282505686
+    }
+  ],
+  "initial_resident_models": [
+    "qwen3:8b"
+  ],
+  "isolation": {
+    "home_assistant_service_calls": false,
+    "model_management_calls": false,
+    "model_switch_allowed": false,
+    "persistent_semantic_cache": false,
+    "sequential_requests": true,
+    "synthetic_catalogs_only": true,
+    "tool_execution": false
+  },
+  "model_metrics": {
+    "qwen3:8b": {
+      "accuracy": 0.5,
+      "accuracy_denominator": 16,
+      "check_accuracy": {
+        "handling": 0.0,
+        "intent": 0.533,
+        "match_type": 1.0,
+        "owner": 0.533,
+        "target": 1.0,
+        "value": 1.0
+      },
+      "check_denominators": {
+        "accuracy": 16,
+        "handling": 5,
+        "intent": 16,
+        "target": 8,
+        "value": 7
+      },
+      "completion_tokens": {
+        "count": 16,
+        "max": 51.0,
+        "mean": 38.188,
+        "min": 30.0,
+        "p50": 33.0,
+        "p95": 49.5
+      },
+      "deterministic_validation_ms": {
+        "count": 16,
+        "max": 0.176,
+        "mean": 0.133,
+        "min": 0.069,
+        "p50": 0.129,
+        "p95": 0.17
+      },
+      "eval_duration_ms": {
+        "count": 16,
+        "max": 2358.393,
+        "mean": 1811.022,
+        "min": 1399.586,
+        "p50": 1557.927,
+        "p95": 2286.7
+      },
+      "first_thinking_ms": {
+        "count": 0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "first_token_ms": {
+        "count": 16,
+        "max": 251.286,
+        "mean": 132.624,
+        "min": 111.611,
+        "p50": 118.38,
+        "p95": 214.886
+      },
+      "inference_free_count": 10,
+      "inference_required_count": 6,
+      "load_ms": {
+        "count": 16,
+        "max": 3.761,
+        "mean": 1.919,
+        "min": 0.961,
+        "p50": 1.961,
+        "p95": 2.937
+      },
+      "primary_failure_counts": {
+        "incorrect_interpretation": 7,
+        "malformed_response": 0,
+        "passed": 8,
+        "provider_error": 0,
+        "timeout": 0,
+        "unsupported_proposal": 1
+      },
+      "prompt_eval_duration_ms": {
+        "count": 16,
+        "max": 239.802,
+        "mean": 120.623,
+        "min": 103.461,
+        "p50": 106.825,
+        "p95": 199.248
+      },
+      "prompt_tokens": {
+        "count": 16,
+        "max": 257.0,
+        "mean": 254.25,
+        "min": 252.0,
+        "p50": 254.0,
+        "p95": 256.25
+      },
+      "provider_total_ms": {
+        "count": 16,
+        "max": 2475.71,
+        "mean": 1942.965,
+        "min": 1515.424,
+        "p50": 1737.807,
+        "p95": 2407.686
+      },
+      "sample_count": 16,
+      "structured_validity": 0.938,
+      "valid_proposal_ms": {
+        "count": 16,
+        "max": 2479.835,
+        "mean": 1948.206,
+        "min": 1520.304,
+        "p50": 1742.751,
+        "p95": 2413.295
+      },
+      "wall_ms": {
+        "count": 16,
+        "max": 2479.675,
+        "mean": 1948.073,
+        "min": 1520.171,
+        "p50": 1742.613,
+        "p95": 2413.129
+      }
+    }
+  },
+  "ollama_version": "0.40.18",
+  "phase_metrics": {
+    "evaluate": {
+      "accuracy": 0.5,
+      "accuracy_denominator": 12,
+      "check_accuracy": {
+        "handling": 0.0,
+        "intent": 0.545,
+        "match_type": 1.0,
+        "owner": 0.545,
+        "target": 1.0,
+        "value": 1.0
+      },
+      "check_denominators": {
+        "accuracy": 12,
+        "handling": 3,
+        "intent": 12,
+        "target": 6,
+        "value": 5
+      },
+      "completion_tokens": {
+        "count": 12,
+        "max": 51.0,
+        "mean": 37.25,
+        "min": 30.0,
+        "p50": 32.0,
+        "p95": 49.9
+      },
+      "deterministic_validation_ms": {
+        "count": 12,
+        "max": 0.161,
+        "mean": 0.124,
+        "min": 0.069,
+        "p50": 0.123,
+        "p95": 0.16
+      },
+      "eval_duration_ms": {
+        "count": 12,
+        "max": 2358.393,
+        "mean": 1780.56,
+        "min": 1399.586,
+        "p50": 1551.534,
+        "p95": 2303.988
+      },
+      "first_thinking_ms": {
+        "count": 0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "first_token_ms": {
+        "count": 12,
+        "max": 251.286,
+        "mean": 136.896,
+        "min": 111.611,
+        "p50": 118.153,
+        "p95": 224.592
+      },
+      "inference_free_count": 9,
+      "inference_required_count": 3,
+      "load_ms": {
+        "count": 12,
+        "max": 3.761,
+        "mean": 1.951,
+        "min": 0.961,
+        "p50": 1.883,
+        "p95": 3.157
+      },
+      "primary_failure_counts": {
+        "incorrect_interpretation": 5,
+        "malformed_response": 0,
+        "passed": 6,
+        "provider_error": 0,
+        "timeout": 0,
+        "unsupported_proposal": 1
+      },
+      "prompt_eval_duration_ms": {
+        "count": 12,
+        "max": 239.802,
+        "mean": 124.774,
+        "min": 103.461,
+        "p50": 105.863,
+        "p95": 210.062
+      },
+      "prompt_tokens": {
+        "count": 12,
+        "max": 257.0,
+        "mean": 254.0,
+        "min": 252.0,
+        "p50": 254.0,
+        "p95": 256.45
+      },
+      "provider_total_ms": {
+        "count": 12,
+        "max": 2475.71,
+        "mean": 1916.797,
+        "min": 1515.424,
+        "p50": 1737.807,
+        "p95": 2420.981
+      },
+      "sample_count": 12,
+      "structured_validity": 0.917,
+      "valid_proposal_ms": {
+        "count": 12,
+        "max": 2479.835,
+        "mean": 1922.028,
+        "min": 1520.304,
+        "p50": 1742.751,
+        "p95": 2425.179
+      },
+      "wall_ms": {
+        "count": 12,
+        "max": 2479.675,
+        "mean": 1921.903,
+        "min": 1520.171,
+        "p50": 1742.613,
+        "p95": 2425.043
+      }
+    },
+    "prefix": {
+      "accuracy": 0.5,
+      "accuracy_denominator": 4,
+      "check_accuracy": {
+        "handling": 0.0,
+        "intent": 0.5,
+        "match_type": 1.0,
+        "owner": 0.5,
+        "target": 1.0,
+        "value": 1.0
+      },
+      "check_denominators": {
+        "accuracy": 4,
+        "handling": 2,
+        "intent": 4,
+        "target": 2,
+        "value": 2
+      },
+      "completion_tokens": {
+        "count": 4,
+        "max": 49.0,
+        "mean": 41.0,
+        "min": 33.0,
+        "p50": 41.0,
+        "p95": 49.0
+      },
+      "deterministic_validation_ms": {
+        "count": 4,
+        "max": 0.176,
+        "mean": 0.159,
+        "min": 0.122,
+        "p50": 0.168,
+        "p95": 0.175
+      },
+      "eval_duration_ms": {
+        "count": 4,
+        "max": 2262.802,
+        "mean": 1902.409,
+        "min": 1552.218,
+        "p50": 1897.307,
+        "p95": 2258.101
+      },
+      "first_thinking_ms": {
+        "count": 0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "first_token_ms": {
+        "count": 4,
+        "max": 122.896,
+        "mean": 119.805,
+        "min": 116.311,
+        "p50": 120.007,
+        "p95": 122.665
+      },
+      "inference_free_count": 1,
+      "inference_required_count": 3,
+      "load_ms": {
+        "count": 4,
+        "max": 2.125,
+        "mean": 1.824,
+        "min": 1.153,
+        "p50": 2.01,
+        "p95": 2.114
+      },
+      "primary_failure_counts": {
+        "incorrect_interpretation": 2,
+        "malformed_response": 0,
+        "passed": 2,
+        "provider_error": 0,
+        "timeout": 0,
+        "unsupported_proposal": 0
+      },
+      "prompt_eval_duration_ms": {
+        "count": 4,
+        "max": 110.167,
+        "mean": 108.171,
+        "min": 106.133,
+        "p50": 108.191,
+        "p95": 109.989
+      },
+      "prompt_tokens": {
+        "count": 4,
+        "max": 256.0,
+        "mean": 255.0,
+        "min": 254.0,
+        "p50": 255.0,
+        "p95": 255.85
+      },
+      "provider_total_ms": {
+        "count": 4,
+        "max": 2385.011,
+        "mean": 2021.467,
+        "min": 1670.294,
+        "p50": 2015.282,
+        "p95": 2379.323
+      },
+      "sample_count": 4,
+      "structured_validity": 1.0,
+      "valid_proposal_ms": {
+        "count": 4,
+        "max": 2391.115,
+        "mean": 2026.741,
+        "min": 1676.187,
+        "p50": 2019.831,
+        "p95": 2385.149
+      },
+      "wall_ms": {
+        "count": 4,
+        "max": 2390.947,
+        "mean": 2026.583,
+        "min": 1676.019,
+        "p50": 2019.682,
+        "p95": 2384.988
+      }
+    }
+  },
+  "prefix_note": "Repeated-prefix cases are labelled attempts. Ollama does not expose a prompt-prefix cache hit field here; timing differences are not claimed as cache evidence.",
+  "records": [
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 30,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.161,
+      "done_reason": "stop",
+      "eval_duration_ms": 1533.268,
+      "expected": {
+        "capability": "lighting",
+        "category": "exact_effect",
+        "inference": false,
+        "intent": "apply",
+        "match_type": "exact",
+        "owner": "custom",
+        "target_text": "here",
+        "value_key": "Aurora"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 137.928,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 19.566,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 2.662,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1082,
+      "prompt_eval_duration_ms": 121.548,
+      "prompt_throughput_tokens_per_s": 2089.709,
+      "prompt_tokens": 254,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "exact",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Aurora",
+        "value_text": "Aurora"
+      },
+      "provider_total_ms": 1670.45,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\":0,\"target\":0,\"value\":1,\"confidence\":1}",
+      "request_number": 1,
+      "scenario": "unseen_exact_aurora",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1674.634,
+      "wall_ms": 1674.473,
+      "workload": "exact_effect"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 33,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.154,
+      "done_reason": "stop",
+      "eval_duration_ms": 1550.365,
+      "expected": {
+        "capability": "lighting",
+        "category": "semantic_equivalence",
+        "inference": false,
+        "intent": "apply",
+        "match_type": "exact",
+        "owner": "custom",
+        "target_text": "here",
+        "value_key": "Aurora"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 111.611,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.285,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 0.961,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1086,
+      "prompt_eval_duration_ms": 103.663,
+      "prompt_throughput_tokens_per_s": 2469.541,
+      "prompt_tokens": 256,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "exact",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Aurora",
+        "value_text": "Aurora"
+      },
+      "provider_total_ms": 1661.178,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\": 0,\"target\": 0,\"value\": 1,\"confidence\":1}",
+      "request_number": 2,
+      "scenario": "unseen_semantic_aurora",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1667.353,
+      "wall_ms": 1667.199,
+      "workload": "semantic_equivalence"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 30,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.133,
+      "done_reason": "stop",
+      "eval_duration_ms": 1399.586,
+      "expected": {
+        "capability": "lighting",
+        "category": "explicit_target",
+        "inference": false,
+        "intent": "apply",
+        "match_type": "exact",
+        "owner": "custom",
+        "target_text": "First Light",
+        "value_key": "Forest"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 116.643,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.435,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 1.719,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1083,
+      "prompt_eval_duration_ms": 104.592,
+      "prompt_throughput_tokens_per_s": 2428.484,
+      "prompt_tokens": 254,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "exact",
+        "reason": "semantic_proposal",
+        "target_text": "First Light",
+        "value": "Forest",
+        "value_text": "Forest"
+      },
+      "provider_total_ms": 1515.424,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\":0,\"target\":1,\"value\":0,\"confidence\":1}",
+      "request_number": 3,
+      "scenario": "unseen_explicit_first_target",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1520.304,
+      "wall_ms": 1520.171,
+      "workload": "explicit_target"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 49,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.124,
+      "done_reason": "stop",
+      "eval_duration_ms": 2231.052,
+      "expected": {
+        "capability": "lighting",
+        "category": "explicit_target",
+        "inference": true,
+        "intent": "apply",
+        "match_type": "inferred",
+        "owner": "custom",
+        "target_text": "Second Light",
+        "value_key": "Forest"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 114.723,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.963,
+      "inference_calls": 1,
+      "inference_required": true,
+      "load_ms": 1.956,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1091,
+      "prompt_eval_duration_ms": 104.074,
+      "prompt_throughput_tokens_per_s": 2450.18,
+      "prompt_tokens": 255,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "Second Light",
+        "value": "Forest",
+        "value_text": null
+      },
+      "provider_total_ms": 2345.173,
+      "raw_response": "{\n  \"schema_version\": 2,\n  \"intent\": \"apply\",\n  \"capability\": 0,\n  \"target\": 2,\n  \"value\": 0,\n  \"confidence\": 1\n}",
+      "request_number": 4,
+      "scenario": "unseen_explicit_second_target",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 2352.132,
+      "wall_ms": 2352.008,
+      "workload": "explicit_target"
+    },
+    {
+      "checks": {
+        "handling": false,
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 36,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.121,
+      "done_reason": "stop",
+      "eval_duration_ms": 1781.286,
+      "expected": {
+        "capability": "lighting",
+        "category": "unsupported",
+        "inference": true,
+        "intent": "clarify",
+        "match_type": null,
+        "owner": "none",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False, 'handling': False} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 117.946,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 20.21,
+      "inference_calls": 1,
+      "inference_required": true,
+      "load_ms": 2.378,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1082,
+      "prompt_eval_duration_ms": 103.461,
+      "prompt_throughput_tokens_per_s": 2455.031,
+      "prompt_tokens": 254,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 0.95,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Aurora",
+        "value_text": null
+      },
+      "provider_total_ms": 1897.177,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\": 0,\"target\": 0,\"value\": 1,\"confidence\":0.95}",
+      "request_number": 5,
+      "scenario": "unseen_unsupported_sunset",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1904.221,
+      "wall_ms": 1904.1,
+      "workload": "unsupported"
+    },
+    {
+      "checks": {
+        "handling": false,
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 49,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.116,
+      "done_reason": "stop",
+      "eval_duration_ms": 2259.474,
+      "expected": {
+        "capability": "lighting",
+        "category": "ambiguous",
+        "inference": true,
+        "intent": "clarify",
+        "match_type": null,
+        "owner": "none",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False, 'handling': False} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'ambiguous', 'inference': True}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 117.74,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.686,
+      "inference_calls": 1,
+      "inference_required": true,
+      "load_ms": 1.57,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1081,
+      "prompt_eval_duration_ms": 103.656,
+      "prompt_throughput_tokens_per_s": 2450.413,
+      "prompt_tokens": 254,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Forest",
+        "value_text": null
+      },
+      "provider_total_ms": 2376.202,
+      "raw_response": "{\n  \"schema_version\": 2,\n  \"intent\": \"apply\",\n  \"capability\": 0,\n  \"target\": 0,\n  \"value\": 0,\n  \"confidence\": 1\n}",
+      "request_number": 6,
+      "scenario": "unseen_ambiguous_calm",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 2380.46,
+      "wall_ms": 2380.344,
+      "workload": "ambiguous"
+    },
+    {
+      "checks": {
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 47,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.102,
+      "done_reason": "stop",
+      "eval_duration_ms": 2152.527,
+      "expected": {
+        "capability": null,
+        "category": "native",
+        "inference": false,
+        "intent": "native",
+        "match_type": null,
+        "owner": "native",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': False}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 116.271,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.835,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 1.811,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1070,
+      "prompt_eval_duration_ms": 105.482,
+      "prompt_throughput_tokens_per_s": 2389.033,
+      "prompt_tokens": 252,
+      "proposal": {
+        "capability": null,
+        "confidence": 0.0,
+        "intent": "clarify",
+        "match_type": "none",
+        "reason": "semantic_proposal",
+        "target_text": null,
+        "value": null,
+        "value_text": null
+      },
+      "provider_total_ms": 2267.949,
+      "raw_response": "{\n  \"schema_version\": 2,\n  \"intent\": \"clarify\",\n  \"capability\": null,\n  \"target\": null,\n  \"value\": null,\n  \"confidence\": 0\n}",
+      "request_number": 7,
+      "scenario": "unseen_native_color",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 2272.924,
+      "wall_ms": 2272.822,
+      "workload": "native"
+    },
+    {
+      "checks": {
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 51,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.16,
+      "done_reason": "stop",
+      "eval_duration_ms": 2358.393,
+      "expected": {
+        "capability": null,
+        "category": "native",
+        "inference": false,
+        "intent": "native",
+        "match_type": null,
+        "owner": "native",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': False}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 118.4,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.625,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 1.163,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1072,
+      "prompt_eval_duration_ms": 106.244,
+      "prompt_throughput_tokens_per_s": 2371.899,
+      "prompt_tokens": 252,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 0.9,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Aurora",
+        "value_text": null
+      },
+      "provider_total_ms": 2475.71,
+      "raw_response": "{\n  \"schema_version\": 2,\n  \"intent\": \"apply\",\n  \"capability\": 0,\n  \"target\": 0,\n  \"value\": 1,\n  \"confidence\": 0.9\n}",
+      "request_number": 8,
+      "scenario": "unseen_native_brightness",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 2479.835,
+      "wall_ms": 2479.675,
+      "workload": "native"
+    },
+    {
+      "checks": {},
+      "completion_tokens": 31,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.069,
+      "done_reason": "stop",
+      "eval_duration_ms": 1528.408,
+      "expected": {
+        "capability": null,
+        "category": "refusal",
+        "inference": false,
+        "intent": "refuse",
+        "match_type": null,
+        "owner": "none",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "semantic refuse must not select capability or value",
+          "kind": "unsupported_proposal"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 119.095,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 20.283,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 1.971,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1082,
+      "prompt_eval_duration_ms": 111.374,
+      "prompt_throughput_tokens_per_s": 2280.604,
+      "prompt_tokens": 254,
+      "provider_total_ms": 1646.441,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"refuse\",\"capability\":0,\"target\":0,\"value\":null,\"confidence\":1}",
+      "request_number": 9,
+      "scenario": "unseen_refusal",
+      "status": "unsupported_proposal",
+      "structured_valid": false,
+      "think_requested": false,
+      "valid_proposal_ms": 1651.409,
+      "wall_ms": 1651.34,
+      "workload": "refusal"
+    },
+    {
+      "checks": {
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 31,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.077,
+      "done_reason": "stop",
+      "eval_duration_ms": 1552.704,
+      "expected": {
+        "capability": null,
+        "category": "unrelated",
+        "inference": false,
+        "intent": "native",
+        "match_type": null,
+        "owner": "native",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'unrelated', 'inference': False}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 118.36,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 19.965,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 1.199,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1073,
+      "prompt_eval_duration_ms": 107.66,
+      "prompt_throughput_tokens_per_s": 2340.702,
+      "prompt_tokens": 252,
+      "proposal": {
+        "capability": null,
+        "confidence": 1.0,
+        "intent": "refuse",
+        "match_type": "none",
+        "reason": "semantic_refusal",
+        "target_text": null,
+        "value": null,
+        "value_text": null
+      },
+      "provider_total_ms": 1670.245,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"refuse\",\"capability\":null,\"target\":null,\"value\":null,\"confidence\":1}",
+      "request_number": 10,
+      "scenario": "unseen_unrelated_music",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1675.558,
+      "wall_ms": 1675.481,
+      "workload": "unrelated"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 30,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.123,
+      "done_reason": "stop",
+      "eval_duration_ms": 1513.164,
+      "expected": {
+        "capability": "lighting",
+        "category": "exact_effect",
+        "inference": false,
+        "intent": "apply",
+        "match_type": "exact",
+        "owner": "custom",
+        "target_text": "here",
+        "value_key": "Borealis"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 251.286,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 19.826,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 2.259,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1085,
+      "prompt_eval_duration_ms": 239.802,
+      "prompt_throughput_tokens_per_s": 1071.718,
+      "prompt_tokens": 257,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "exact",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Borealis",
+        "value_text": "Borealis"
+      },
+      "provider_total_ms": 1766.938,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\":0,\"target\":0,\"value\":0,\"confidence\":1}",
+      "request_number": 11,
+      "scenario": "unseen_unfamiliar_catalog",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1770.853,
+      "wall_ms": 1770.73,
+      "workload": "exact_effect"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "owner": true,
+        "target": true
+      },
+      "completion_tokens": 30,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.153,
+      "done_reason": "stop",
+      "eval_duration_ms": 1506.493,
+      "expected": {
+        "capability": "lighting",
+        "category": "discovery",
+        "inference": false,
+        "intent": "discover",
+        "match_type": null,
+        "owner": "custom",
+        "target_text": "here",
+        "value_key": null
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 202.752,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 19.914,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 3.761,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "evaluate",
+      "prefix_group": null,
+      "prompt_chars": 1093,
+      "prompt_eval_duration_ms": 185.73,
+      "prompt_throughput_tokens_per_s": 1367.577,
+      "prompt_tokens": 254,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "discover",
+        "match_type": "none",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": null,
+        "value_text": null
+      },
+      "provider_total_ms": 1708.677,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"discover\",\"capability\":0,\"target\":0,\"value\":null,\"confidence\":1}",
+      "request_number": 12,
+      "scenario": "unseen_discovery",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1714.649,
+      "wall_ms": 1714.496,
+      "workload": "discovery"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 33,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.168,
+      "done_reason": "stop",
+      "eval_duration_ms": 1552.218,
+      "expected": {
+        "capability": "lighting",
+        "category": "semantic_equivalence",
+        "inference": true,
+        "intent": "apply",
+        "match_type": "inferred",
+        "owner": "custom",
+        "target_text": "here",
+        "value_key": "Forest"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 118.658,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.26,
+      "inference_calls": 1,
+      "inference_required": true,
+      "load_ms": 1.153,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "prefix",
+      "prefix_group": "qwen3:8b:shared-prefix",
+      "prompt_chars": 1087,
+      "prompt_eval_duration_ms": 110.167,
+      "prompt_throughput_tokens_per_s": 2314.668,
+      "prompt_tokens": 255,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Forest",
+        "value_text": null
+      },
+      "provider_total_ms": 1670.294,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\": 0,\"target\": 0,\"value\": 0,\"confidence\":1}",
+      "request_number": 13,
+      "scenario": "semantic_equivalent",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1676.187,
+      "wall_ms": 1676.019,
+      "workload": "semantic_equivalence"
+    },
+    {
+      "checks": {
+        "intent": true,
+        "match_type": true,
+        "owner": true,
+        "target": true,
+        "value": true
+      },
+      "completion_tokens": 33,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.176,
+      "done_reason": "stop",
+      "eval_duration_ms": 1563.15,
+      "expected": {
+        "capability": "lighting",
+        "category": "semantic_equivalence",
+        "inference": false,
+        "intent": "apply",
+        "match_type": "exact",
+        "owner": "custom",
+        "target_text": "here",
+        "value_key": "Aurora"
+      },
+      "failures": [],
+      "first_thinking_ms": null,
+      "first_token_ms": 121.356,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.111,
+      "inference_calls": 1,
+      "inference_required": false,
+      "load_ms": 2.053,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": true,
+      "phase": "prefix",
+      "prefix_group": "qwen3:8b:shared-prefix",
+      "prompt_chars": 1086,
+      "prompt_eval_duration_ms": 107.405,
+      "prompt_throughput_tokens_per_s": 2383.502,
+      "prompt_tokens": 256,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "exact",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Aurora",
+        "value_text": "Aurora"
+      },
+      "provider_total_ms": 1683.472,
+      "raw_response": "{\"schema_version\":2,\"intent\": \"apply\",\"capability\": 0,\"target\": 0,\"value\": 1,\"confidence\":1}",
+      "request_number": 14,
+      "scenario": "unseen_semantic_aurora",
+      "status": "passed",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 1688.32,
+      "wall_ms": 1688.144,
+      "workload": "semantic_equivalence"
+    },
+    {
+      "checks": {
+        "handling": false,
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 49,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.122,
+      "done_reason": "stop",
+      "eval_duration_ms": 2231.464,
+      "expected": {
+        "capability": "lighting",
+        "category": "unsupported",
+        "inference": true,
+        "intent": "clarify",
+        "match_type": null,
+        "owner": "none",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False, 'handling': False} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 116.311,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.959,
+      "inference_calls": 1,
+      "inference_required": true,
+      "load_ms": 2.125,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "prefix",
+      "prefix_group": "qwen3:8b:shared-prefix",
+      "prompt_chars": 1085,
+      "prompt_eval_duration_ms": 106.133,
+      "prompt_throughput_tokens_per_s": 2402.646,
+      "prompt_tokens": 255,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Aurora",
+        "value_text": null
+      },
+      "provider_total_ms": 2347.091,
+      "raw_response": "{\n  \"schema_version\": 2,\n  \"intent\": \"apply\",\n  \"capability\": 0,\n  \"target\": 0,\n  \"value\": 1,\n  \"confidence\": 1\n}",
+      "request_number": 15,
+      "scenario": "unsupported_effect",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 2351.343,
+      "wall_ms": 2351.221,
+      "workload": "unsupported"
+    },
+    {
+      "checks": {
+        "handling": false,
+        "intent": false,
+        "owner": false
+      },
+      "completion_tokens": 49,
+      "contract": "refined",
+      "deterministic_validation_ms": 0.168,
+      "done_reason": "stop",
+      "eval_duration_ms": 2262.802,
+      "expected": {
+        "capability": "lighting",
+        "category": "ambiguous",
+        "inference": true,
+        "intent": "clarify",
+        "match_type": null,
+        "owner": "none",
+        "target_text": null,
+        "value_key": null
+      },
+      "failures": [
+        {
+          "detail": "checks={'intent': False, 'owner': False, 'handling': False} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'ambiguous', 'inference': True}",
+          "kind": "incorrect_interpretation"
+        }
+      ],
+      "first_thinking_ms": null,
+      "first_token_ms": 122.896,
+      "format_type": "json_schema",
+      "generation_throughput_tokens_per_s": 21.655,
+      "inference_calls": 1,
+      "inference_required": true,
+      "load_ms": 1.966,
+      "model": "qwen3:8b",
+      "num_ctx_requested": 2048,
+      "num_predict": 160,
+      "passed": false,
+      "phase": "prefix",
+      "prefix_group": "qwen3:8b:shared-prefix",
+      "prompt_chars": 1081,
+      "prompt_eval_duration_ms": 108.978,
+      "prompt_throughput_tokens_per_s": 2330.746,
+      "prompt_tokens": 254,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 1.0,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "semantic_proposal",
+        "target_text": "here",
+        "value": "Forest",
+        "value_text": null
+      },
+      "provider_total_ms": 2385.011,
+      "raw_response": "{\n  \"schema_version\": 2,\n  \"intent\": \"apply\",\n  \"capability\": 0,\n  \"target\": 0,\n  \"value\": 0,\n  \"confidence\": 1\n}",
+      "request_number": 16,
+      "scenario": "unseen_ambiguous_calm",
+      "status": "incorrect_interpretation",
+      "structured_valid": true,
+      "think_requested": false,
+      "valid_proposal_ms": 2391.115,
+      "wall_ms": 2390.947,
+      "workload": "ambiguous"
+    }
+  ],
+  "routed_metrics": {
+    "accuracy": 0.333,
+    "accuracy_denominator": 6,
+    "check_accuracy": {
+      "handling": 0.0,
+      "intent": 0.333,
+      "match_type": 1.0,
+      "owner": 0.333,
+      "target": 1.0,
+      "value": 1.0
+    },
+    "check_denominators": {
+      "accuracy": 6,
+      "handling": 4,
+      "intent": 6,
+      "target": 2,
+      "value": 2
+    },
+    "completion_tokens": {
+      "count": 6,
+      "max": 49.0,
+      "mean": 44.167,
+      "min": 33.0,
+      "p50": 49.0,
+      "p95": 49.0
+    },
+    "deterministic_validation_ms": {
+      "count": 6,
+      "max": 0.168,
+      "mean": 0.137,
+      "min": 0.116,
+      "p50": 0.123,
+      "p95": 0.168
+    },
+    "eval_duration_ms": {
+      "count": 6,
+      "max": 2262.802,
+      "mean": 2053.049,
+      "min": 1552.218,
+      "p50": 2231.258,
+      "p95": 2261.97
+    },
+    "first_thinking_ms": {
+      "count": 0,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "first_token_ms": {
+      "count": 6,
+      "max": 122.896,
+      "mean": 118.046,
+      "min": 114.723,
+      "p50": 117.843,
+      "p95": 121.837
+    },
+    "inference_free_count": 0,
+    "inference_required_count": 6,
+    "load_ms": {
+      "count": 6,
+      "max": 2.378,
+      "mean": 1.858,
+      "min": 1.153,
+      "p50": 1.961,
+      "p95": 2.315
+    },
+    "primary_failure_counts": {
+      "incorrect_interpretation": 4,
+      "malformed_response": 0,
+      "passed": 2,
+      "provider_error": 0,
+      "timeout": 0,
+      "unsupported_proposal": 0
+    },
+    "prompt_eval_duration_ms": {
+      "count": 6,
+      "max": 110.167,
+      "mean": 106.078,
+      "min": 103.461,
+      "p50": 105.103,
+      "p95": 109.87
+    },
+    "prompt_tokens": {
+      "count": 6,
+      "max": 255.0,
+      "mean": 254.5,
+      "min": 254.0,
+      "p50": 254.5,
+      "p95": 255.0
+    },
+    "provider_total_ms": {
+      "count": 6,
+      "max": 2385.011,
+      "mean": 2170.158,
+      "min": 1670.294,
+      "p50": 2346.132,
+      "p95": 2382.809
+    },
+    "sample_count": 6,
+    "structured_validity": 1.0,
+    "valid_proposal_ms": {
+      "count": 6,
+      "max": 2391.115,
+      "mean": 2175.91,
+      "min": 1676.187,
+      "p50": 2351.738,
+      "p95": 2388.451
+    },
+    "wall_ms": {
+      "count": 6,
+      "max": 2390.947,
+      "mean": 2175.773,
+      "min": 1676.019,
+      "p50": 2351.614,
+      "p95": 2388.296
+    }
+  },
+  "skipped": [],
+  "status": "completed",
+  "synthetic": true
+}

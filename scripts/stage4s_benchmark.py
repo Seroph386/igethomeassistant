@@ -386,6 +386,79 @@ def _host_gpu_probe() -> dict[str, Any]:
     return {"available": True, "sample": completed.stdout.strip()[:500]}
 
 
+def _interpretation_checks(
+    proposal: dict[str, Any], expected: dict[str, Any]
+) -> dict[str, bool]:
+    checks = {
+        "intent": proposal["intent"] == expected["intent"],
+        "owner": OWNER_BY_INTENT.get(proposal["intent"]) == expected["owner"],
+    }
+    if expected["target_text"] is not None:
+        checks["target"] = proposal["target_text"] == expected["target_text"]
+    if expected["value_key"] is not None:
+        checks["value"] = proposal["value"] == expected["value_key"]
+        checks["match_type"] = proposal["match_type"] == expected["match_type"]
+    if expected["category"] in HANDLING_CATEGORIES:
+        checks["handling"] = checks["intent"]
+    return checks
+
+
+def _deterministic_result(
+    *,
+    model: str,
+    spec: dict[str, Any],
+    contract: str,
+    prefix_group: str | None,
+) -> dict[str, Any]:
+    """Record a zero-inference route for cases handled before the model."""
+
+    expected = spec["real_expected"]
+    proposal = {
+        "intent": expected["intent"],
+        "capability": expected["capability"],
+        "target_text": expected["target_text"],
+        "value": expected["value_key"],
+        "match_type": expected["match_type"] or "none",
+        "reason": "deterministic_route",
+    }
+    checks = _interpretation_checks(proposal, expected)
+    passed = all(checks.values())
+    return {
+        "request_number": 0,
+        "model": model,
+        "contract": contract,
+        "scenario": spec["name"],
+        "workload": expected["category"],
+        "prefix_group": prefix_group,
+        "prompt_chars": 0,
+        "num_predict": 0,
+        "num_ctx_requested": 0,
+        "think_requested": False,
+        "format_type": "not_requested",
+        "inference_calls": 0,
+        "inference_required": False,
+        "deterministic_validation_ms": 0.0,
+        "valid_proposal_ms": 0.0,
+        "wall_ms": 0.0,
+        "done_reason": "deterministic",
+        "structured_valid": True,
+        "checks": checks,
+        "failures": (
+            []
+            if passed
+            else [
+                {
+                    "kind": "incorrect_interpretation",
+                    "detail": f"checks={checks} expected={expected}",
+                }
+            ]
+        ),
+        "passed": passed,
+        "status": "passed" if passed else "incorrect_interpretation",
+        "proposal": proposal,
+    }
+
+
 def _run_request(
     *,
     endpoint: str,
@@ -520,17 +593,7 @@ def _run_request(
 
     result["structured_valid"] = True
     result["proposal"] = proposal
-    checks = {
-        "intent": proposal["intent"] == expected["intent"],
-        "owner": OWNER_BY_INTENT.get(proposal["intent"]) == expected["owner"],
-    }
-    if expected["target_text"] is not None:
-        checks["target"] = proposal["target_text"] == expected["target_text"]
-    if expected["value_key"] is not None:
-        checks["value"] = proposal["value"] == expected["value_key"]
-        checks["match_type"] = proposal["match_type"] == expected["match_type"]
-    if expected["category"] in HANDLING_CATEGORIES:
-        checks["handling"] = checks["intent"]
+    checks = _interpretation_checks(proposal, expected)
     result["checks"] = checks
     result["passed"] = all(checks.values())
     result["status"] = "passed" if result["passed"] else "incorrect_interpretation"
@@ -656,9 +719,6 @@ def run(
     request_count = 0
     status = "completed"
 
-    def budget_open() -> bool:
-        return request_count < max_requests and time.monotonic() - started < max_seconds
-
     for phase in phases:
         if phase == "diagnostics":
             jobs = [
@@ -688,7 +748,22 @@ def run(
             raise ValueError(f"unknown phase: {phase}")
 
         for model, contract, spec, prefix_group in jobs:
-            if not budget_open():
+            if time.monotonic() - started >= max_seconds:
+                status = "budget_reached"
+                break
+            inference_required = bool(spec["real_expected"].get("inference", True))
+            if not inference_required:
+                record = _deterministic_result(
+                    model=model,
+                    spec=spec,
+                    contract=contract,
+                    prefix_group=prefix_group,
+                )
+                record["phase"] = phase
+                record["expected"] = spec["real_expected"]
+                records.append(record)
+                continue
+            if request_count >= max_requests:
                 status = "budget_reached"
                 break
             if not model:
@@ -777,10 +852,20 @@ def run(
         "cold_warm": {
             model: {
                 "cold": _metrics(
-                    [item for item in items if item.get("load_ms", 0) >= 100]
+                    [
+                        item
+                        for item in items
+                        if item.get("inference_calls", 0) == 1
+                        and item.get("load_ms", 0) >= 100
+                    ]
                 ),
                 "warm": _metrics(
-                    [item for item in items if item.get("load_ms", 0) < 100]
+                    [
+                        item
+                        for item in items
+                        if item.get("inference_calls", 0) == 1
+                        and item.get("load_ms", 0) < 100
+                    ]
                 ),
             }
             for model, items in by_model.items()

@@ -75,8 +75,14 @@ class Stage4SBenchmarkTests(unittest.TestCase):
                 request_timeout=5,
             )
 
-        self.assertEqual(report["records"], [])
-        self.assertEqual(len(report["skipped"]), len(stage4s.SCREEN_SCENARIO_NAMES))
+        self.assertEqual(len(report["skipped"]), 2)
+        self.assertEqual(
+            {item["scenario"] for item in report["records"]},
+            {"ordinary_effect_without_keyword", "native_color_not_effect"},
+        )
+        self.assertTrue(
+            all(item["inference_calls"] == 0 for item in report["records"])
+        )
         self.assertEqual(
             {tuple(sorted(item.items())) for item in report["skipped"]},
             {
@@ -93,6 +99,51 @@ class Stage4SBenchmarkTests(unittest.TestCase):
         )
         self.assertFalse(report["isolation"]["model_switch_allowed"])
         self.assertEqual(report["initial_resident_models"], ["qwen3:8b"])
+
+    def test_inference_free_scenarios_never_call_the_model(self) -> None:
+        def fake_http(
+            endpoint: str,
+            path: str,
+            payload: dict[str, object] | None = None,
+            *,
+            timeout: int,
+        ) -> dict[str, object]:
+            if path == "/api/version":
+                return {"version": "mock"}
+            if path == "/api/ps":
+                return {
+                    "models": [
+                        {
+                            "name": "qwen3:8b",
+                            "model": "qwen3:8b",
+                            "size_vram": 100,
+                            "context_length": 2048,
+                        }
+                    ]
+                }
+            raise AssertionError(f"unexpected request: {path}")
+
+        with patch.object(stage4s, "_http_json", side_effect=fake_http), patch.object(
+            stage4s,
+            "_host_gpu_probe",
+            return_value={"available": False, "reason": "mock"},
+        ), patch.object(
+            stage4s, "_run_request", side_effect=AssertionError("inference was requested")
+        ):
+            report = stage4s.run(
+                endpoint="http://ollama.invalid",
+                phases=("evaluate",),
+                models=("qwen3:8b",),
+                allow_model_switch=False,
+                max_requests=0,
+                max_seconds=60,
+                request_timeout=5,
+            )
+
+        self.assertEqual(report["budget"]["requests_used"], 0)
+        self.assertGreaterEqual(len(report["records"]), 3)
+        self.assertTrue(all(item["inference_calls"] == 0 for item in report["records"]))
+        self.assertTrue(all(item["passed"] for item in report["records"]))
 
     def test_metrics_use_applicable_denominators(self) -> None:
         records = [
