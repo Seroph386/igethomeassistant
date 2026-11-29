@@ -1471,6 +1471,11 @@ class Stage4OValidator:
             "context_apply_disabled": router.context.config.get("apply_disabled"),
             "config_response_policy": config.response_policy,
             "router_response_policy": router.response_policy,
+            "context_satellite_area_provider": router.context.satellite_area_provider,
+            "context_entity_facts_provider": router.context.entity_facts_provider,
+            "context_area_entities_provider": router.context.area_entities_provider,
+            "context_policy_provider": router.context.policy_provider,
+            "context_label_provider": router.context.label_provider,
         }
 
         config.apply_disabled = False
@@ -1488,6 +1493,17 @@ class Stage4OValidator:
             if label_id == boundary.source_id
             else frozenset()
         )
+        # The live HandlerContext owns its own provider references, captured at
+        # Router construction. Patch those as well as the RouterConfig copies.
+        router.context.satellite_area_provider = config.satellite_area_provider
+        router.context.entity_facts_provider = config.entity_facts_provider
+        router.context.area_entities_provider = config.area_entities_provider
+        router.context.policy_provider = config.policy_provider
+        router.context.label_provider = config.label_provider
+        policy_active = {
+            "config_mode": config.response_policy.mode,
+            "router_mode": router.response_policy.mode,
+        }
 
         gateway_calls: list[dict[str, Any]] = []
 
@@ -1555,16 +1571,17 @@ class Stage4OValidator:
             runtime.gateway.async_call = original["gateway_call"]
             config.response_policy = original["config_response_policy"]
             router.response_policy = original["router_response_policy"]
+            router.context.satellite_area_provider = original["context_satellite_area_provider"]
+            router.context.entity_facts_provider = original["context_entity_facts_provider"]
+            router.context.area_entities_provider = original["context_area_entities_provider"]
+            router.context.policy_provider = original["context_policy_provider"]
+            router.context.label_provider = original["context_label_provider"]
 
         objective.check(
             "quiet response policy was active in the live router",
-            config.response_policy.mode == "silent_same_area_observable_success"
-            and router.response_policy.mode == "silent_same_area_observable_success",
-            {
-                "entry_options": jsonable(self.entry.options),
-                "config_mode": config.response_policy.mode,
-                "router_mode": router.response_policy.mode,
-            },
+            policy_active["config_mode"] == "silent_same_area_observable_success"
+            and policy_active["router_mode"] == "silent_same_area_observable_success",
+            {"entry_options": jsonable(self.entry.options), **policy_active},
         )
         objective.check(
             "successful same-area apply completed through Assist with empty speech",
