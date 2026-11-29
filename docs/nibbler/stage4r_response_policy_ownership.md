@@ -74,3 +74,7 @@ unknown context, non-observable/sensitive targets, failures, discovery,
 clarification, native delegation, terminal refusal and session isolation. No
 real Ollama request, physical device action, Home Assistant restart or
 production configuration change is part of this stage.
+
+Branch CI evidence for `479f77e815b10ab6f5746ee27e4e80b8dc7e1746`:
+`validate` check run `141397315991` in Actions run `46279208697` completed with
+`success`. Local portable suite: 146 tests, `OK (skipped=16)`.
