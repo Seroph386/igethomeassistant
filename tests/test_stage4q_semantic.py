@@ -77,22 +77,20 @@ def _turn(text: str, *, satellite: bool = False) -> TurnInput:
 def _proposal(
     intent: str,
     *,
-    capability: str | None = "lighting",
-    target_text: str | None = None,
-    value_text: str | None = None,
-    value_key: str | None = None,
+    capability: int | None = 0,
+    target: int | None = None,
+    value: int | None = None,
     confidence: float = 0.9,
-    reason: str = "",
 ) -> dict[str, object]:
+    """Script a refined-contract payload using bounded candidate indices."""
+
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "intent": intent,
         "capability": capability,
-        "target_text": target_text,
-        "value_text": value_text,
-        "value_key": value_key,
+        "target": target,
+        "value": value,
         "confidence": confidence,
-        "reason": reason,
     }
 
 
@@ -165,13 +163,12 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(decision.execution_owner, "custom")
         self.assertEqual(client.recorded(), ())
         self.assertFalse(decision.semantic_requested)
+        self.assertEqual(decision.inference_calls, 0)
         self.assertEqual(len(hass.services.calls), 1)
         self.assertEqual(hass.services.calls[0].data, {"effect": "Forest"})
 
     async def test_semantic_equivalent_uses_exact_candidate(self) -> None:
-        proposal = _proposal(
-            "apply", target_text="here", value_text="woodland", value_key="Forest"
-        )
+        proposal = _proposal("apply", target=0, value=0)
         config = _config(responses=(proposal,))
         hass, router, client = _router(config)
         decision = await router.handle(
@@ -191,19 +188,18 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
                 "capability": "lighting",
                 "target_text": "here",
                 "value": "Forest",
-                "value_text": "woodland",
+                "value_text": None,
                 "match_type": "inferred",
                 "confidence": 0.9,
-                "reason": "",
+                "reason": "semantic_proposal",
             },
         )
         self.assertEqual(len(client.recorded()), 1)
+        self.assertEqual(decision.inference_calls, 1)
 
     async def test_exact_supported_value_beats_inferred_equivalent(self) -> None:
         effects = ("Forest", "Forest Grove")
-        proposal = _proposal(
-            "apply", target_text="here", value_text="Forest", value_key="Forest Grove"
-        )
+        proposal = _proposal("apply", target=0, value=0)
         config = _config(effects=effects, responses=(proposal,))
         hass, router, _client = _router(config)
         decision = await router.handle(_turn("Make it Forest.", satellite=True))
@@ -213,12 +209,7 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("semantic_value_exact", decision.notes)
 
     async def test_explicit_target_overrides_satellite_room_context(self) -> None:
-        proposal = _proposal(
-            "apply",
-            target_text="Second Light",
-            value_text="woodland",
-            value_key="Forest",
-        )
+        proposal = _proposal("apply", target=3, value=0)
         config = _config(responses=(proposal,))
         hass, router, client = _router(config)
         decision = await router.handle(
@@ -229,13 +220,12 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hass.services.calls[0].target, {"entity_id": "light.test_two"})
         self.assertIn("semantic_target_explicit", decision.notes)
         request = client.recorded()[0]
-        self.assertIn("Second Light", json.loads(request.user)["targets"])
+        targets = [item["label"] for item in json.loads(request.user)["targets"]]
+        self.assertIn("Second Light", targets)
         self.assertNotIn("Hidden Light", request.user)
 
     async def test_unsupported_effect_fails_closed(self) -> None:
-        proposal = _proposal(
-            "apply", target_text="here", value_text="Sunset", value_key="Sunset"
-        )
+        proposal = _proposal("apply", target=0, value=9)
         config = _config(responses=(proposal,))
         hass, router, _client = _router(config)
         decision = await router.handle(
@@ -252,7 +242,7 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_ambiguous_semantic_request_clarifies(self) -> None:
-        proposal = _proposal("clarify", capability=None, reason="two effects fit")
+        proposal = _proposal("clarify", capability=None, target=None)
         config = _config(responses=(proposal,))
         hass, router, _client = _router(config)
         decision = await router.handle(
@@ -266,9 +256,7 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_capability_revocation_refuses_after_valid_proposal(self) -> None:
         facts = _facts()
-        proposal = _proposal(
-            "apply", target_text="here", value_text="woodland", value_key="Forest"
-        )
+        proposal = _proposal("apply", target=0, value=0)
         config = _config(facts=facts, responses=(proposal,))
         hass, router, _client = _router(config)
         facts["light.test_one"]["effect_list"] = ()
@@ -282,7 +270,7 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("effect unsupported on discovered targets", decision.notes)
 
     async def test_native_color_proposal_disarms_pending_context(self) -> None:
-        config = _config(responses=(_proposal("native", capability=None, reason="color"),))
+        config = _config(responses=(_proposal("native", capability=None, target=None),))
         hass, router, client = _router(config)
         intro = _turn("What effects are available here?", satellite=True)
         discovery = await router.handle(intro)
@@ -300,7 +288,7 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.recorded()[0].format_schema["additionalProperties"], False)
 
     async def test_discovery_to_action_uses_presented_effect(self) -> None:
-        proposal = _proposal("discover", target_text="here", reason="capability question")
+        proposal = _proposal("discover", target=0)
         config = _config(responses=(proposal,))
         hass, router, _client = _router(config)
         intro = replace(
@@ -325,9 +313,7 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hass.services.calls[0].data, {"effect": second.effect_key})
 
     async def test_unfamiliar_catalog_cannot_supply_a_value(self) -> None:
-        proposal = _proposal(
-            "apply", target_text="here", value_text="forest", value_key="Forest"
-        )
+        proposal = _proposal("apply", target=0, value=9)
         config = _config(effects=("Borealis", "Ember"), responses=(proposal,))
         hass, router, client = _router(config)
         decision = await router.handle(
@@ -337,15 +323,13 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(decision.route, "clarify")
         self.assertEqual(list(hass.services.calls), [])
         payload = json.loads(client.recorded()[0].user)
-        self.assertEqual(payload["capabilities"]["lighting"], ["Borealis", "Ember"])
+        self.assertEqual(payload["capabilities"][0]["values"], ["Borealis", "Ember"])
         self.assertTrue(
             any(note.startswith("semantic_error:invalid_proposal") for note in decision.notes)
         )
 
     async def test_explicit_unexposed_target_is_not_disclosed_or_executed(self) -> None:
-        proposal = _proposal(
-            "apply", target_text="Hidden Light", value_text="woodland", value_key="Forest"
-        )
+        proposal = _proposal("apply", target=9, value=0)
         config = _config(responses=(proposal,))
         hass, router, client = _router(config)
         decision = await router.handle(
@@ -376,17 +360,35 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
             for index in range(30)
         }
         many.update(_facts())
-        proposal = _proposal("clarify", capability=None, reason="unclear")
+        proposal = _proposal("clarify", capability=None, target=None)
         config = _config(facts=many, responses=(proposal,))
         _hass, router, client = _router(config)
         await router.handle(_turn("Give the room something interesting.", satellite=True))
 
         request = client.recorded()[0]
         payload = json.loads(request.user)
-        self.assertLessEqual(len(payload["targets"]), 10)
-        self.assertLessEqual(len(payload["capabilities"]["lighting"]), 16)
+        self.assertLessEqual(len(payload["targets"]), 11)
+        self.assertLessEqual(len(payload["capabilities"][0]["values"]), 16)
+        self.assertLessEqual(
+            request.format_schema["properties"]["value"]["maximum"], 15
+        )
         self.assertNotIn("Hidden Light", request.user)
         self.assertLess(request.prompt_chars, 3000)
+
+
+    async def test_failed_proposal_never_falls_back_to_second_inference(self) -> None:
+        config = _config(responses=(None,))
+        hass, router, client = _router(config)
+        decision = await router.handle(
+            _turn("Give the room a woodland feel.", satellite=True)
+        )
+
+        self.assertEqual(decision.route, "clarify")
+        self.assertEqual(decision.inference_calls, 1)
+        self.assertFalse(decision.ollama_requested)
+        self.assertEqual(len(client.recorded()), 1)
+        self.assertEqual(len(router.ollama.recorded()), 0)
+        self.assertEqual(list(hass.services.calls), [])
 
 
 class Stage4QBenchmarkTests(unittest.IsolatedAsyncioTestCase):
@@ -403,13 +405,7 @@ class Stage4QBenchmarkTests(unittest.IsolatedAsyncioTestCase):
 
 class Stage4QContractTests(unittest.TestCase):
     def test_low_confidence_proposal_is_not_actionable(self) -> None:
-        proposal = _proposal(
-            "apply",
-            target_text="here",
-            value_text="woodland",
-            value_key="Forest",
-            confidence=0.2,
-        )
+        proposal = _proposal("apply", target=0, value=0, confidence=0.2)
         config = _config(responses=(proposal,))
         _hass, router, _client = _router(config)
         import asyncio

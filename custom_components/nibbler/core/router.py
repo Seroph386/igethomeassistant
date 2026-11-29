@@ -277,11 +277,18 @@ class Router:
             else:
                 decision = await self._handle_unmatched(turn, session, notes, telemetry)
 
+        snapshot = telemetry.snapshot()
+        inference_calls = sum(
+            1
+            for span in snapshot.spans
+            if span.name in {"semantic_inference", "ollama"}
+        )
         decision = replace(
             decision,
-            telemetry=telemetry.snapshot(),
+            telemetry=snapshot,
             invocation=turn.invocation,
             agent_owned_continuation=turn.agent_owned_continuation,
+            inference_calls=inference_calls,
         )
         return self._with_calls(decision, call_offset)
 
@@ -415,19 +422,15 @@ class Router:
         if result.error is not None or result.proposal is None:
             notes.append(f"semantic_error:{result.error or 'no_proposal'}")
             telemetry.event("semantic_failed")
-            if self._pending_context(session):
-                # A provider failure must not silently consume an existing
-                # deterministic follow-up context.
-                notes.append("semantic_deferred_to_pending_context")
-                decision = await self._handle_unmatched(turn, session, notes, telemetry)
-            else:
-                await self.sessions.disarm(session)
-                decision = RouteDecision(
-                    route="clarify",
-                    speech="I didn't understand that. Please use a full command.",
-                    session_key=session.key,
-                    notes=tuple(notes),
-                )
+            # No second provider call is allowed after a failed proposal. A
+            # provider failure must also not consume stale follow-up context.
+            await self.sessions.disarm(session)
+            decision = RouteDecision(
+                route="clarify",
+                speech="I didn't understand that. Please use a full command.",
+                session_key=session.key,
+                notes=tuple(notes),
+            )
             return self._with_semantic(result, decision)
 
         proposal = result.proposal
@@ -440,9 +443,17 @@ class Router:
 
         if self._pending_context(session):
             # Pending choices remain governed by the Stage 4O ordinal/replace
-            # gate even when a semantic provider is available.
-            notes.append("semantic_deferred_to_pending_context")
-            decision = await self._handle_unmatched(turn, session, notes, telemetry)
+            # gate. A semantic proposal cannot replace a displayed choice, and
+            # a second provider call would violate the one-call budget.
+            await self.sessions.disarm(session)
+            notes.append("semantic_pending_context_clarified")
+            telemetry.event("semantic_pending_context_clarified")
+            decision = RouteDecision(
+                route="clarify",
+                speech="I need a little more information.",
+                session_key=session.key,
+                notes=tuple(notes),
+            )
             return self._with_semantic(result, decision)
 
         if proposal.intent in ("clarify", "refuse"):

@@ -40,7 +40,7 @@ MAX_REAL_MODELS = 3
 MAX_REAL_REQUESTS = 60
 REQUEST_TIMEOUT_SECONDS = 60
 TOTAL_BUDGET_SECONDS = 900
-REAL_NUM_PREDICT = 256
+REAL_NUM_PREDICT = 160
 COLD_LOAD_THRESHOLD_MS = 100.0
 REAL_MODELS = (
     "qwen3:4b-instruct",
@@ -48,9 +48,8 @@ REAL_MODELS = (
     "qwen3:8b",
 )
 REAL_PROMPT_INSTRUCTIONS = (
-    "Return every required field. Keep reason to at most 12 words. "
-    "If the user does not name a target, set target_text to \"here\". "
-    "Never use room_context as target_text and never invent a target."
+    "Return only the declared JSON schema. Use integer candidate indices. "
+    "target 0 means the stated room context; value applies only to apply."
 )
 
 def _ratio(numerator: int, denominator: int) -> float:
@@ -154,10 +153,9 @@ def _ollama_generate(
 
 
 def _real_user_prompt(request: Any) -> str:
-    """Add the strict response schema to the bounded synthetic prompt."""
+    """Keep the bounded synthetic prompt; the schema is enforced by the provider."""
 
     payload = json.loads(request.user)
-    payload["response_schema"] = request.format_schema
     payload["instructions"] = REAL_PROMPT_INSTRUCTIONS
     return json.dumps(payload, separators=(",", ":"), sort_keys=True)
 
@@ -236,6 +234,7 @@ def _run_real_scenario(
             generation["payload"],
             capabilities={REAL_CAPABILITY: tuple(spec["effects"])},
             targets=REAL_TARGETS,
+            text=spec["text"],
         )
         validation_error: str | None = None
     except ContractError as exc:
@@ -412,7 +411,8 @@ def run_real_benchmark(
             "seed": 1337,
             "num_ctx": 2048,
             "num_predict": REAL_NUM_PREDICT,
-            "prompt_includes_schema": True,
+            "prompt_includes_schema": False,
+            "provider_schema_enforced": True,
             "prompt_includes_target_instructions": True,
             "stream": False,
             "think": False,

@@ -1,10 +1,10 @@
 """Bounded semantic inference for portable capability handlers.
 
-The model only proposes an interpretation. It never receives entity IDs,
-service names, scripts, authorization grants or a device tool. Its output is
-validated against the exact candidate values supplied by the host before any
-handler can act on it. Exact supported values always take precedence over an
-inferred equivalent.
+The model returns only bounded candidate indices. It never receives entity IDs,
+service names, scripts, authorization grants or a device tool. The host resolves
+every index against the exact candidate catalog it supplied, derives the match
+type from the original wording, and validates authorization separately before
+any handler can act. Exact supported values take precedence over inferred ones.
 """
 
 from __future__ import annotations
@@ -22,40 +22,40 @@ Intent = Literal["apply", "discover", "native", "clarify", "refuse"]
 MatchType = Literal["exact", "inferred", "none"]
 
 SEMANTIC_INTENTS: tuple[Intent, ...] = (
-    "apply", "discover", "native", "clarify", "refuse"
+    "apply",
+    "discover",
+    "native",
+    "clarify",
+    "refuse",
 )
+SEMANTIC_SCHEMA_VERSION = 2
 
-SEMANTIC_FORMAT_SCHEMA: dict[str, Any] = {
+_BASE_SEMANTIC_FORMAT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
     "required": [
         "schema_version",
         "intent",
         "capability",
-        "target_text",
-        "value_text",
-        "value_key",
+        "target",
+        "value",
         "confidence",
-        "reason",
     ],
     "properties": {
-        "schema_version": {"const": 1},
+        "schema_version": {"const": SEMANTIC_SCHEMA_VERSION},
         "intent": {"enum": list(SEMANTIC_INTENTS)},
-        "capability": {"type": ["string", "null"]},
-        "target_text": {"type": ["string", "null"]},
-        "value_text": {"type": ["string", "null"]},
-        "value_key": {"type": ["string", "null"]},
+        "capability": {"type": ["integer", "null"], "minimum": 0, "maximum": 0},
+        "target": {"type": ["integer", "null"], "minimum": 0, "maximum": 0},
+        "value": {"type": ["integer", "null"], "minimum": 0, "maximum": 0},
         "confidence": {"type": "number", "minimum": 0, "maximum": 1},
-        "reason": {"type": "string"},
     },
 }
 
-_PROPOSAL_FIELDS = set(SEMANTIC_FORMAT_SCHEMA["properties"])
+_PROPOSAL_FIELDS = set(_BASE_SEMANTIC_FORMAT_SCHEMA["properties"])
 _MAX_CANDIDATES = 16
 _MAX_TARGETS = 10
 _MAX_LABEL_CHARS = 64
 _MAX_TEXT_CHARS = 500
-_MAX_REASON_CHARS = 200
 _DEFAULT_MIN_CONFIDENCE = 0.7
 
 
@@ -77,14 +77,29 @@ def _bounded_labels(values: Sequence[Any], limit: int) -> tuple[str, ...]:
     return tuple(result)
 
 
+def build_semantic_format_schema(
+    *,
+    capability_count: int,
+    value_count: int,
+    target_count: int,
+) -> dict[str, Any]:
+    """Constrain the contract to the exact candidate counts for this request."""
+
+    schema = json.loads(json.dumps(_BASE_SEMANTIC_FORMAT_SCHEMA))
+    schema["properties"]["capability"]["maximum"] = max(int(capability_count) - 1, 0)
+    schema["properties"]["target"]["maximum"] = max(int(target_count), 0)
+    schema["properties"]["value"]["maximum"] = max(int(value_count) - 1, 0)
+    return schema
+
+
 @dataclass(frozen=True)
 class InferenceRequest:
-    """A compact, tool-free prompt containing only bounded candidates."""
+    """A compact, tool-free prompt containing only bounded candidate indices."""
 
     system: str
     user: str
     format_schema: dict[str, Any] = field(
-        default_factory=lambda: dict(SEMANTIC_FORMAT_SCHEMA)
+        default_factory=lambda: json.loads(json.dumps(_BASE_SEMANTIC_FORMAT_SCHEMA))
     )
 
     @property
@@ -153,37 +168,82 @@ def build_semantic_request(
     targets: Sequence[str],
     room_name: str | None = None,
 ) -> InferenceRequest:
-    """Build a focused prompt from user-facing names and exact candidate values."""
+    """Build a focused prompt from user-facing names and exact candidate indices."""
 
-    compact_capabilities = {
-        str(name)[:_MAX_LABEL_CHARS]: list(_bounded_labels(values, _MAX_CANDIDATES))
-        for name, values in list(capabilities.items())[:_MAX_CANDIDATES]
-    }
+    compact_capabilities = [
+        {
+            "index": index,
+            "id": str(name)[:_MAX_LABEL_CHARS],
+            "values": list(_bounded_labels(values, _MAX_CANDIDATES)),
+        }
+        for index, (name, values) in enumerate(
+            list(capabilities.items())[:_MAX_CANDIDATES]
+        )
+    ]
     target_labels = list(_bounded_labels(targets, _MAX_TARGETS))
+    target_catalog = [{"index": 0, "label": "here"}] + [
+        {"index": index, "label": label}
+        for index, label in enumerate(target_labels, start=1)
+    ]
+    max_values = max((len(item["values"]) for item in compact_capabilities), default=0)
     system = (
-        "Interpret the user's request as a bounded proposal. Return only the "
-        "declared JSON schema. Use only the listed capabilities, targets and "
-        "exact candidate values. Do not invent an entity, service, script, "
-        "option or permission. If wording names an exact candidate, set both "
-        "value_text and value_key to that candidate. For a semantic equivalent, "
-        "put the user's wording in value_text and the closest exact candidate "
-        "in value_key. If no exact candidate fits, use clarify. Use target_text "
-        "'here' only for an implicit request about the stated room context. "
-        "Native color, brightness and unrelated commands use intent native. "
-        "A refusal or genuine ambiguity uses refuse or clarify. "
-        "This proposal never grants execution authority."
+        "Choose exactly one intent from "
+        + ", ".join(SEMANTIC_INTENTS)
+        + ". Return only the declared JSON schema. Use integer indices, never "
+        "names, free text or explanations. capability is an index from the "
+        "capabilities list, or null. target 0 means the stated room context; "
+        "target 1 or greater is an index from the targets list; null means no "
+        "target. value is an index into the selected capability's values and "
+        "is allowed only for apply; use null otherwise. If the wording names a "
+        "listed value or target exactly, choose its index. If no listed value "
+        "fits, or more than one fits, choose clarify. Native color, brightness, "
+        "unrelated commands, and explicit refusals must not select a capability "
+        "or value. This proposal never grants execution authority."
     )
     user = json.dumps(
         {
             "text": str(text)[:_MAX_TEXT_CHARS],
             "room_context": str(room_name)[:_MAX_LABEL_CHARS] if room_name else None,
             "capabilities": compact_capabilities,
-            "targets": target_labels,
+            "targets": target_catalog,
         },
         separators=(",", ":"),
         sort_keys=True,
     )
-    return InferenceRequest(system=system, user=user)
+    return InferenceRequest(
+        system=system,
+        user=user,
+        format_schema=build_semantic_format_schema(
+            capability_count=len(compact_capabilities),
+            value_count=max_values,
+            target_count=len(target_labels),
+        ),
+    )
+
+
+def _index_value(payload: Any, field_name: str) -> int | None:
+    value = payload.get(field_name)
+    if value is None:
+        return None
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ContractError(f"semantic {field_name} must be an integer index or null")
+    if value < 0:
+        raise ContractError(f"semantic {field_name} index must not be negative")
+    return value
+
+
+def _exact_candidate(values: Sequence[str], text: str) -> str | None:
+    normalized_text = _normalized(text)
+    if not normalized_text:
+        return None
+    matches = [
+        str(value)
+        for value in values
+        if _normalized(value) and _normalized(value) in normalized_text
+    ]
+    if not matches:
+        return None
+    return sorted(matches, key=lambda value: len(_normalized(value)), reverse=True)[0]
 
 
 def validate_proposal_payload(
@@ -191,49 +251,24 @@ def validate_proposal_payload(
     *,
     capabilities: Mapping[str, Sequence[str]],
     targets: Sequence[str],
+    text: str,
 ) -> InferenceProposal:
-    """Validate a proposal against the exact candidates supplied to the model."""
+    """Resolve bounded indices against the exact host-supplied candidate catalog."""
 
     if not isinstance(payload, dict):
         raise ContractError("semantic proposal must be a JSON object")
     unknown = set(payload) - _PROPOSAL_FIELDS
     if unknown:
         raise ContractError(f"semantic proposal has unknown fields: {sorted(unknown)}")
-    missing = set(SEMANTIC_FORMAT_SCHEMA["required"]) - set(payload)
+    missing = set(_BASE_SEMANTIC_FORMAT_SCHEMA["required"]) - set(payload)
     if missing:
         raise ContractError(f"semantic proposal missing fields: {sorted(missing)}")
-    if payload.get("schema_version") != 1:
+    if payload.get("schema_version") != SEMANTIC_SCHEMA_VERSION:
         raise ContractError("unsupported semantic proposal schema_version")
 
     intent = payload.get("intent")
     if intent not in SEMANTIC_INTENTS:
         raise ContractError(f"semantic intent is not allowed: {intent!r}")
-
-    capability = payload.get("capability")
-    if capability is not None:
-        if not isinstance(capability, str):
-            raise ContractError("semantic capability must be a string or null")
-        capability_keys = {_normalized(key): str(key) for key in capabilities}
-        canonical_capability = capability_keys.get(_normalized(capability))
-        if canonical_capability is None:
-            raise ContractError("semantic capability was not supplied as a candidate")
-        capability = canonical_capability
-    if intent in ("apply", "discover") and capability is None:
-        raise ContractError("actionable semantic proposal requires a capability")
-
-    target_text = payload.get("target_text")
-    if target_text is not None:
-        if not isinstance(target_text, str):
-            raise ContractError("semantic target_text must be a string or null")
-        target = target_text.strip()
-        if target.casefold() == "here":
-            target_text = "here"
-        else:
-            target_keys = {_normalized(item): str(item) for item in targets}
-            canonical_target = target_keys.get(_normalized(target))
-            if canonical_target is None:
-                raise ContractError("semantic target was not supplied as a candidate")
-            target_text = canonical_target
 
     confidence = payload.get("confidence")
     if not isinstance(confidence, (int, float)) or isinstance(confidence, bool):
@@ -242,45 +277,78 @@ def validate_proposal_payload(
     if not 0.0 <= confidence <= 1.0:
         raise ContractError("semantic confidence must be between 0 and 1")
 
-    reason = payload.get("reason")
-    if not isinstance(reason, str) or len(reason) > _MAX_REASON_CHARS:
-        raise ContractError("semantic reason must be a short string")
+    capability_items = [
+        (str(name), tuple(_bounded_labels(values, _MAX_CANDIDATES)))
+        for name, values in list(capabilities.items())[:_MAX_CANDIDATES]
+    ]
+    target_labels = tuple(_bounded_labels(targets, _MAX_TARGETS))
+    capability_index = _index_value(payload, "capability")
+    target_index = _index_value(payload, "target")
+    value_index = _index_value(payload, "value")
 
-    value_text = payload.get("value_text")
-    value_key = payload.get("value_key")
-    for name, value in (("value_text", value_text), ("value_key", value_key)):
-        if value is not None and (not isinstance(value, str) or len(value) > _MAX_REASON_CHARS):
-            raise ContractError(f"semantic {name} must be a short string or null")
+    capability: str | None = None
+    if capability_index is not None:
+        if capability_index >= len(capability_items):
+            raise ContractError("semantic capability index was not supplied as a candidate")
+        capability = capability_items[capability_index][0]
 
-    value: str | None = None
-    match_type: MatchType = "none"
-    if intent == "apply":
-        if capability is None:
-            raise ContractError("semantic apply requires a capability")
-        exact: dict[str, str] = {}
-        for candidate in capabilities.get(capability, ()):
-            exact.setdefault(_normalized(candidate), str(candidate))
-        if _normalized(value_text) in exact:
-            # An exact supported value in the wording always wins.
-            value = exact[_normalized(value_text)]
-            match_type = "exact"
-        elif _normalized(value_key) in exact:
-            value = exact[_normalized(value_key)]
-            match_type = "inferred"
+    target_text: str | None = None
+    if target_index is not None:
+        if target_index == 0:
+            target_text = "here"
+        elif target_index <= len(target_labels):
+            target_text = target_labels[target_index - 1]
         else:
-            raise ContractError("semantic value is not an exact capability candidate")
-    elif intent == "discover" and value_key is not None:
-        raise ContractError("discovery proposal must not select a value")
+            raise ContractError("semantic target index was not supplied as a candidate")
 
+    if intent in ("native", "clarify", "refuse"):
+        if capability is not None or value_index is not None:
+            raise ContractError(f"semantic {intent} must not select capability or value")
+        return InferenceProposal(
+            intent=intent,
+            capability=None,
+            target_text=target_text,
+            value=None,
+            value_text=None,
+            match_type="none",
+            confidence=confidence,
+            reason="semantic_refusal" if intent == "refuse" else "semantic_proposal",
+        )
+
+    if capability is None:
+        raise ContractError("actionable semantic proposal requires a capability")
+
+    values = capability_items[
+        next(index for index, item in enumerate(capability_items) if item[0] == capability)
+    ][1]
+    if intent == "discover":
+        if value_index is not None:
+            raise ContractError("discovery proposal must not select a value")
+        return InferenceProposal(
+            intent=intent,
+            capability=capability,
+            target_text=target_text,
+            value=None,
+            value_text=None,
+            match_type="none",
+            confidence=confidence,
+            reason="semantic_proposal",
+        )
+
+    if value_index is None or value_index >= len(values):
+        raise ContractError("semantic value index was not supplied as a candidate")
+    value = values[value_index]
+    exact = _exact_candidate(values, text)
+    match_type: MatchType = "exact" if exact == value else "inferred"
     return InferenceProposal(
         intent=intent,
         capability=capability,
         target_text=target_text,
         value=value,
-        value_text=value_text,
+        value_text=value if match_type == "exact" else None,
         match_type=match_type,
         confidence=confidence,
-        reason=reason.strip(),
+        reason="semantic_proposal",
     )
 
 
@@ -316,7 +384,10 @@ class SemanticInferenceEngine:
             )
         try:
             proposal = validate_proposal_payload(
-                payload, capabilities=capabilities, targets=targets
+                payload,
+                capabilities=capabilities,
+                targets=targets,
+                text=text,
             )
         except ContractError as exc:
             return InferenceResult(

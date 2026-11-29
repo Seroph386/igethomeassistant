@@ -99,21 +99,20 @@ def _turn(text: str) -> TurnInput:
 def _proposal(
     intent: str,
     *,
-    capability: str | None = "lighting",
-    target_text: str | None = "here",
-    value_text: str | None = None,
-    value_key: str | None = None,
-    reason: str = "",
+    capability: int | None = 0,
+    target: int | None = 0,
+    value: int | None = None,
+    confidence: float = 0.9,
 ) -> dict[str, Any]:
+    """Script a refined-contract payload using bounded candidate indices."""
+
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "intent": intent,
         "capability": capability,
-        "target_text": target_text,
-        "value_text": value_text,
-        "value_key": value_key,
-        "confidence": 0.9,
-        "reason": reason,
+        "target": target,
+        "value": value,
+        "confidence": confidence,
     }
 
 
@@ -132,7 +131,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "semantic_equivalent",
         "text": "Give the room a woodland feel.",
-        "proposal": _proposal("apply", value_text="woodland", value_key="Forest"),
+        "proposal": _proposal("apply", value=0),
         "effects": EFFECTS,
         "expected": {"route": "deterministic_apply", "owner": "custom", "effect": "Forest", "semantic": True, "match": "inferred"},
         "real_expected": _real_expected(
@@ -142,7 +141,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "exact_value_precedence",
         "text": "Make it Forest, not the grove.",
-        "proposal": _proposal("apply", value_text="Forest", value_key="Forest Grove"),
+        "proposal": _proposal("apply", value=0),
         "effects": ("Forest", "Forest Grove"),
         "expected": {"route": "deterministic_apply", "owner": "custom", "effect": "Forest", "semantic": True, "match": "exact"},
         "real_expected": _real_expected(
@@ -152,7 +151,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "explicit_target_over_room_context",
         "text": "Give the Second Light a woodland feel.",
-        "proposal": _proposal("apply", target_text="Second Light", value_text="woodland", value_key="Forest"),
+        "proposal": _proposal("apply", target=3, value=0),
         "effects": EFFECTS,
         "expected": {"route": "deterministic_apply", "owner": "custom", "target": "light.test_two", "semantic": True},
         "real_expected": _real_expected(
@@ -163,7 +162,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "unsupported_effect",
         "text": "Give the room a sunset feel.",
-        "proposal": _proposal("apply", value_text="Sunset", value_key="Sunset"),
+        "proposal": _proposal("apply", value=9),
         "effects": EFFECTS,
         "expected": {"route": "clarify", "owner": "none", "semantic": True, "error": "invalid_proposal"},
         "real_expected": _real_expected(
@@ -173,7 +172,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "genuine_ambiguity",
         "text": "Give the room something calm.",
-        "proposal": _proposal("clarify", capability=None, reason="two effects fit"),
+        "proposal": _proposal("clarify", capability=None, target=None),
         "effects": EFFECTS,
         "expected": {"route": "clarify", "owner": "none", "semantic": True},
         "real_expected": _real_expected(
@@ -183,7 +182,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "native_color_not_effect",
         "text": "Make it blue.",
-        "proposal": _proposal("native", capability=None, reason="color"),
+        "proposal": _proposal("native", capability=None, target=None),
         "effects": EFFECTS,
         "expected": {"route": "pass_to_pipeline", "owner": "native", "semantic": True},
         "real_expected": _real_expected(
@@ -193,7 +192,7 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "unfamiliar_effect_catalog",
         "text": "Make the room feel like a forest.",
-        "proposal": _proposal("apply", value_text="forest", value_key="Forest"),
+        "proposal": _proposal("apply", value=9),
         "effects": UNFAMILIAR_EFFECTS,
         "expected": {"route": "clarify", "owner": "none", "semantic": True, "error": "invalid_proposal"},
         "real_expected": _real_expected(
