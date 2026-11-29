@@ -414,6 +414,7 @@ def _run_request(
         "think_requested": False,
         "format_type": "json_schema" if isinstance(response_format, dict) else "json",
         "inference_calls": 1,
+        "inference_required": bool(expected.get("inference", True)),
         "structured_valid": False,
         "checks": {},
         "failures": [],
@@ -591,6 +592,12 @@ def _metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         else 0.0,
         "accuracy": round(passed / len(records), 3) if records else 0.0,
         "accuracy_denominator": denominators["accuracy"],
+        "inference_required_count": sum(
+            1 for item in records if item.get("inference_required", True)
+        ),
+        "inference_free_count": sum(
+            1 for item in records if not item.get("inference_required", True)
+        ),
         "check_accuracy": {
             name: check_accuracy(name)
             for name in ("intent", "owner", "target", "value", "match_type", "handling")
@@ -751,6 +758,12 @@ def run(
         "phase_metrics": {
             phase: _metrics(items) for phase, items in by_phase.items()
         },
+        "routed_metrics": _metrics(
+            [item for item in records if item.get("inference_required", True)]
+        ),
+        "inference_free_metrics": _metrics(
+            [item for item in records if not item.get("inference_required", True)]
+        ),
         "model_metrics": {
             model: _metrics(items) for model, items in by_model.items()
         },
@@ -841,6 +854,11 @@ def main() -> None:
             f"accuracy={metrics['accuracy']}, valid={metrics['structured_validity']}, "
             f"p50={metrics['wall_ms']['p50']}ms, p95={metrics['wall_ms']['p95']}ms"
         )
+    routed = report["routed_metrics"]
+    print(
+        f"  routed: n={routed['sample_count']}, accuracy={routed['accuracy']}, "
+        f"p50={routed['wall_ms']['p50']}ms, p95={routed['wall_ms']['p95']}ms"
+    )
     if report["skipped"]:
         print(f"  skipped={len(report['skipped'])}")
 

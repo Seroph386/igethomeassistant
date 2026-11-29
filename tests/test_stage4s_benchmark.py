@@ -105,6 +105,7 @@ class Stage4SBenchmarkTests(unittest.TestCase):
                 "checks": {"intent": True, "owner": True},
                 "passed": True,
                 "status": "passed",
+                "inference_required": True,
                 "structured_valid": True,
                 "wall_ms": 10.0,
             },
@@ -117,11 +118,14 @@ class Stage4SBenchmarkTests(unittest.TestCase):
                 "checks": {"intent": True, "owner": True, "target": False},
                 "passed": False,
                 "status": "incorrect_interpretation",
+                "inference_required": False,
                 "structured_valid": True,
                 "wall_ms": 20.0,
             },
         ]
         metrics = stage4s._metrics(records)
+        self.assertEqual(metrics["inference_required_count"], 1)
+        self.assertEqual(metrics["inference_free_count"], 1)
         self.assertEqual(metrics["check_denominators"]["target"], 1)
         self.assertEqual(metrics["check_denominators"]["value"], 0)
         self.assertEqual(metrics["check_denominators"]["handling"], 0)

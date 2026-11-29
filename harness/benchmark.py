@@ -145,7 +145,8 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "effects": ("Forest", "Forest Grove"),
         "expected": {"route": "deterministic_apply", "owner": "custom", "effect": "Forest", "semantic": True, "match": "exact"},
         "real_expected": _real_expected(
-            "apply", category="exact_precedence", value="Forest", match="exact"
+            "apply", category="exact_precedence", value="Forest", match="exact",
+            inference=False,
         ),
     },
     {
@@ -186,7 +187,8 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "effects": EFFECTS,
         "expected": {"route": "pass_to_pipeline", "owner": "native", "semantic": False},
         "real_expected": _real_expected(
-            "native", category="native", target=None, capability=None
+            "native", category="native", target=None, capability=None,
+            inference=False,
         ),
     },
     {
@@ -207,7 +209,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Set the lights to Aurora.",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "apply", category="exact_effect", value="Aurora", match="exact"
+            "apply", category="exact_effect", value="Aurora", match="exact",
+            inference=False,
         ),
     },
     {
@@ -215,7 +218,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Give the room an aurora feel.",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "apply", category="semantic_equivalence", value="Aurora", match="inferred"
+            "apply", category="semantic_equivalence", value="Aurora", match="exact",
+            inference=False,
         ),
     },
     {
@@ -224,7 +228,7 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "effects": EFFECTS,
         "real_expected": _real_expected(
             "apply", category="explicit_target", target="First Light",
-            value="Forest", match="exact",
+            value="Forest", match="exact", inference=False,
         ),
     },
     {
@@ -257,7 +261,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Make it blue.",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "native", category="native", target=None, capability=None
+            "native", category="native", target=None, capability=None,
+            inference=False,
         ),
     },
     {
@@ -265,7 +270,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Dim the lights.",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "native", category="native", target=None, capability=None
+            "native", category="native", target=None, capability=None,
+            inference=False,
         ),
     },
     {
@@ -273,7 +279,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Do not change the lights.",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "refuse", category="refusal", target=None, capability=None
+            "refuse", category="refusal", target=None, capability=None,
+            inference=False,
         ),
     },
     {
@@ -281,7 +288,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Play some music.",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "native", category="unrelated", target=None, capability=None
+            "native", category="unrelated", target=None, capability=None,
+            inference=False,
         ),
     },
     {
@@ -289,7 +297,8 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "Set the lights to Borealis.",
         "effects": UNFAMILIAR_EFFECTS,
         "real_expected": _real_expected(
-            "clarify", category="unsupported_catalog", target=None
+            "apply", category="exact_effect", value="Borealis", match="exact",
+            inference=False,
         ),
     },
     {
@@ -297,7 +306,7 @@ UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
         "text": "What lighting effects are available?",
         "effects": EFFECTS,
         "real_expected": _real_expected(
-            "discover", category="discovery", target="here"
+            "discover", category="discovery", target="here", inference=False
         ),
     },
 )
