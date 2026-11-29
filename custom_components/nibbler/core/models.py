@@ -621,6 +621,9 @@ class Resolution:
     target_selector: str | None = None
     context_source: str | None = None
     clear_context: bool = False
+    # Stage 4Q: provenance of an accepted value. Model output never changes
+    # authorization; it only records whether the value was exact or inferred.
+    match_type: str = "deterministic"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -637,6 +640,7 @@ class Resolution:
             "target_selector": self.target_selector,
             "context_source": self.context_source,
             "clear_context": self.clear_context,
+            "match_type": self.match_type,
         }
 
 
@@ -762,6 +766,14 @@ class RouteDecision:
     telemetry: RouteTelemetry = field(default_factory=RouteTelemetry)
     invocation: str = "pipeline"
     agent_owned_continuation: bool = False
+    # Stage 4Q inference evidence. A proposal is advisory only; these fields
+    # make prompt size and provider latency measurable without conflating them
+    # with deterministic routing and execution.
+    semantic_requested: bool = False
+    semantic_proposal: dict[str, Any] | None = None
+    semantic_error: str | None = None
+    semantic_prompt_chars: int = 0
+    semantic_duration_ms: float = 0.0
 
     @property
     def light_calls(self) -> tuple[ScriptCall, ...]:
@@ -780,4 +792,9 @@ class RouteDecision:
             "telemetry": self.telemetry.to_dict(),
             "invocation": self.invocation,
             "agent_owned_continuation": self.agent_owned_continuation,
+            "semantic_requested": self.semantic_requested,
+            "semantic_proposal": self.semantic_proposal,
+            "semantic_error": self.semantic_error,
+            "semantic_prompt_chars": self.semantic_prompt_chars,
+            "semantic_duration_ms": self.semantic_duration_ms,
         }

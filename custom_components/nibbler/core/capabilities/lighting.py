@@ -21,6 +21,7 @@ from ..models import (
     TargetContext,
     TurnInput,
 )
+from ..semantic import InferenceProposal
 from ..targets import EntityFacts, TargetCatalog, TargetSelection
 from .base import CapabilityHandler, HandlerContext
 from .metadata import MetadataFilterResult, tokenize_query
@@ -202,7 +203,9 @@ class LightingHandler(CapabilityHandler):
         # Authorization is checked before effect resolution for every source,
         # including a caller/equipment-bound handoff. Discovery uses its own
         # independently configured boundary.
-        if target is not None and not self._target_allowed(target, selection, allowed):
+        if target is not None and not self._target_allowed(
+            target, selection, allowed, context, candidate.action
+        ):
             return replace(Resolution(
                 status="refuse", reason="target is outside script authorization",
                 target=target,
@@ -253,6 +256,83 @@ class LightingHandler(CapabilityHandler):
                 result = replace(result, status="refuse", reason=filtered.reason)
         return replace(result, **meta)
 
+    async def resolve_proposal(
+        self,
+        proposal: InferenceProposal,
+        turn: TurnInput,
+        session: SessionRecord | None,
+        context: HandlerContext,
+    ) -> Resolution:
+        """Turn a validated semantic proposal into a deterministic resolution.
+
+        The proposal supplies only a target name and an exact candidate value.
+        Exposure, authorization, live capability and script selection stay with
+        the host and handler.
+        """
+
+        auth = context.authorization_check()
+        if proposal.intent == "apply" and context.config.get("apply_disabled"):
+            return Resolution(status="refuse", reason="apply_disabled")
+        if proposal.intent in ("apply", "discover") and not auth.compatible:
+            return Resolution(status="refuse", reason=auth.reason)
+
+        action = "apply" if proposal.intent == "apply" else "discover"
+        catalog = self._catalog(context, auth, action)
+        selection = catalog.resolve(
+            turn=turn,
+            text=None if proposal.uses_context else proposal.target_text,
+            action=action,
+            source="satellite" if proposal.uses_context else "explicit",
+            implicit_area=proposal.uses_context,
+        )
+        meta = _selection_metadata(selection)
+        if selection.status == "refuse":
+            return replace(Resolution(
+                status="refuse", reason=selection.reason,
+                target=selection.to_context() if selection.selector else None,
+            ), **meta)
+        if selection.status == "clarify":
+            return replace(Resolution(
+                status="clarify", reason=selection.reason, clear_context=True,
+                prompt_text="Which room or light do you mean?",
+            ), **meta)
+
+        target = selection.to_context()
+        allowed = (
+            context.configured_authorization.effective_entities
+            if action == "discover" and context.config.get("discovery_from_config")
+            else auth.effective_entities
+        )
+        if not self._target_allowed(target, selection, allowed, context, action):
+            return replace(Resolution(
+                status="refuse", reason="target is outside script authorization",
+                target=target,
+            ), **meta)
+
+        if action == "discover":
+            return replace(
+                await self._resolve_discovery(
+                    turn, target, context,
+                    tuple(member.to_dict() for member in selection.members),
+                ), **meta
+            )
+
+        result = Resolution(
+            status="ok", target=target, effect_key=proposal.value, script="apply",
+            match_type=proposal.match_type,
+        )
+        if proposal.value and context.entity_facts_provider is not None:
+            filtered = TargetCatalog.apply_effect_support(
+                selection, context.entity_facts_provider, proposal.value
+            )
+            meta = _selection_metadata(filtered)
+            if filtered.status == "refuse":
+                return replace(
+                    Resolution(status="refuse", reason=filtered.reason, target=target),
+                    **meta,
+                )
+        return replace(result, **meta)
+
     @staticmethod
     def _catalog(
         context: HandlerContext, auth: AuthorizationCheck, action: str
@@ -273,16 +353,43 @@ class LightingHandler(CapabilityHandler):
             satellite_area=context.satellite_area_provider,
         )
 
-    @staticmethod
     def _target_allowed(
-        target: TargetContext, selection: TargetSelection | None, allowed: frozenset[str]
+        self,
+        target: TargetContext,
+        selection: TargetSelection | None,
+        allowed: frozenset[str],
+        context: HandlerContext,
+        action: str,
     ) -> bool:
         if selection is not None and selection.members:
             return any(
                 member["status"] == "eligible" and member["entity_id"] in allowed
                 for member in (item.to_dict() for item in selection.members)
             )
-        return target.entity_id in allowed
+        if ":" not in target.entity_id:
+            return target.entity_id in allowed
+        # A stored area/group selector is not itself an authorized light.
+        # Resolve its current physical members before allowing any follow-up.
+        kind, selector = target.entity_id.split(":", 1)
+        rebuilt = TargetCatalog(
+            known_targets=context.known_targets,
+            authorized=allowed,
+            discovery_authorized=allowed,
+            entity_facts=context.entity_facts_provider,
+            entity_ids=context.entity_ids_provider,
+            area_entities=context.area_entities_provider,
+            area_name=context.area_name_provider,
+            satellite_area=context.satellite_area_provider,
+        ).resolve(
+            turn=None,
+            text=f"{kind}:{selector}",
+            action=action,
+            source="configured",
+            implicit_area=False,
+        )
+        return rebuilt.status == "ok" and bool(rebuilt.eligible) and all(
+            entity_id in allowed for entity_id in rebuilt.eligible
+        )
 
     async def validate(self, resolution: Resolution, context: HandlerContext) -> AuthorizationCheck:
         auth = context.execution_authorization()
@@ -303,6 +410,29 @@ class LightingHandler(CapabilityHandler):
             if not eligible or any(entity_id not in auth.effective_entities for entity_id in eligible):
                 return AuthorizationCheck(
                     compatible=False, reason="resolved member is outside script authorization",
+                    effective_entities=auth.effective_entities,
+                )
+            check_ids = eligible
+        elif ":" in resolution.target.entity_id:
+            # A selector is not an authorized light. Rebuild its physical
+            # members from live facts so a saved area/group choice cannot
+            # bypass per-member authorization or capability checks.
+            kind, selector = resolution.target.entity_id.split(":", 1)
+            selection = self._catalog(context, auth, "apply").resolve(
+                turn=None,
+                text=f"{kind}:{selector}",
+                action="apply",
+                source="configured",
+                implicit_area=False,
+            )
+            eligible = selection.eligible
+            if (
+                selection.status != "ok"
+                or not eligible
+                or any(entity_id not in auth.effective_entities for entity_id in eligible)
+            ):
+                return AuthorizationCheck(
+                    compatible=False, reason="target is outside script authorization",
                     effective_entities=auth.effective_entities,
                 )
             check_ids = eligible

@@ -94,6 +94,98 @@ class HandlerContext:
             "authorization_compatible": self.authorization_check().compatible,
         }
 
+    def semantic_facts(
+        self, capability_id: str, *, area_id: str | None = None
+    ) -> dict[str, Any]:
+        """Return focused names and exact values for a semantic prompt.
+
+        Only user-facing names are returned. Entity IDs, service names and
+        authorization sources never enter the inference prompt. Unexposed
+        targets are excluded, and an optional area narrows live capability
+        candidates to that room's exposed lights.
+        """
+
+        candidates: list[str] = []
+        seen: set[str] = set()
+
+        def add(value: Any) -> None:
+            label = str(value or "").strip()
+            key = label.casefold()
+            if label and key not in seen:
+                seen.add(key)
+                candidates.append(label)
+
+        def facts_for(entity_id: str | None) -> Mapping[str, Any] | None:
+            if not entity_id or self.entity_facts_provider is None:
+                return None
+            try:
+                value = self.entity_facts_provider(entity_id)
+            except (LookupError, TypeError, ValueError, OSError):
+                return None
+            return value if isinstance(value, Mapping) else None
+
+        def add_target(label: Any, entity_id: str | None = None) -> None:
+            facts = facts_for(entity_id)
+            if facts is None:
+                add(label)
+                return
+            if not facts.get("exposed", True):
+                return
+            fact_area = facts.get("area_id")
+            if area_id and fact_area and str(fact_area) != area_id:
+                return
+            add(label)
+
+        for label, target in self.known_targets.items():
+            add_target(label, target.entity_id)
+            add_target(target.friendly_name, target.entity_id)
+
+        if area_id and self.area_name_provider is not None:
+            try:
+                add(self.area_name_provider(area_id))
+            except (LookupError, TypeError, ValueError, OSError):
+                pass
+
+        effects: list[str] = []
+        effect_seen: set[str] = set()
+
+        def add_effects(values: Any) -> None:
+            if not isinstance(values, (list, tuple)):
+                return
+            for effect in values:
+                label = str(effect).strip()
+                key = label.casefold()
+                if label and key not in effect_seen:
+                    effect_seen.add(key)
+                    effects.append(label)
+
+        try:
+            entity_ids = tuple(self.entity_ids_provider()) if self.entity_ids_provider else ()
+        except (LookupError, TypeError, ValueError, OSError):
+            entity_ids = ()
+        for entity_id in entity_ids:
+            facts = facts_for(str(entity_id))
+            if facts is None or not facts.get("exposed", True):
+                continue
+            fact_area = facts.get("area_id")
+            if area_id and fact_area and str(fact_area) != area_id:
+                continue
+            add(facts.get("friendly_name"))
+            add_effects(facts.get("effect_list"))
+            if fact_area and self.area_name_provider is not None:
+                try:
+                    add(self.area_name_provider(str(fact_area)))
+                except (LookupError, TypeError, ValueError, OSError):
+                    pass
+        if not effects:
+            add_effects(
+                self.live_effects if self.live_effects is not None else self.effects
+            )
+        return {
+            "capabilities": {capability_id: tuple(effects[:16])},
+            "targets": tuple(candidates[:10]),
+        }
+
     def authorization_check(self) -> AuthorizationCheck:
         from ..authorization import verify_authorization
 

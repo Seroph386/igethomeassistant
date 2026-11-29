@@ -25,5 +25,8 @@ jobs:
       - name: Offline fixture replay
         run: python3 -m harness.replay
 
+      - name: Stage 4Q synthetic benchmark
+        run: python3 -m harness.benchmark
+
       - name: Public repository hygiene
         run: python3 scripts/check_hygiene.py

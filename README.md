@@ -14,6 +14,7 @@ instance or Ollama server.
 - [Versioning](docs/nibbler/versioning.md)
 - [Validation results](docs/nibbler/validation_results.md)
 - [Stage 4N-R remediation](docs/nibbler/stage4nr_review.md)
+- [Stage 4Q bounded semantic inference](docs/nibbler/stage4q_bounded_semantic_inference.md)
 - [Security and public-repository rules](docs/nibbler/security.md)
 
 Run locally:
@@ -21,5 +22,6 @@ Run locally:
 ```sh
 python3 -m unittest discover -s tests -t . -v
 python3 -m harness.replay
+python3 -m harness.benchmark
 python3 scripts/check_hygiene.py
 ```

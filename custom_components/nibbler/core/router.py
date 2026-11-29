@@ -35,6 +35,7 @@ from .models import (
 )
 from .ollama_client import FakeOllamaClient
 from .responses import summarize_execution
+from .semantic import FakeSemanticInferenceClient, SemanticInferenceEngine
 from .session import SessionStore
 from .telemetry import TelemetryClock, TelemetryCollector
 
@@ -82,6 +83,8 @@ class RouterConfig:
     area_entities_provider: Callable[[str], Any] | None = None
     area_name_provider: Callable[[str], str | None] | None = None
     satellite_area_provider: Callable[[TurnInput], str | None] | None = None
+    semantic_client: Any | None = None
+    semantic_min_confidence: float = 0.7
 
     ollama_model: str = "test-model"
     ollama_responses: list[dict[str, Any] | None] = field(default_factory=list)
@@ -209,6 +212,13 @@ class Router:
         )
         self.sessions = session_store or SessionStore(config.session_ttl)
         self.telemetry_clock = telemetry_clock or config.telemetry_clock
+        self.semantic = (
+            SemanticInferenceEngine(
+                config.semantic_client, min_confidence=config.semantic_min_confidence
+            )
+            if config.semantic_client is not None
+            else None
+        )
 
     def _call_log(self) -> Sequence[Any]:
         """Return the adapter's recorded-call log when it exposes one."""
@@ -250,6 +260,11 @@ class Router:
                 with telemetry.span("resolve"):
                     decision = await self._handle_capability(
                         turn, session, matched, notes, telemetry
+                    )
+            elif self._semantic_eligible(turn):
+                with telemetry.span("semantic"):
+                    decision = await self._handle_semantic(
+                        turn, session, notes, telemetry
                     )
             else:
                 decision = await self._handle_unmatched(turn, session, notes, telemetry)
@@ -321,6 +336,195 @@ class Router:
     ) -> RouteDecision:
         handler, candidate = matched
         resolution = await handler.resolve(candidate, turn, session, self.context)
+        return await self._decide_resolution(
+            turn, session, handler, candidate.action, resolution, notes, telemetry
+        )
+
+    def _semantic_eligible(self, turn: TurnInput) -> bool:
+        """Permit one bounded proposal only where native/direct paths are safe."""
+
+        if self.semantic is None or turn.agent_owned_continuation:
+            return False
+        return not any(hint in turn.text.lower() for hint in _NATIVE_HINTS)
+
+    @staticmethod
+    def _pending_context(session: SessionRecord) -> bool:
+        return bool(
+            session.pending_choices
+            or session.awaiting_followup
+            or session.has_valid_context_binding
+        )
+
+    @staticmethod
+    def _with_semantic(result: Any, decision: RouteDecision) -> RouteDecision:
+        return replace(
+            decision,
+            semantic_requested=True,
+            semantic_proposal=(
+                result.proposal.to_dict() if result.proposal is not None else None
+            ),
+            semantic_error=result.error,
+            semantic_prompt_chars=result.request.prompt_chars,
+            semantic_duration_ms=round(result.duration_ms, 3),
+        )
+
+    async def _semantic_facts(self, turn: TurnInput) -> dict[str, Any]:
+        area_id: str | None = None
+        if self.context.satellite_area_provider is not None:
+            try:
+                area_id = self.context.satellite_area_provider(turn)
+            except (LookupError, TypeError, ValueError, OSError):
+                area_id = None
+        room_name: str | None = None
+        if area_id is not None and self.context.area_name_provider is not None:
+            try:
+                room_name = self.context.area_name_provider(str(area_id))
+            except (LookupError, TypeError, ValueError, OSError):
+                room_name = None
+        return self.context.semantic_facts("lighting", area_id=area_id), room_name
+
+    async def _handle_semantic(
+        self,
+        turn: TurnInput,
+        session: SessionRecord,
+        notes: list[str],
+        telemetry: TelemetryCollector,
+    ) -> RouteDecision:
+        """Treat model output as a proposal; only host facts can make it actionable."""
+
+        facts, room_name = await self._semantic_facts(turn)
+        capabilities = facts.get("capabilities", {})
+        targets = facts.get("targets", ())
+        with telemetry.span("semantic_inference"):
+            result = await self.semantic.propose(
+                text=turn.text,
+                capabilities=capabilities,
+                targets=targets,
+                room_name=room_name,
+            )
+        telemetry.event("semantic_requested")
+
+        if result.error is not None or result.proposal is None:
+            notes.append(f"semantic_error:{result.error or 'no_proposal'}")
+            telemetry.event("semantic_failed")
+            if self._pending_context(session):
+                # A provider failure must not silently consume an existing
+                # deterministic follow-up context.
+                notes.append("semantic_deferred_to_pending_context")
+                decision = await self._handle_unmatched(turn, session, notes, telemetry)
+            else:
+                await self.sessions.disarm(session)
+                decision = RouteDecision(
+                    route="clarify",
+                    speech="I didn't understand that. Please use a full command.",
+                    session_key=session.key,
+                    notes=tuple(notes),
+                )
+            return self._with_semantic(result, decision)
+
+        proposal = result.proposal
+        notes.append(f"semantic_intent:{proposal.intent}")
+        telemetry.event(f"semantic_intent:{proposal.intent}")
+
+        if proposal.intent == "native":
+            decision = await self._native_semantic_decision(turn, session, notes, telemetry)
+            return self._with_semantic(result, decision)
+
+        if self._pending_context(session):
+            # Pending choices remain governed by the Stage 4O ordinal/replace
+            # gate even when a semantic provider is available.
+            notes.append("semantic_deferred_to_pending_context")
+            decision = await self._handle_unmatched(turn, session, notes, telemetry)
+            return self._with_semantic(result, decision)
+
+        if proposal.intent in ("clarify", "refuse"):
+            if proposal.intent == "refuse":
+                await self.sessions.record_refusal(session, proposal.reason or "semantic_refusal")
+            else:
+                await self.sessions.disarm(session)
+            route = "refuse" if proposal.intent == "refuse" else "clarify"
+            speech = (
+                "I can't do that with the configured authorization."
+                if route == "refuse"
+                else "I need a little more information."
+            )
+            decision = RouteDecision(
+                route=route, speech=speech, session_key=session.key, notes=tuple(notes)
+            )
+            return self._with_semantic(result, decision)
+
+        handler = next(
+            (item for item in self.registry.handlers if item.id == proposal.capability),
+            None,
+        )
+        if handler is None or not hasattr(handler, "resolve_proposal"):
+            await self.sessions.disarm(session)
+            notes.append("semantic_capability_unavailable")
+            decision = RouteDecision(
+                route="clarify",
+                speech="I can't help with that capability yet.",
+                session_key=session.key,
+                notes=tuple(notes),
+            )
+            return self._with_semantic(result, decision)
+
+        notes.append(
+            "semantic_target_context" if proposal.uses_context else "semantic_target_explicit"
+        )
+        if proposal.match_type != "none":
+            notes.append(f"semantic_value_{proposal.match_type}")
+        resolution = await handler.resolve_proposal(
+            proposal, turn, session, self.context
+        )
+        decision = await self._decide_resolution(
+            turn, session, handler, proposal.intent, resolution, notes, telemetry
+        )
+        return self._with_semantic(result, decision)
+
+    async def _native_semantic_decision(
+        self,
+        turn: TurnInput,
+        session: SessionRecord,
+        notes: list[str],
+        telemetry: TelemetryCollector,
+    ) -> RouteDecision:
+        await self.sessions.disarm(session)
+        telemetry.event("semantic_native")
+        if turn.agent_owned_continuation:
+            telemetry.event("agent_owned_native_delegate")
+            return RouteDecision(
+                route="delegated_native",
+                speech="",
+                session_key=session.key,
+                notes=(*notes, "agent_owned_native_delegate"),
+                execution_owner="native",
+            )
+        if turn.invocation != "pipeline":
+            telemetry.event("direct_no_pipeline")
+            return RouteDecision(
+                route="clarify",
+                speech="That looks like a native command. Use the normal assistant pipeline for it.",
+                session_key=session.key,
+                notes=(*notes, "direct_no_pipeline"),
+            )
+        return RouteDecision(
+            route="pass_to_pipeline",
+            speech="",
+            session_key=session.key,
+            notes=(*notes, "semantic_native"),
+            execution_owner="native",
+        )
+
+    async def _decide_resolution(
+        self,
+        turn: TurnInput,
+        session: SessionRecord,
+        handler: Any,
+        action: str,
+        resolution: Resolution,
+        notes: list[str],
+        telemetry: TelemetryCollector,
+    ) -> RouteDecision:
         if resolution.clear_context:
             # A fresh explicit or equipment-derived target supersedes any older
             # displayed choice. It never executes from stale context.
@@ -362,7 +566,7 @@ class Router:
                 notes=(*notes, resolution.reason),
             )
 
-        if candidate.action == "discover":
+        if action == "discover":
             if resolution.target is not None:
                 await self.sessions.record_target(session, resolution.target)
             await self.sessions.set_pending(
@@ -378,7 +582,9 @@ class Router:
                 notes=(*notes, "discovery_only"),
             )
 
-        return await self._execute_validated(turn, session, handler, resolution, candidate.action, notes, telemetry)
+        return await self._execute_validated(
+            turn, session, handler, resolution, action, notes, telemetry
+        )
 
     async def _execute_validated(self, turn, session, handler, resolution, action, notes, telemetry) -> RouteDecision:
         if self.config.apply_disabled:
@@ -455,7 +661,7 @@ class Router:
                 effect=EffectContext(
                     requested_text=turn.text,
                     resolved_effect=resolution.effect_key,
-                    match_type="deterministic",
+                    match_type=resolution.match_type or "deterministic",
                 ),
                 route=f"deterministic_{action}",
             )
