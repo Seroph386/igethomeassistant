@@ -1,0 +1,134 @@
+{
+  "synthetic": true,
+  "stage": "4O",
+  "checkpoint": "6d49ff4",
+  "core_version": "2026.11.3",
+  "settings": {
+    "name": "Validation Nibbler",
+    "ollama_base_url": "http://ollama.invalid",
+    "ollama_model": "mock-model",
+    "authorization_source": "label:validation_authorized",
+    "authorized_entity_ids": "light.validation_target,light.validation_second",
+    "allowlist": "",
+    "known_targets_json": "{\"Test Target\": {\"entity_id\": \"light.validation_target\", \"friendly_name\": \"Test Target\", \"source\": \"configured\", \"original_text\": \"Test Target\"}, \"Second Target\": {\"entity_id\": \"light.validation_second\", \"friendly_name\": \"Second Target\", \"source\": \"configured\", \"original_text\": \"Second Target\"}}",
+    "effects": "Rose Mist, Deep Forest, Aurora",
+    "effect_metadata_json": "[]",
+    "device_model": "",
+    "script_resolve": "script.validation_resolve",
+    "script_discovery": "script.validation_discovery",
+    "script_apply": "script.validation_apply",
+    "script_apply_one": "script.validation_apply_one",
+    "session_ttl": 60,
+    "max_choices": 3,
+    "ollama_num_ctx": 2048,
+    "ollama_temperature": 0.0,
+    "ollama_num_predict": 64,
+    "ollama_keep_alive": "5m"
+  },
+  "option_overrides": {
+    "max_choices": 2,
+    "effects": "Rose Mist, Deep Forest, Aurora"
+  },
+  "users": [
+    "validation-user-a",
+    "validation-user-b"
+  ],
+  "entities": [
+    {
+      "entity_id": "light.validation_target",
+      "friendly_name": "Test Target",
+      "effect_list": ["Rose Mist", "Deep Forest", "Aurora"],
+      "model": "Synthetic Effect Light"
+    },
+    {
+      "entity_id": "light.validation_second",
+      "friendly_name": "Second Target",
+      "effect_list": ["Rose Mist", "Deep Forest"],
+      "model": "Synthetic Effect Light"
+    }
+  ],
+  "pipelines": [
+    {
+      "key": "nibbler_only",
+      "name": "Stage 4O Nibbler only",
+      "conversation_engine": "conversation.validation_nibbler",
+      "prefer_local_intents": false
+    },
+    {
+      "key": "native_first",
+      "name": "Stage 4O native first",
+      "conversation_engine": "conversation.validation_nibbler",
+      "prefer_local_intents": true
+    },
+    {
+      "key": "native_default",
+      "name": "Stage 4O Home Assistant native",
+      "conversation_engine": "conversation.home_assistant",
+      "prefer_local_intents": true
+    }
+  ],
+  "turns": {
+    "discovery": "What lighting effects are available for Test Target?",
+    "discovery_omitted_target": "What lighting effects are available?",
+    "apply": "Set the lighting effect to Aurora for Test Target",
+    "native": "Turn off Test Target",
+    "followup": "Use the first one",
+    "unrecognized": "Please describe something entirely unrelated"
+  },
+  "outcomes": {
+    "trusted_discovery": {
+      "outcome_id": "evt-stage4o-trusted-discovery",
+      "conversation_id": "stage4o-outcome-trusted",
+      "origin_kind": "user",
+      "origin_id": "__VALIDATION_USER_A__",
+      "kind": "discovery",
+      "prompt_text": "Synthetic discovery outcome:",
+      "target": {
+        "entity_id": "light.validation_target",
+        "friendly_name": "Test Target",
+        "source": "stage4j",
+        "original_text": "Test Target"
+      },
+      "options": [
+        {"index": 1, "label": "Rose Mist", "effect_key": "Rose Mist"},
+        {"index": 2, "label": "Deep Forest", "effect_key": "Deep Forest"}
+      ]
+    },
+    "mismatched_caller": {
+      "outcome_id": "evt-stage4o-mismatched-caller",
+      "conversation_id": "stage4o-outcome-mismatch",
+      "origin_kind": "user",
+      "origin_id": "__VALIDATION_USER_B__",
+      "kind": "discovery",
+      "prompt_text": "Synthetic mismatched outcome:",
+      "target": {
+        "entity_id": "light.validation_target",
+        "friendly_name": "Test Target",
+        "source": "stage4j",
+        "original_text": "Test Target"
+      },
+      "options": [
+        {"index": 1, "label": "Rose Mist", "effect_key": "Rose Mist"}
+      ]
+    },
+    "unverified": {
+      "outcome_id": "evt-stage4o-public-call",
+      "conversation_id": "stage4o-outcome-public",
+      "origin_kind": "user",
+      "origin_id": "__VALIDATION_USER_A__",
+      "kind": "command",
+      "prompt_text": "Synthetic public outcome call:",
+      "target": {
+        "entity_id": "light.validation_target",
+        "friendly_name": "Test Target",
+        "source": "stage4j",
+        "original_text": "Test Target"
+      },
+      "accepted_effect": {
+        "requested_text": "set Rose Mist",
+        "resolved_effect": "Rose Mist",
+        "match_type": "explicit"
+      }
+    }
+  }
+}
