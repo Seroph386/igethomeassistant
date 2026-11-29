@@ -107,6 +107,10 @@ expectations are not altered.
 - Final Stage 4S CI: `cc9081e` `validate` check run `141435394582` in Actions run
   `46291334677` completed with `success`. The legacy commit-status endpoint
   stayed `pending` because Actions publishes Check Runs, not commit statuses.
+- Stage 4T code CI for `b22b742`: `validate` check run `141439740000` in Actions
+  run `46292720656`, `Real HA runtime on GitHub-hosted runner` check run
+  `141439740384` and `HA container import/startup smoke` check run
+  `141439740057` in Actions run `46292720639` all completed with `success`.
 - `.github/workflows/stage4o-runtime-validation.yml` now also triggers on
   `stage4*/**` pushes, so Stage 4S and subsequent development branches run both
   `Real HA runtime on GitHub-hosted runner` and `HA container import/startup
