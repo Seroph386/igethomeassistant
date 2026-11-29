@@ -104,6 +104,28 @@ so that no config-entry reload replaces the instrumented runtime. Real satellite
 TTS completion and the client's handling of empty speech remain owner validation
 with the Atom Echo; the harness does not claim that proof.
 
+### Final branch CI evidence
+
+For commit `8cb31931c2b1becd414a782186f8b211210f321a` on
+`stage4r/response-policy-ownership`, the full `Stage 4O/4R runtime validation`
+Actions run `46284437529` completed with `success` for both jobs:
+
+- `Real HA runtime on GitHub-hosted runner` check run `141413733754` — all
+  Stage 4O/4R runtime objectives passed, including objective 14's real Assist
+  INTENT lifecycle with empty speech, readback of the originating-user session,
+  and readiness for the next request.
+- `HA container import/startup smoke` check run `141413733968` — passed in the
+  pinned HA 2026.11.3 container.
+
+The separate `Validate` run `46284437614`, check run `141413734171`, also
+completed with `success`. After the final commit, local portable checks were:
+146 unittest tests `OK (skipped=16)`, replay `25/25`, offline benchmark `8/8`,
+hygiene `129 files checked`, and a clean `git diff --check`.
+
+These are branch-only results. No merge, pull request, tag, release, production
+custom-integration install, production configuration change, Home Assistant
+restart, device action or physical lighting test was performed for this stage.
+
 ## Ownership prerequisites still open
 
 The real HA conversation entity hardcodes `invocation="unknown"` and
