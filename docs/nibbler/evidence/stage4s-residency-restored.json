@@ -1,0 +1,19 @@
+{
+  "recorded_at_utc": "2026-11-29T17:43:06Z",
+  "synthetic": true,
+  "model_management_calls": false,
+  "restore_method": "zero-token /api/generate load request with num_ctx=2048 and keep_alive=10m",
+  "restore_result": {
+    "model": "qwen3:8b",
+    "done": true,
+    "done_reason": "load"
+  },
+  "resident_after_restore": [
+    {
+      "name": "qwen3:8b",
+      "size_vram": 5282505686,
+      "context_length": 2048
+    }
+  ],
+  "note": "The quiet-period benchmark temporarily loaded each installed model sequentially; production model files and Ollama configuration were not modified."
+}
