@@ -269,8 +269,8 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list(hass.services.calls), [])
         self.assertIn("effect unsupported on discovered targets", decision.notes)
 
-    async def test_native_color_proposal_disarms_pending_context(self) -> None:
-        config = _config(responses=(_proposal("native", capability=None, target=None),))
+    async def test_native_color_disarms_pending_context_without_inference(self) -> None:
+        config = _config()
         hass, router, client = _router(config)
         intro = _turn("What effects are available here?", satellite=True)
         discovery = await router.handle(intro)
@@ -285,7 +285,8 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse((await router.sessions.get(intro)).awaiting_followup)
         self.assertIsNone((await router.sessions.get(intro)).single_use_token)
-        self.assertEqual(client.recorded()[0].format_schema["additionalProperties"], False)
+        self.assertEqual(client.recorded(), ())
+        self.assertEqual(decision.inference_calls, 0)
 
     async def test_discovery_to_action_uses_presented_effect(self) -> None:
         proposal = _proposal("discover", target=0)
@@ -389,6 +390,27 @@ class Stage4QInferenceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(client.recorded()), 1)
         self.assertEqual(len(router.ollama.recorded()), 0)
         self.assertEqual(list(hass.services.calls), [])
+
+    async def test_native_and_exact_commands_never_request_inference(self) -> None:
+        texts = (
+            "Set the lights to Forest.",
+            "Make it blue.",
+            "Dim the lights.",
+            "Play some music.",
+            "Do not change the lights.",
+        )
+        for text in texts:
+            with self.subTest(text=text):
+                hass, router, client = _router(_config())
+                decision = await router.handle(_turn(text, satellite=True))
+                self.assertEqual(client.recorded(), ())
+                self.assertEqual(decision.inference_calls, 0)
+                self.assertFalse(decision.semantic_requested)
+                if text == "Set the lights to Forest.":
+                    self.assertEqual(decision.route, "deterministic_apply")
+                else:
+                    self.assertEqual(decision.execution_owner, "native")
+                    self.assertEqual(list(hass.services.calls), [])
 
 
 class Stage4QBenchmarkTests(unittest.IsolatedAsyncioTestCase):

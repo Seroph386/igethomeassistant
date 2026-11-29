@@ -44,13 +44,30 @@ from .semantic import FakeSemanticInferenceClient, SemanticInferenceEngine
 from .session import SessionStore
 from .telemetry import TelemetryClock, TelemetryCollector
 
-_NATIVE_HINTS = (
-    "turn on ",
-    "turn off ",
-    "make it brighter",
-    "make it dimmer",
-    "set the brightness",
+_NATIVE_PATTERNS = (
+    re.compile(r"\b(turn|switch)\s+(on|off)\b"),
+    re.compile(r"\b(brighter|dimmer|brightness)\b"),
+    re.compile(r"\bdim\s+(the\s+)?lights?\b"),
+    re.compile(r"\b(play|pause|stop|resume)\b"),
+    re.compile(
+        r"\b(?:do\s+not|don't|never)\s+(?:change|turn|set|make|switch)\b"
+    ),
+    re.compile(
+        r"\b(make|set|turn|change)\s+it\s+"
+        r"(blue|red|green|yellow|orange|purple|pink|white|black|gray|grey)\b"
+    ),
+    re.compile(
+        r"\bset\s+(?:the\s+)?(?:colour|color)\s+to\s+"
+        r"(blue|red|green|yellow|orange|purple|pink|white|black|gray|grey)\b"
+    ),
 )
+
+
+def _is_native_hint(text: str) -> bool:
+    """Recognise commands that belong to the native pipeline without inference."""
+
+    lowered = text.lower()
+    return any(pattern.search(lowered) for pattern in _NATIVE_PATTERNS)
 
 _DEFAULT_SCRIPTS: dict[str, tuple[str, str]] = {
     "resolve": ("script", "test_light_effect_resolve"),
@@ -261,7 +278,7 @@ class Router:
 
             session = await self._initial_session(turn, notes, telemetry)
             with telemetry.span("match"):
-                native = any(hint in turn.text.lower() for hint in _NATIVE_HINTS)
+                native = _is_native_hint(turn.text)
                 matched = None if native else await self.registry.match(turn, session, self.context)
 
             if matched is not None:
@@ -360,7 +377,7 @@ class Router:
 
         if self.semantic is None or turn.agent_owned_continuation:
             return False
-        return not any(hint in turn.text.lower() for hint in _NATIVE_HINTS)
+        return not _is_native_hint(turn.text)
 
     @staticmethod
     def _pending_context(session: SessionRecord) -> bool:
@@ -734,7 +751,7 @@ class Router:
         telemetry: TelemetryCollector,
     ) -> RouteDecision:
         lowered = turn.text.lower()
-        native_hint = any(hint in lowered for hint in _NATIVE_HINTS)
+        native_hint = _is_native_hint(turn.text)
 
         if native_hint:
             await self.sessions.disarm(session)

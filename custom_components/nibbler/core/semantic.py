@@ -195,10 +195,12 @@ def build_semantic_request(
         "target 1 or greater is an index from the targets list; null means no "
         "target. value is an index into the selected capability's values and "
         "is allowed only for apply; use null otherwise. If the wording names a "
-        "listed value or target exactly, choose its index. If no listed value "
-        "fits, or more than one fits, choose clarify. Native color, brightness, "
-        "unrelated commands, and explicit refusals must not select a capability "
-        "or value. This proposal never grants execution authority."
+        "listed value or target exactly, choose its index. A loose resemblance "
+        "is not enough: if no listed value is an exact or clear equivalent, "
+        "choose clarify. Color words, brightness changes, unrelated commands "
+        "such as music, and explicit refusals must use native or refuse and "
+        "must not select a capability or value. This proposal never grants "
+        "execution authority."
     )
     user = json.dumps(
         {

@@ -182,9 +182,9 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
     {
         "name": "native_color_not_effect",
         "text": "Make it blue.",
-        "proposal": _proposal("native", capability=None, target=None),
+        "proposal": None,
         "effects": EFFECTS,
-        "expected": {"route": "pass_to_pipeline", "owner": "native", "semantic": True},
+        "expected": {"route": "pass_to_pipeline", "owner": "native", "semantic": False},
         "real_expected": _real_expected(
             "native", category="native", target=None, capability=None
         ),
