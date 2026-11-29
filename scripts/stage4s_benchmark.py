@@ -735,13 +735,13 @@ def run(
         elif phase == "evaluate":
             jobs = [
                 (model, "refined", spec, None)
-                for model in models[:2]
+                for model in models
                 for spec in UNSEEN_SCENARIOS
             ]
         elif phase == "prefix":
             jobs = [
                 (model, "refined", spec, f"{model}:shared-prefix")
-                for model in models[:2]
+                for model in models
                 for spec in _scenario_map(PREFIX_SCENARIO_NAMES)
             ]
         else:
@@ -792,6 +792,13 @@ def run(
             )
             record["phase"] = phase
             record["expected"] = spec["real_expected"]
+            ps_after = _http_json(endpoint, "/api/ps", timeout=10)
+            record["residency"] = _residency(ps_after, model)
+            record["resident_models_after"] = [
+                str(item.get("name") or item.get("model"))
+                for item in ps_after.get("models", [])
+                if isinstance(item, dict)
+            ]
             records.append(record)
 
     final_ps = _http_json(endpoint, "/api/ps", timeout=10)
