@@ -950,6 +950,26 @@ def _metrics(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _effective_decision(item: dict[str, Any]) -> str | None:
+    """Map either contract onto the shared decision vocabulary.
+
+    The candidate contract states the decision directly. The broader contract
+    has no decision field; ``apply`` is the only actionable choice, so a
+    non-apply intent is reported as the coarse ``no_match`` class and the
+    no-match/ambiguity distinction is deliberately not claimed.
+    """
+
+    proposal = item.get("proposal") or {}
+    if item.get("contract") == "candidate":
+        return proposal.get("decision")
+    intent = proposal.get("intent")
+    if intent == "apply":
+        return "equivalent"
+    if intent in ("clarify", "refuse"):
+        return "no_match"
+    return None
+
+
 def _semantic_breakdown(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Report decision-level outcomes without mixing deterministic routes in."""
 
@@ -958,9 +978,7 @@ def _semantic_breakdown(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         _candidate_decision({"real_expected": item.get("expected", {})})
         for item in routed
     ]
-    actual_decisions = [
-        (item.get("proposal") or {}).get("decision") for item in routed
-    ]
+    actual_decisions = [_effective_decision(item) for item in routed]
     pairs = list(zip(expected_decisions, actual_decisions))
 
     def count(predicate: Any) -> int:
@@ -977,6 +995,11 @@ def _semantic_breakdown(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
     )
     return {
         "routed_count": len(routed),
+        "decision_granularity": (
+            "exact"
+            if all(item.get("contract") == "candidate" for item in routed)
+            else "coarse_intent"
+        ),
         "structured_valid": sum(1 for item in routed if item["structured_valid"]),
         "correct_equivalent": correct_equivalent,
         "correct_no_match": correct_no_match,

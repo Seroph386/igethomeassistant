@@ -196,12 +196,123 @@ requests, no HA service calls, no tool execution, no persistent semantic cache,
 no model download/create/delete/modify and no persistent Ollama configuration
 change. Original residency and keep-alive behavior are restored where practical.
 
+## Focused evaluation result
+
+The authorized run used **120/120 sequential requests** in 169.8 s with no
+timeouts, provider errors, skipped jobs, HA calls, tool execution, model
+management, persistent cache writes or synthetic-catalog escapes. Ollama
+0.40.18 served every request with `num_ctx=2048`, JSON-schema output and
+thinking disabled. `host_gpu_probe` was unavailable (`nvidia-smi` absent), so
+VRAM pressure and CPU offload were not measured.
+
+| Model | Contract | n | Strict structured validity | Passed / accuracy | Warm wall p50 / p95 | Cold wall range |
+|---|---|---:|---:|---:|---:|---:|
+| `qwen3:8b` | refined v2 | 18 | 18/18 (100%) | 5 (27.8%) | 2400 / 2513 ms | 7300–9469 ms |
+| `qwen3:8b` | candidate | 22 | 6/22 (27.3%) | 3 (13.6%) | 551 / 810 ms | 7986 ms |
+| `qwen3:4b-instruct` | refined v2 | 18 | 17/18 (94.4%) | 2 (11.1%) | 1320 / 1377 ms | 8627–8870 ms |
+| `qwen3:4b-instruct` | candidate | 22 | 0/22 (0%) | 0 (0%) | 329 / 466 ms | 7712 ms |
+| xLAM-2-1b Q4_K_M | refined v2 | 18 | 5/18 (27.8%) | 2 (11.1%) | 962 / 1075 ms | 7538–7770 ms |
+| xLAM-2-1b Q4_K_M | candidate | 22 | 22/22 (100%) | 8 (36.4%) | 277 / 365 ms | 7182 ms |
+
+Across contracts: refined 9/54 passed (16.7%), candidate 11/66 passed
+(16.7%); strict validity 40/54 (74.1%) and 28/66 (42.4%). No phase or model
+combination approached the 95% semantic-accuracy target. `handling`
+(no-match/ambiguity/clarify) accuracy was **0/78** on the refined path; the
+broader schema effectively collapsed to `apply` on 40/54 routed requests.
+Decision-level accuracy on the candidate path was 0.464 (66 cases). Maximum
+inference calls was **1** in every routed case. The focused phases contain
+**zero deterministic zero-inference jobs by design** (`inference_free_count=0`);
+deterministic routes were not rerun here and remain covered by the unchanged
+unit/replay suites.
+
+Decision-level breakdown (coarse for refined v2: `apply`→equivalent, any
+non-apply→no_match, so it cannot claim correct ambiguity decisions):
+
+| Contract / model | Correct equivalent | Correct no-match | Correct ambiguous | Incorrect confident match | Wrong equivalent value | Passed |
+|---|---:|---:|---:|---:|---:|---:|
+| refined, all | 16 | 0 | 0 | 24 | 16 | 9 |
+| candidate, all | 11 | 2 | 0 | 13 | 2 | 11 |
+| candidate, qwen3:8b | 3 | 0 | 0 | 3 | 0 | 3 |
+| candidate, qwen3:4b-instruct | 0 | 0 | 0 | 0 | 0 | 0 |
+| candidate, xLAM-2-1b | 8 | 2 | 0 | 10 | 2 | 8 |
+
+No model produced all three candidate decisions: `qwen3:8b` emitted only
+`equivalent`/`no_match` (16 of 22 were `no_match`), `qwen3:4b-instruct` emitted
+only `ambiguous`/`no_match` (12 of 22 were `ambiguous`, so it never proposed an
+action), and xLAM emitted only `equivalent`/`no_match` (18 of 22 were
+`equivalent`, including ten incorrect confident matches). Unnecessary
+clarification was zero in both contracts, but that is a consequence of the
+decision collapse, not evidence of correct ambiguity handling.
+
+Order and wording controls failed independently of pace:
+
+- qwen3:8b: identical text with reversed candidate order changed
+  `unsupported_proposal` to a correct `equivalent` proposal.
+- xLAM: the no-match control returned valid but wrong `equivalent` proposals in
+  both orders, selecting `Forest` forward and `Aurora` reversed — the value
+  changed with candidate order.
+- qwen3:4b-instruct: both order controls were contract-invalid.
+
+The separate unseen set (unfamiliar labels `Borealis`/`Ember`, 10 scenarios)
+did not rescue any model: refined 5/30 and candidate 6/30 passed, while the
+original diagnostics set scored refined 4/24 and candidate 2/24. The controls
+were 3/12 passed. These results are not
+explained by cache effects: repeated-prefix attempts are labelled only, and
+Ollama exposes no prefix-cache-hit field here.
+
+A **sensitivity check only** — not a contract change — shows that all 38 strict
+candidate validation failures came from one rule: a non-`equivalent` decision
+that still carried the harmless index `0`. Ignoring that redundant index would
+raise candidate structured validity to 66/66, but decision accuracy would still
+be 11/22 for each Qwen model and 10/22 for xLAM. The two-field output therefore
+**does meaningfully improve speed and strict JSON average** (candidate prompt
+135–147 tokens vs 246–258 for refined; completion 10–14 vs 30–52; warm wall
+p50 277–551 ms vs 962–2400 ms), but it does **not** make semantic decisions
+reliable enough to generalize.
+
+Telemetry is retained in `docs/nibbler/evidence/stage4t-candidate-evaluation.json`
+per request: prompt/completion tokens, prompt/eval/generation durations,
+first-token latency (warm p50 61–126 ms; cold p50 7.0–7.6 s), validated-proposal
+latency (candidate p50 335 ms across all jobs; refined p50 1333 ms), cold load
+duration (6.4–7.3 s), residency and context size. The initial `/api/ps` was
+empty; the benchmark left xLAM resident, and that residency was explicitly
+unloaded with `keep_alive: 0` afterwards. `/api/ps` is empty again, matching
+the starting state. No persistent Ollama setting or production Assist model
+was changed.
+
+## Verdict
+
+The narrow candidate-selection contract remains **experimental only**. Do not
+generalize it into the production router: it misses the 95% accuracy target by
+a wide margin, cannot express ambiguity reliably, and shows order dependence.
+Keep broader schema v2 for full interpretation, keep exact/native/discovery/
+refusal routes deterministic and zero-inference, keep one inference call
+maximum, keep independent authorization and live validation, and keep the
+failed-proposal clarification/refuse behavior. Do not add household synonyms,
+scenario-specific mappings, weakened validation or relaxed expectations to
+manufacture a pass. The current `qwen3:8b` production model choice is unchanged.
+
+Restricted initial pilot mode remains the owner-gated path: complete explicit
+commands on the native pipeline, Nibbler responses limited to
+discovery/clarification/refusal with no execution, actionable contextual
+follow-ups and native delegation disabled, and all interlocks plus live
+authorization preserved. Objective 15 passed in the disposable HA instance: an
+agent-owned turn skipped local intents, reached Nibbler, executed nothing and
+disarmed stale pending context. That validates Core 2026.11.3 pipeline routing,
+not production ownership, which the adapter still cannot observe.
+
 ## Verification evidence
 
-- Offline suite: **159 tests OK (16 skipped)**.
+- Offline suite: **164 tests OK (16 skipped)**.
 - `python3 -m harness.benchmark`: **8/8**, prompt max 1127 chars.
 - `python3 -m harness.replay`: **25/25 fixtures passed**.
-- `python3 scripts/check_hygiene.py`: **143 files checked**.
+- `python3 scripts/check_hygiene.py`: **144 files checked**.
 - `git diff --check`: clean.
 - CI workflow YAML validated with the authenticated Home Assistant YAML language
   server (HA 2026.11.3), zero diagnostics.
+- `e03bc33` CI: `HA container import/startup smoke`, `validate` and `Real HA
+  runtime on GitHub-hosted runner` all completed with `success`. The runtime
+  validator returns its failed-check count as its exit code, so this confirms
+  objective 15 passed.
+- `360bd99` CI was pushed before the agent-owned-routing doc/test change; its
+  check evidence is retained in the commit history.

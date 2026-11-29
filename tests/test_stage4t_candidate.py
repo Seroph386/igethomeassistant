@@ -221,6 +221,7 @@ class Stage4TPhaseTests(unittest.TestCase):
     def test_semantic_breakdown_separates_failure_modes(self) -> None:
         def record(expected: str, actual: str, passed: bool) -> dict[str, object]:
             return {
+                "contract": "candidate",
                 "inference_required": True,
                 "structured_valid": True,
                 "inference_calls": 1,
@@ -249,6 +250,29 @@ class Stage4TPhaseTests(unittest.TestCase):
         self.assertEqual(breakdown["unnecessary_clarification"], 1)
         self.assertEqual(breakdown["overall_routed_accuracy"], 2)
         self.assertEqual(breakdown["max_inference_calls"], 1)
+        self.assertEqual(breakdown["decision_granularity"], "exact")
+
+    def test_broader_contract_uses_coarse_decision_mapping(self) -> None:
+        apply = {"contract": "refined", "proposal": {"intent": "apply"}}
+        clarify = {"contract": "refined", "proposal": {"intent": "clarify"}}
+        self.assertEqual(stage4s._effective_decision(apply), "equivalent")
+        self.assertEqual(stage4s._effective_decision(clarify), "no_match")
+        breakdown = stage4s._semantic_breakdown(
+            [
+                {
+                    "contract": "refined",
+                    "inference_required": True,
+                    "structured_valid": True,
+                    "inference_calls": 1,
+                    "passed": False,
+                    "expected": {"category": "unsupported"},
+                    "proposal": {"intent": "apply"},
+                }
+            ]
+        )
+        self.assertEqual(breakdown["decision_granularity"], "coarse_intent")
+        self.assertEqual(breakdown["incorrect_confident_matches"], 1)
+        self.assertEqual(breakdown["correct_ambiguous"], 0)
 
 
 if __name__ == "__main__":
