@@ -41,6 +41,7 @@ try:
         CONF_NAME,
         CONF_OLLAMA_BASE_URL,
         CONF_OLLAMA_MODEL,
+        CONF_RESPONSE_MODE,
         CONF_SCRIPT_APPLY,
         CONF_SCRIPT_APPLY_ONE,
         CONF_SCRIPT_DISCOVERY,
@@ -248,6 +249,7 @@ class HARealApiCompatibilityTests(unittest.IsolatedAsyncioTestCase):
                 CONF_SCRIPT_APPLY_ONE: stored[CONF_SCRIPT_APPLY_ONE],
                 CONF_SESSION_TTL: 60,
                 CONF_MAX_CHOICES: 3,
+                CONF_RESPONSE_MODE: "silent_same_area_observable_success",
             }
         )
         flow = NibblerOptionsFlow()
@@ -262,6 +264,9 @@ class HARealApiCompatibilityTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["type"], FlowResultType.CREATE_ENTRY)
         self.assertEqual(result["data"][CONF_EFFECTS], ["warm", "cool", "pulse"])
+        self.assertEqual(
+            result["data"][CONF_RESPONSE_MODE], "silent_same_area_observable_success"
+        )
         self.assertNotIn(CONF_AUTHORIZATION_SOURCE, result["data"])
 
     async def test_async_setup_registers_action_once(self) -> None:

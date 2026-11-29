@@ -97,8 +97,9 @@ checks that:
 - the next Assist request is answered normally after the empty-speech turn;
 - no production gateway, model, service or device is contacted.
 
-Config-flow selection of `response_mode` is covered by the portable unit suite;
-the runtime objective installs the validated policy directly into the live router
+Config-flow selection of `response_mode` is covered by the portable unit suite
+and a real-HA options-flow regression; the runtime objective installs the
+validated policy directly into the live router
 so that no config-entry reload replaces the instrumented runtime. Real satellite
 TTS completion and the client's handling of empty speech remain owner validation
 with the Atom Echo; the harness does not claim that proof.

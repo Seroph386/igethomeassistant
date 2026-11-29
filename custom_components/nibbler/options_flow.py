@@ -20,12 +20,15 @@ from .const import (
     CONF_OLLAMA_NUM_CTX,
     CONF_OLLAMA_NUM_PREDICT,
     CONF_OLLAMA_TEMPERATURE,
+    CONF_RESPONSE_MODE,
     CONF_SCRIPT_APPLY,
     CONF_SCRIPT_APPLY_ONE,
     CONF_SCRIPT_DISCOVERY,
     CONF_SCRIPT_RESOLVE,
     CONF_SESSION_TTL,
+    DEFAULT_RESPONSE_MODE,
 )
+from .core.response_policy import RESPONSE_MODES
 from .schemas import OPTION_FIELDS, effective_settings, option_suggestions
 
 _TEXT = vol.All(str, vol.Length(min=1, max=255))
@@ -71,6 +74,10 @@ def _options_schema(values: dict[str, Any]) -> vol.Schema:
         vol.Required(
             CONF_MAX_CHOICES, default=values.get(CONF_MAX_CHOICES, 3)
         ): _INT_1_10,
+        vol.Required(
+            CONF_RESPONSE_MODE,
+            default=values.get(CONF_RESPONSE_MODE, DEFAULT_RESPONSE_MODE),
+        ): vol.In(RESPONSE_MODES),
     }
     for marker, validator in (
         _optional(vol.Optional(CONF_OLLAMA_MODEL), _TEXT, values),
