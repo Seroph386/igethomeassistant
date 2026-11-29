@@ -1462,6 +1462,8 @@ class Stage4OValidator:
         )
         original = {
             "apply_disabled": config.apply_disabled,
+            "script_enforced_authorization": config.script_enforced_authorization,
+            "context_script_enforced_authorization": router.context.script_enforced_authorization,
             "satellite_area_provider": config.satellite_area_provider,
             "entity_facts_provider": config.entity_facts_provider,
             "area_entities_provider": config.area_entities_provider,
@@ -1474,12 +1476,15 @@ class Stage4OValidator:
             "context_satellite_area_provider": router.context.satellite_area_provider,
             "context_entity_facts_provider": router.context.entity_facts_provider,
             "context_area_entities_provider": router.context.area_entities_provider,
+            "context_live_effect_provider": router.context.live_effect_provider,
             "context_policy_provider": router.context.policy_provider,
             "context_label_provider": router.context.label_provider,
         }
 
         config.apply_disabled = False
         router.context.config["apply_disabled"] = False
+        config.script_enforced_authorization = boundary
+        router.context.script_enforced_authorization = boundary
         config.response_policy = quiet_policy
         router.response_policy = quiet_policy
         config.satellite_area_provider = lambda turn: area if turn.satellite_id == satellite else None
@@ -1498,6 +1503,9 @@ class Stage4OValidator:
         router.context.satellite_area_provider = config.satellite_area_provider
         router.context.entity_facts_provider = config.entity_facts_provider
         router.context.area_entities_provider = config.area_entities_provider
+        router.context.live_effect_provider = lambda entity_id: tuple(
+            facts.get(entity_id, {}).get("effect_list", ())
+        )
         router.context.policy_provider = config.policy_provider
         router.context.label_provider = config.label_provider
         policy_active = {
@@ -1563,6 +1571,10 @@ class Stage4OValidator:
         finally:
             config.apply_disabled = original["apply_disabled"]
             router.context.config["apply_disabled"] = original["context_apply_disabled"]
+            config.script_enforced_authorization = original["script_enforced_authorization"]
+            router.context.script_enforced_authorization = original[
+                "context_script_enforced_authorization"
+            ]
             config.satellite_area_provider = original["satellite_area_provider"]
             config.entity_facts_provider = original["entity_facts_provider"]
             config.area_entities_provider = original["area_entities_provider"]
@@ -1574,6 +1586,7 @@ class Stage4OValidator:
             router.context.satellite_area_provider = original["context_satellite_area_provider"]
             router.context.entity_facts_provider = original["context_entity_facts_provider"]
             router.context.area_entities_provider = original["context_area_entities_provider"]
+            router.context.live_effect_provider = original["context_live_effect_provider"]
             router.context.policy_provider = original["context_policy_provider"]
             router.context.label_provider = original["context_label_provider"]
 
