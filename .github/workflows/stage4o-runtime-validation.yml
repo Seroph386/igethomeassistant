@@ -1,4 +1,4 @@
-name: Stage 4O runtime validation
+name: Stage 4O/4R runtime validation
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - stage4o/runtime-validation
       - stage4p/orchestration-resolution
       - stage4q/bounded-semantic-inference
+      - stage4r/response-policy-ownership
   pull_request:
   workflow_dispatch:
 
@@ -47,12 +48,12 @@ jobs:
           python -m harness.benchmark
           python scripts/check_hygiene.py
 
-      - name: Stage 4O isolated runtime validation
+      - name: Stage 4O/4R isolated runtime validation
         env:
           STAGE4O_ARTIFACT_DIR: ${{ runner.temp }}/stage4o-evidence
         run: python -m harness.runtime_validation
 
-      - name: Upload Stage 4O evidence
+      - name: Upload Stage 4O/4R evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

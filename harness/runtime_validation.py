@@ -1,4 +1,4 @@
-"""Isolated Stage 4O runtime validation against real Home Assistant APIs.
+"""Isolated Stage 4O/4R runtime validation against real Home Assistant APIs.
 
 This runner boots a disposable Home Assistant 2026.11.3 instance in a temporary
 directory, copies only the checkpoint's ``custom_components/nibbler`` source,
@@ -82,7 +82,8 @@ from homeassistant.setup import async_setup_component  # noqa: E402
 from custom_components.nibbler import async_setup_entry as integration_async_setup_entry  # noqa: E402
 from custom_components.nibbler.const import SERVICE_RECORD_OUTCOME  # noqa: E402
 from custom_components.nibbler.conversation import NibblerConversationEntity  # noqa: E402
-from custom_components.nibbler.core.models import Origin, TurnInput  # noqa: E402
+from custom_components.nibbler.core.models import Origin, ScriptResponse, TurnInput  # noqa: E402
+from custom_components.nibbler.core.response_policy import ResponsePolicyConfig  # noqa: E402
 from custom_components.nibbler.schemas import option_suggestions  # noqa: E402
 
 
@@ -139,7 +140,7 @@ class Objective:
 
 
 class Stage4OValidator:
-    """Run the 13 Stage 4O runtime objectives in one disposable HA instance."""
+    """Run the Stage 4O objectives plus Stage 4R response lifecycle in one disposable HA instance."""
 
     def __init__(self) -> None:
         self.fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
@@ -192,6 +193,7 @@ class Stage4OValidator:
             (11, "Trusted versus unverified outcome ingestion", "Public service calls are rejected; trusted matching outcomes seed only the exact caller."),
             (12, "Integration unload, reload and failure cleanup", "Unload removes runtime state, reload restores it and failed setup leaves no stale runtime."),
             (13, "Enforcement of all existing execution interlocks", "Apply routes, gateway, authorization verifier, inference and public outcome interlocks hold."),
+            (14, "Stage 4R quiet success through Assist lifecycle", "A successful same-area observable apply completes with empty speech and leaves the next Assist request ready."),
         )
 
     @property
@@ -245,6 +247,7 @@ class Stage4OValidator:
             await self._objective_11()
             await self._objective_12()
             await self._objective_13()
+            await self._objective_14()
             self._record_common_limitations()
         except Exception as exc:  # artifact still records the failure
             self.harness_error = {
@@ -405,6 +408,10 @@ class Stage4OValidator:
                     "continue_conversation": decision.continue_conversation,
                     "execution_owner": jsonable(decision.execution_owner),
                     "ollama_requested": decision.ollama_requested,
+                    "response_mode": jsonable(getattr(decision, "response_mode", None)),
+                    "response_policy_evidence": jsonable(
+                        getattr(decision, "response_policy_evidence", None)
+                    ),
                     "session_key": jsonable(decision.session_key),
                     "telemetry_events": jsonable(
                         decision.telemetry.get("events", [])
@@ -1416,6 +1423,180 @@ class Stage4OValidator:
         objective.evidence["expected_fail_closed"] = expected_fail_closed
         self.expected_fail_closed = expected_fail_closed
 
+    async def _objective_14(self) -> None:
+        """Exercise Stage 4R quiet success through the real Assist INTENT lifecycle.
+
+        The production foundation interlocks remain disabled by design. This
+        objective temporarily supplies a successful synthetic service result
+        and synthetic same-area host facts inside the disposable HA instance,
+        then restores every patched object. No production service, model or
+        device is contacted.
+        """
+        objective = self.objectives[14]
+        runtime = self.runtime
+        router = runtime.router
+        config = router.config
+        satellite = "synthetic-satellite-stage4r"
+        area = "stage4r_area"
+        target_id = "light.validation_target"
+        facts = {
+            entity_id: {
+                "entity_id": entity_id,
+                "friendly_name": name,
+                "exposed": True,
+                "available": True,
+                "effect_list": ("Rose Mist", "Deep Forest", "Aurora"),
+                "members": (),
+                "area_id": area,
+                "observable": True,
+                "sensitive": False,
+            }
+            for entity_id, name in (
+                (target_id, "Test Target"),
+                ("light.validation_second", "Second Target"),
+            )
+        }
+        boundary = config.configured_authorization
+        original = {
+            "apply_disabled": config.apply_disabled,
+            "satellite_area_provider": config.satellite_area_provider,
+            "entity_facts_provider": config.entity_facts_provider,
+            "area_entities_provider": config.area_entities_provider,
+            "policy_provider": config.policy_provider,
+            "label_provider": config.label_provider,
+            "gateway_call": runtime.gateway.async_call,
+            "context_apply_disabled": router.context.config.get("apply_disabled"),
+        }
+
+        config.apply_disabled = False
+        router.context.config["apply_disabled"] = False
+        config.satellite_area_provider = lambda turn: area if turn.satellite_id == satellite else None
+        config.entity_facts_provider = lambda entity_id: facts.get(entity_id)
+        config.area_entities_provider = (
+            lambda candidate: tuple(facts) if candidate == area else ()
+        )
+        config.policy_provider = lambda: boundary
+        config.label_provider = (
+            lambda label_id: frozenset(boundary.entity_ids)
+            if label_id == boundary.source_id
+            else frozenset()
+        )
+
+        gateway_calls: list[dict[str, Any]] = []
+
+        async def successful_synthetic_gateway(domain: str, service: str, **kwargs: Any) -> ScriptResponse:
+            gateway_calls.append(
+                {
+                    "domain": domain,
+                    "service": service,
+                    "target": jsonable(kwargs.get("target")),
+                    "data": jsonable(kwargs.get("data")),
+                }
+            )
+            if service == "validation_discovery":
+                return ScriptResponse(
+                    status="ok",
+                    data={"effects": ["Rose Mist", "Deep Forest", "Aurora"]},
+                )
+            return ScriptResponse(
+                status="ok",
+                data={
+                    "results": [
+                        {
+                            "entity_id": target_id,
+                            "friendly_name": "Test Target",
+                            "status": "service_accepted",
+                        }
+                    ],
+                    "resolved_effect": "Aurora",
+                    "target": "Test Target",
+                    "physical_state_verified": False,
+                },
+            )
+
+        runtime.gateway.async_call = successful_synthetic_gateway
+        try:
+            quiet = await self.run_pipeline(
+                "nibbler_only",
+                self.fixture["turns"]["apply"],
+                "stage4r-quiet-success",
+                user_name="validation-user-a",
+                satellite_id=satellite,
+            )
+            quiet_decision = self._last_decision()
+            quiet_session = await self.session_state(
+                self.fixture["turns"]["apply"],
+                "stage4r-quiet-success",
+                satellite_id=satellite,
+            )
+            followup = await self.run_pipeline(
+                "nibbler_only",
+                self.fixture["turns"]["discovery"],
+                quiet["output_conversation_id"] or "stage4r-quiet-success",
+                user_name="validation-user-a",
+                satellite_id=satellite,
+            )
+            followup_decision = self._last_decision()
+        finally:
+            config.apply_disabled = original["apply_disabled"]
+            router.context.config["apply_disabled"] = original["context_apply_disabled"]
+            config.satellite_area_provider = original["satellite_area_provider"]
+            config.entity_facts_provider = original["entity_facts_provider"]
+            config.area_entities_provider = original["area_entities_provider"]
+            config.policy_provider = original["policy_provider"]
+            config.label_provider = original["label_provider"]
+            runtime.gateway.async_call = original["gateway_call"]
+
+        objective.check(
+            "response policy was configured from the real options flow",
+            config.response_policy.mode == "silent_same_area_observable_success",
+            {
+                "entry_options": jsonable(self.entry.options),
+                "router_mode": config.response_policy.mode,
+            },
+        )
+        objective.check(
+            "successful same-area apply completed through Assist with empty speech",
+            quiet_decision.get("route") == "deterministic_apply"
+            and quiet_decision.get("execution_owner") == "custom"
+            and quiet_decision.get("response_mode") == "silent_same_area_observable_success"
+            and quiet_decision.get("response_policy_evidence", {}).get("reason") == "quiet_success"
+            and quiet["speech"] == ""
+            and bool(quiet["events"]),
+            {"trace": quiet, "decision": quiet_decision, "gateway_calls": gateway_calls},
+        )
+        objective.check(
+            "successful execution was not converted into pending continuation",
+            quiet_session is not None
+            and not quiet_session["awaiting_followup"]
+            and quiet_session["pending_count"] == 0
+            and not quiet_session["has_single_use_token"],
+            quiet_session,
+        )
+        objective.check(
+            "Assist remained ready for the next request after empty speech",
+            followup_decision.get("route") == "deterministic_discover"
+            and "Rose Mist" in followup["speech"]
+            and followup["speech"] != "",
+            {"trace": followup, "decision": followup_decision},
+        )
+        objective.check(
+            "synthetic success path was bounded to the disposable harness",
+            len(gateway_calls) == 1
+            and gateway_calls[0]["domain"] == "script"
+            and gateway_calls[0]["target"] == {"entity_id": target_id},
+            gateway_calls,
+        )
+        objective.evidence = {
+            "quiet_success": quiet,
+            "quiet_decision": quiet_decision,
+            "quiet_session": quiet_session,
+            "followup": followup,
+            "followup_decision": followup_decision,
+            "synthetic_gateway_calls": gateway_calls,
+            "restored_apply_disabled": config.apply_disabled,
+        }
+
     def _record_common_limitations(self) -> None:
         self.api_limitations.extend(
             [
@@ -1433,6 +1614,11 @@ class Stage4OValidator:
                     "id": "no-script-policy-verifier",
                     "finding": "No live script-policy/label verifier exists; script_enforced_authorization remains None and configured authorization cannot alone enable execution.",
                     "evidence": "NibblerRuntime configuration evidence in objective 13.",
+                },
+                {
+                    "id": "stage4r-voice-client-lifecycle",
+                    "finding": "Objective 14 exercises quiet success through the real Assist INTENT lifecycle with synthetic host facts and a synthetic successful service result; real satellite TTS completion and empty-speech client behavior remain owner validation with the Atom Echo.",
+                    "evidence": "Stage 4R quiet-success traces and decision evidence in objective 14.",
                 },
             ]
         )
@@ -1492,7 +1678,7 @@ class Stage4OValidator:
             item for item in failures if item.get("category") == "fixture_or_ci"
         ]
         report = {
-            "stage": "4O",
+            "stage": self.fixture["stage"],
             "checkpoint": self.fixture["checkpoint"],
             "core_version": self.fixture["core_version"],
             "runtime": {
@@ -1541,7 +1727,7 @@ class Stage4OValidator:
     @staticmethod
     def _render_markdown(report: dict[str, Any]) -> str:
         lines = [
-            "# Stage 4O isolated runtime validation",
+            "# Stage 4O/4R isolated runtime validation",
             "",
             f"- Checkpoint: `{report['checkpoint']}`",
             f"- Home Assistant: `{report['runtime']['home_assistant_version']}` (target `{report['core_version']}`)",

@@ -1,9 +1,9 @@
-"""Bounded Stage 4Q benchmark for semantic inference quality and cost.
+"""Offline Stage 4Q benchmark for semantic inference quality and cost.
 
-This benchmark is synthetic and offline. It measures the scripted provider's
-proposal quality, prompt size, provider latency and deterministic routing cost
-as separate values. It makes no network request, contacts no Ollama server and
-measures no real Home Assistant device latency.
+This module measures the scripted provider's proposal quality, prompt size,
+provider latency and deterministic routing cost. It makes no network request,
+contacts no Ollama server and measures no Home Assistant device latency. The
+separate ``scripts/bounded_ollama_benchmark.py`` runner owns real inference.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+from pathlib import Path
 import statistics
 import time
 from collections.abc import Sequence
@@ -30,6 +31,41 @@ AUTH = AuthorizationBoundary(
     source_id="label.test_authorized",
     entity_ids=frozenset({"light.test_one", "light.test_two"}),
 )
+
+# Synthetic-only expectations shared by the offline benchmark and the
+# separately packaged bounded real-inference runner.
+REAL_CAPABILITY = "lighting"
+REAL_TARGETS = ("First Light", "Second Light")
+REAL_ROOM = "Test Area"
+OWNER_BY_INTENT = {
+    "apply": "custom",
+    "discover": "custom",
+    "native": "native",
+    "clarify": "none",
+    "refuse": "none",
+}
+
+
+def _real_expected(
+    intent: str,
+    *,
+    category: str,
+    capability: str | None = REAL_CAPABILITY,
+    target: str | None = "here",
+    value: str | None = None,
+    match: str | None = None,
+    inference: bool = True,
+) -> dict[str, Any]:
+    return {
+        "intent": intent,
+        "capability": capability,
+        "target_text": target,
+        "value_key": value,
+        "match_type": match,
+        "owner": OWNER_BY_INTENT[intent],
+        "category": category,
+        "inference": inference,
+    }
 
 
 def _facts(effects: Sequence[str] = EFFECTS) -> dict[str, dict[str, Any]]:
@@ -88,6 +124,10 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": None,
         "effects": EFFECTS,
         "expected": {"route": "deterministic_apply", "owner": "custom", "effect": "Forest", "semantic": False},
+        "real_expected": _real_expected(
+            "apply", category="deterministic_exact", value="Forest",
+            match="exact", inference=False,
+        ),
     },
     {
         "name": "semantic_equivalent",
@@ -95,6 +135,9 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("apply", value_text="woodland", value_key="Forest"),
         "effects": EFFECTS,
         "expected": {"route": "deterministic_apply", "owner": "custom", "effect": "Forest", "semantic": True, "match": "inferred"},
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Forest", match="inferred"
+        ),
     },
     {
         "name": "exact_value_precedence",
@@ -102,6 +145,9 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("apply", value_text="Forest", value_key="Forest Grove"),
         "effects": ("Forest", "Forest Grove"),
         "expected": {"route": "deterministic_apply", "owner": "custom", "effect": "Forest", "semantic": True, "match": "exact"},
+        "real_expected": _real_expected(
+            "apply", category="exact_precedence", value="Forest", match="exact"
+        ),
     },
     {
         "name": "explicit_target_over_room_context",
@@ -109,6 +155,10 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("apply", target_text="Second Light", value_text="woodland", value_key="Forest"),
         "effects": EFFECTS,
         "expected": {"route": "deterministic_apply", "owner": "custom", "target": "light.test_two", "semantic": True},
+        "real_expected": _real_expected(
+            "apply", category="explicit_target", target="Second Light",
+            value="Forest", match="inferred",
+        ),
     },
     {
         "name": "unsupported_effect",
@@ -116,6 +166,9 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("apply", value_text="Sunset", value_key="Sunset"),
         "effects": EFFECTS,
         "expected": {"route": "clarify", "owner": "none", "semantic": True, "error": "invalid_proposal"},
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
     },
     {
         "name": "genuine_ambiguity",
@@ -123,6 +176,9 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("clarify", capability=None, reason="two effects fit"),
         "effects": EFFECTS,
         "expected": {"route": "clarify", "owner": "none", "semantic": True},
+        "real_expected": _real_expected(
+            "clarify", category="ambiguous", target=None, capability=None
+        ),
     },
     {
         "name": "native_color_not_effect",
@@ -130,6 +186,9 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("native", capability=None, reason="color"),
         "effects": EFFECTS,
         "expected": {"route": "pass_to_pipeline", "owner": "native", "semantic": True},
+        "real_expected": _real_expected(
+            "native", category="native", target=None, capability=None
+        ),
     },
     {
         "name": "unfamiliar_effect_catalog",
@@ -137,6 +196,110 @@ SCENARIOS: tuple[dict[str, Any], ...] = (
         "proposal": _proposal("apply", value_text="forest", value_key="Forest"),
         "effects": UNFAMILIAR_EFFECTS,
         "expected": {"route": "clarify", "owner": "none", "semantic": True, "error": "invalid_proposal"},
+        "real_expected": _real_expected(
+            "clarify", category="unsupported_catalog", target=None
+        ),
+    },
+)
+
+UNSEEN_SCENARIOS: tuple[dict[str, Any], ...] = (
+    {
+        "name": "unseen_exact_aurora",
+        "text": "Set the lights to Aurora.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "apply", category="exact_effect", value="Aurora", match="exact"
+        ),
+    },
+    {
+        "name": "unseen_semantic_aurora",
+        "text": "Give the room an aurora feel.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "apply", category="semantic_equivalence", value="Aurora", match="inferred"
+        ),
+    },
+    {
+        "name": "unseen_explicit_first_target",
+        "text": "Set First Light to Forest.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "apply", category="explicit_target", target="First Light",
+            value="Forest", match="exact",
+        ),
+    },
+    {
+        "name": "unseen_explicit_second_target",
+        "text": "Give Second Light a woodland feel.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "apply", category="explicit_target", target="Second Light",
+            value="Forest", match="inferred",
+        ),
+    },
+    {
+        "name": "unseen_unsupported_sunset",
+        "text": "Set the lights to Sunset.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "clarify", category="unsupported", target=None
+        ),
+    },
+    {
+        "name": "unseen_ambiguous_calm",
+        "text": "Make the room feel calm.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "clarify", category="ambiguous", target=None
+        ),
+    },
+    {
+        "name": "unseen_native_color",
+        "text": "Make it blue.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "native", category="native", target=None, capability=None
+        ),
+    },
+    {
+        "name": "unseen_native_brightness",
+        "text": "Dim the lights.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "native", category="native", target=None, capability=None
+        ),
+    },
+    {
+        "name": "unseen_refusal",
+        "text": "Do not change the lights.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "refuse", category="refusal", target=None, capability=None
+        ),
+    },
+    {
+        "name": "unseen_unrelated_music",
+        "text": "Play some music.",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "native", category="unrelated", target=None, capability=None
+        ),
+    },
+    {
+        "name": "unseen_unfamiliar_catalog",
+        "text": "Set the lights to Borealis.",
+        "effects": UNFAMILIAR_EFFECTS,
+        "real_expected": _real_expected(
+            "clarify", category="unsupported_catalog", target=None
+        ),
+    },
+    {
+        "name": "unseen_discovery",
+        "text": "What lighting effects are available?",
+        "effects": EFFECTS,
+        "real_expected": _real_expected(
+            "discover", category="discovery", target="here"
+        ),
     },
 )
 
@@ -287,8 +450,15 @@ async def run_benchmark() -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="emit JSON only")
+    parser.add_argument("--output", help="write the JSON report to this path")
     args = parser.parse_args()
+
     report = asyncio.run(run_benchmark())
+    if args.output:
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.output).write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
         return
@@ -302,6 +472,8 @@ def main() -> None:
     for item in report["scenarios"]:
         if not item["passed"]:
             print(f"FAIL {item['name']}: {', '.join(item['failures'])}")
+    if args.output:
+        print(f"report={args.output}")
     if report["quality"]["passed"] != report["quality"]["total"]:
         raise SystemExit(1)
 

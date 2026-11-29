@@ -1,7 +1,7 @@
 {
   "synthetic": true,
-  "stage": "4O",
-  "checkpoint": "6d49ff4",
+  "stage": "4R",
+  "checkpoint": "fe93362",
   "core_version": "2026.11.3",
   "settings": {
     "name": "Validation Nibbler",
@@ -23,11 +23,13 @@
     "ollama_num_ctx": 2048,
     "ollama_temperature": 0.0,
     "ollama_num_predict": 64,
-    "ollama_keep_alive": "5m"
+    "ollama_keep_alive": "5m",
+    "response_mode": "silent_same_area_observable_success"
   },
   "option_overrides": {
     "max_choices": 2,
-    "effects": "Rose Mist, Deep Forest, Aurora"
+    "effects": "Rose Mist, Deep Forest, Aurora",
+    "response_mode": "silent_same_area_observable_success"
   },
   "users": [
     "validation-user-a",

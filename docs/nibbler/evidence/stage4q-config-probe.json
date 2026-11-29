@@ -1,0 +1,70 @@
+{
+  "changes": {
+    "explicit_target_instruction": true,
+    "num_predict": 256,
+    "short_reason_instruction": true
+  },
+  "elapsed_seconds": 28.792,
+  "inference_requests": 3,
+  "max_inference_requests": 3,
+  "purpose": "targeted_configuration_probe_not_accuracy_benchmark",
+  "records": [
+    {
+      "completion_tokens": 72,
+      "load_ms": 7433.139,
+      "model": "qwen3:4b-instruct",
+      "prompt_chars": 1614,
+      "prompt_tokens": 355,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 0.99,
+        "intent": "apply",
+        "match_type": "exact",
+        "reason": "Request asks for a woodland feel.",
+        "target_text": "here",
+        "value": "Forest",
+        "value_text": "Forest"
+      },
+      "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.99,\n  \"reason\": \"Request asks for a woodland feel.\"\n}",
+      "scenario": "targeted_implicit_target_semantic_equivalence",
+      "structured_valid": true,
+      "validation_error": null,
+      "wall_ms": 9978.225
+    },
+    {
+      "completion_tokens": 24,
+      "load_ms": 6275.288,
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "prompt_chars": 1614,
+      "prompt_tokens": 360,
+      "proposal": null,
+      "raw_response": "{\"target_text\": \"First Light\", \"value_text\": \"Forest\", \"confidence\": 1.0}",
+      "scenario": "targeted_implicit_target_semantic_equivalence",
+      "structured_valid": false,
+      "validation_error": "semantic proposal missing fields: ['capability', 'intent', 'reason', 'schema_version', 'value_key']",
+      "wall_ms": 6811.875
+    },
+    {
+      "completion_tokens": 79,
+      "load_ms": 7571.491,
+      "model": "qwen3:8b",
+      "prompt_chars": 1614,
+      "prompt_tokens": 363,
+      "proposal": {
+        "capability": "lighting",
+        "confidence": 0.95,
+        "intent": "apply",
+        "match_type": "inferred",
+        "reason": "User requested a woodland feel, matching the Forest lighting preset.",
+        "target_text": "here",
+        "value": "Forest",
+        "value_text": "woodland feel"
+      },
+      "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_text\": \"woodland feel\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.95,\n  \"reason\": \"User requested a woodland feel, matching the Forest lighting preset.\"\n}",
+      "scenario": "targeted_implicit_target_semantic_equivalence",
+      "structured_valid": true,
+      "validation_error": null,
+      "wall_ms": 12000.472
+    }
+  ]
+}

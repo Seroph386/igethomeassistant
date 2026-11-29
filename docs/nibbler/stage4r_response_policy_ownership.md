@@ -78,3 +78,47 @@ production configuration change is part of this stage.
 Branch CI evidence for `479f77e815b10ab6f5746ee27e4e80b8dc7e1746`:
 `validate` check run `141397315991` in Actions run `46279208697` completed with
 `success`. Local portable suite: 146 tests, `OK (skipped=16)`.
+
+## Full runtime validation
+
+The runtime-validation workflow now triggers on
+`stage4r/response-policy-ownership` and runs both the real-HA isolated runtime
+job and the pinned container startup smoke job on GitHub-hosted runners.
+Objective 14 runs the quiet-success path through a real Assist `PipelineRun`
+INTENT stage inside the disposable HA instance. It uses synthetic host facts and
+a synthetic successful script response, then restores every patched object. It
+checks that:
+
+- the real options flow selected `silent_same_area_observable_success`;
+- a same-area observable apply completes with empty speech and an actual INTENT
+  completion event;
+- the accepted execution is not converted into pending continuation context;
+- the next Assist request is answered normally after the empty-speech turn;
+- no production gateway, model, service or device is contacted.
+
+Real satellite TTS completion and the client's handling of empty speech remain
+owner validation with the Atom Echo; the harness does not claim that proof.
+
+## Ownership prerequisites still open
+
+The real HA conversation entity hardcodes `invocation="unknown"` and
+`agent_owned_continuation=False`; `ConversationInput` does not expose an
+authoritative pipeline-versus-agent ownership bit. A native-first short-circuit
+can also leave stale Nibbler pending context when a native command terminates
+before the agent sees the turn. There is still no independent script-policy or
+label verifier wired into the runtime, and no real speech-completion proof for
+empty-speech delivery.
+
+For those reasons all Stage 4O/4Q execution interlocks remain in force. Removing
+them requires real-pipeline evidence for native-first delegation, continuation
+ownership, recursion prevention, independent authorization and session
+isolation. This stage only proves response steering after a successful custom
+execution; it does not grant inference, authorization or execution authority.
+
+## Related bounded inference evidence
+
+A separate read-only real-Ollama evaluation is recorded in
+`docs/nibbler/stage4q_real_ollama_evaluation.md`. It used synthetic scenarios,
+sequential inference only, 57 full-benchmark requests plus a three-request
+configuration probe, and made no Home Assistant service call, tool call, model
+management call or production change.

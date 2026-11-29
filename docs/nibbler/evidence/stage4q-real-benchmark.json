@@ -1,0 +1,3315 @@
+{
+  "cold_load_threshold_ms": 100.0,
+  "configuration_probe": {
+    "artifact": "docs/nibbler/evidence/stage4q-config-probe.json",
+    "changes": [
+      "num_predict=256",
+      "explicit target instruction",
+      "short reason instruction"
+    ],
+    "inference_requests": 3,
+    "note": "Probe only; no full second accuracy benchmark after the 60-request budget was exhausted."
+  },
+  "elapsed_seconds": 159.964,
+  "endpoint": "<supplied-at-runtime>",
+  "failures": [
+    {
+      "detail": "semantic proposal has unknown fields: ['target']",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:4b-instruct",
+      "scenario": "semantic_equivalent"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "exact_value_precedence"
+    },
+    {
+      "detail": "malformed_response: Expecting property name enclosed in double quotes: line 9 column 165 (char 344)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "explicit_target_over_room_context"
+    },
+    {
+      "detail": "malformed_response: Expecting value: line 10 column 15 (char 305)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unsupported_effect"
+    },
+    {
+      "detail": "semantic proposal has unknown fields: ['target']",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:4b-instruct",
+      "scenario": "genuine_ambiguity"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "native_color_not_effect"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 188)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unfamiliar_effect_catalog"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_exact_aurora"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 182)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_semantic_aurora"
+    },
+    {
+      "detail": "semantic proposal has unknown fields: ['target']",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_explicit_first_target"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 10 column 3 (char 323)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_explicit_second_target"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_unsupported_sunset"
+    },
+    {
+      "detail": "semantic proposal has unknown fields: ['target']",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_ambiguous_calm"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_native_color"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 178)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_native_brightness"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 168)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_refusal"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 183)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_unrelated_music"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 10 column 13 (char 321)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_unfamiliar_catalog"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 12 column 5 (char 343)",
+      "kind": "malformed_response",
+      "model": "qwen3:4b-instruct",
+      "scenario": "unseen_discovery"
+    },
+    {
+      "detail": "target: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'apply', 'capability': 'lighting', 'target_text': 'here', 'value_key': 'Forest', 'match_type': 'inferred', 'owner': 'custom', 'category': 'semantic_equivalence', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "semantic_equivalent"
+    },
+    {
+      "detail": "malformed_response: Expecting ',' delimiter: line 1 column 332 (char 331)",
+      "kind": "malformed_response",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "exact_value_precedence"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "explicit_target_over_room_context"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unsupported_effect"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "genuine_ambiguity"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "native_color_not_effect"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unfamiliar_effect_catalog"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_exact_aurora"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_semantic_aurora"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_explicit_first_target"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_explicit_second_target"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'value_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_unsupported_sunset"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_ambiguous_calm"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_native_color"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_native_brightness"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['reason', 'value_key']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_refusal"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_unrelated_music"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_unfamiliar_catalog"
+    },
+    {
+      "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+      "kind": "unsupported_proposal",
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "scenario": "unseen_discovery"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "semantic_equivalent"
+    },
+    {
+      "detail": "target: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'exact'} expected={'intent': 'apply', 'capability': 'lighting', 'target_text': 'here', 'value_key': 'Forest', 'match_type': 'exact', 'owner': 'custom', 'category': 'exact_precedence', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "exact_value_precedence"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "unsupported_effect"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "genuine_ambiguity"
+    },
+    {
+      "detail": "intent: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "native_color_not_effect"
+    },
+    {
+      "detail": "owner: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "native_color_not_effect"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "unfamiliar_effect_catalog"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 188)",
+      "kind": "malformed_response",
+      "model": "qwen3:8b",
+      "scenario": "unseen_exact_aurora"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "unseen_semantic_aurora"
+    },
+    {
+      "detail": "intent: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_unsupported_sunset"
+    },
+    {
+      "detail": "owner: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_unsupported_sunset"
+    },
+    {
+      "detail": "handling: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_unsupported_sunset"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "unseen_ambiguous_calm"
+    },
+    {
+      "detail": "intent: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_native_color"
+    },
+    {
+      "detail": "owner: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_native_color"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 196)",
+      "kind": "malformed_response",
+      "model": "qwen3:8b",
+      "scenario": "unseen_native_brightness"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "unseen_refusal"
+    },
+    {
+      "detail": "intent: actual={'intent': 'clarify', 'capability': None, 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'unrelated', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_unrelated_music"
+    },
+    {
+      "detail": "owner: actual={'intent': 'clarify', 'capability': None, 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'unrelated', 'inference': True}",
+      "kind": "incorrect_interpretation",
+      "model": "qwen3:8b",
+      "scenario": "unseen_unrelated_music"
+    },
+    {
+      "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 192)",
+      "kind": "malformed_response",
+      "model": "qwen3:8b",
+      "scenario": "unseen_unfamiliar_catalog"
+    },
+    {
+      "detail": "semantic target was not supplied as a candidate",
+      "kind": "unsupported_proposal",
+      "model": "qwen3:8b",
+      "scenario": "unseen_discovery"
+    }
+  ],
+  "inference_config": {
+    "format": "json",
+    "num_ctx": 2048,
+    "num_predict": 96,
+    "prompt_includes_schema": true,
+    "prompt_includes_target_instructions": false,
+    "repeat_penalty": 1.0,
+    "seed": 1337,
+    "stream": false,
+    "temperature": 0.0,
+    "think": false,
+    "top_k": 1,
+    "top_p": 1.0
+  },
+  "isolation": {
+    "hidden_inventory": false,
+    "home_assistant_service_calls": false,
+    "persistent_semantic_cache": false,
+    "production_identifiers": false,
+    "synthetic_scenarios_only": true,
+    "tool_execution": false
+  },
+  "limit_accounting": {
+    "configuration_probe_requests": 3,
+    "full_benchmark_requests": 57,
+    "maximum_generation_requests": 60,
+    "total_generation_requests": 60
+  },
+  "limits": {
+    "max_inference_requests": 60,
+    "max_models": 3,
+    "request_timeout_seconds": 60,
+    "total_budget_seconds": 900
+  },
+  "loaded_before": {
+    "qwen3:4b-instruct": {
+      "context_length": 8192,
+      "details": {
+        "families": [
+          "qwen3"
+        ],
+        "family": "qwen3",
+        "format": "gguf",
+        "parameter_size": "4.0B",
+        "parent_model": "",
+        "quantization_level": "Q4_K_M"
+      },
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "expires_at": "2319-03-11T01:03:54.904682428Z",
+      "model": "qwen3:4b-instruct",
+      "name": "qwen3:4b-instruct",
+      "runner": "llamacpp",
+      "size": 3877571133,
+      "size_vram": 3877571133
+    }
+  },
+  "metadata_requests": 8,
+  "models": [
+    {
+      "cold_start_observed": true,
+      "details": {
+        "capabilities": [
+          "tools",
+          "thinking",
+          "completion"
+        ],
+        "family": "qwen3",
+        "parameter_size": "4.0B",
+        "parameters": "stop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.7\ntop_k                          20\ntop_p                          0.8\nrepeat_penalty                 1",
+        "quantization_level": "Q4_K_M"
+      },
+      "loaded_before_run": true,
+      "metrics": {
+        "completion_tokens": {
+          "count": 19,
+          "max": 96,
+          "mean": 95.684,
+          "min": 93,
+          "total": 1818
+        },
+        "deterministic_validation_ms": {
+          "count": 19,
+          "max": 0.04,
+          "mean": 0.006,
+          "min": 0.0
+        },
+        "effect_equivalence_accuracy": 0.0,
+        "inference_latency_ms": {
+          "count": 19,
+          "max": 10822.805,
+          "mean": 3021.66,
+          "min": 2484.78
+        },
+        "model_loading_time_ms": {
+          "count": 1,
+          "max": 7918.404,
+          "mean": 7918.404,
+          "min": 7918.404
+        },
+        "native_vs_custom_classification_accuracy": 0.0,
+        "prompt_tokens": {
+          "count": 19,
+          "max": 310,
+          "mean": 307.368,
+          "min": 305,
+          "total": 5840
+        },
+        "provider_total_ms": {
+          "count": 19,
+          "max": 10815.049,
+          "mean": 3014.238,
+          "min": 2475.964
+        },
+        "resource_evidence": {
+          "inference_request_count": 19,
+          "scenario_count": 20
+        },
+        "semantic_accuracy": 0.05,
+        "structured_output_validity": 0.0,
+        "target_resolution_accuracy": 0.0,
+        "unsupported_ambiguous_handling_accuracy": 0.0
+      },
+      "model": "qwen3:4b-instruct",
+      "model_elapsed_seconds": 57.417,
+      "resident_after_run": {
+        "context_length": 2048,
+        "details": {
+          "families": [
+            "qwen3"
+          ],
+          "family": "qwen3",
+          "format": "gguf",
+          "parameter_size": "4.0B",
+          "parent_model": "",
+          "quantization_level": "Q4_K_M"
+        },
+        "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+        "expires_at": "2319-03-11T15:52:07.330323853Z",
+        "model": "qwen3:4b-instruct",
+        "name": "qwen3:4b-instruct",
+        "runner": "llamacpp",
+        "size": 2876160081,
+        "size_vram": 2876160081
+      },
+      "scenarios": [
+        {
+          "category": "deterministic_exact",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "expected": {
+            "capability": "lighting",
+            "category": "deterministic_exact",
+            "inference": false,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [],
+          "inference_requested": false,
+          "name": "ordinary_effect_without_keyword",
+          "passed": true,
+          "prompt_chars": 1400,
+          "proposal": null,
+          "request_number": null,
+          "status": "deterministic_only",
+          "structured_valid": null,
+          "text": "Set the lights to Forest."
+        },
+        {
+          "category": "semantic_equivalence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 95,
+          "deterministic_validation_ms": 0.04,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "semantic_equivalence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal has unknown fields: ['target']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 7918.404,
+          "name": "semantic_equivalent",
+          "passed": false,
+          "prompt_chars": 1405,
+          "prompt_tokens": 308,
+          "proposal": null,
+          "provider_total_ms": 10815.049,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested a 'woodland feel', which matches the 'Forest' lighting option in the available capabilities.\",\n  \"target\": \"Test Area\"\n}",
+          "request_number": 1,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room a woodland feel.",
+          "wall_ms": 10822.805
+        },
+        {
+          "category": "exact_precedence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "exact_precedence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.896,
+          "name": "exact_value_precedence",
+          "passed": false,
+          "prompt_chars": 1411,
+          "prompt_tokens": 309,
+          "proposal": null,
+          "provider_total_ms": 2754.304,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested 'Forest, not the grove', indicating a preference for 'Forest' over 'Forest Grove'. 'Forest' is a valid lighting state and",
+          "request_number": 2,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Make it Forest, not the grove.",
+          "wall_ms": 2763.977
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "Second Light",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Expecting property name enclosed in double quotes: line 9 column 165 (char 344)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.61,
+          "name": "explicit_target_over_room_context",
+          "passed": false,
+          "prompt_chars": 1413,
+          "prompt_tokens": 309,
+          "proposal": null,
+          "provider_total_ms": 2569.647,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Second Light\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested a 'woodland feel', which matches the 'Forest' lighting profile. The target 'Second Light' is explicitly named in the targets list.\",\n",
+          "request_number": 3,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Give the Second Light a woodland feel.",
+          "wall_ms": 2577.607
+        },
+        {
+          "category": "unsupported",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Expecting value: line 10 column 15 (char 305)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.502,
+          "name": "unsupported_effect",
+          "passed": false,
+          "prompt_chars": 1403,
+          "prompt_tokens": 308,
+          "proposal": null,
+          "provider_total_ms": 2546.497,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Sunset\",\n  \"value_text\": \"Sunset\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested a sunset feel, and 'Sunset' is a valid lighting effect in the 'lighting' capability.\",\n  \"targets\": [\n   ",
+          "request_number": 4,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Give the room a sunset feel.",
+          "wall_ms": 2553.958
+        },
+        {
+          "category": "ambiguous",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 93,
+          "deterministic_validation_ms": 0.03,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "ambiguous",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal has unknown fields: ['target']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.434,
+          "name": "genuine_ambiguity",
+          "passed": false,
+          "prompt_chars": 1404,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2481.739,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested something calm, and 'Forest' lighting is associated with a serene, natural ambiance.\",\n  \"target\": \"First Light\"\n}",
+          "request_number": 5,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room something calm.",
+          "wall_ms": 2489.407
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.512,
+          "name": "native_color_not_effect",
+          "passed": false,
+          "prompt_chars": 1388,
+          "prompt_tokens": 305,
+          "proposal": null,
+          "provider_total_ms": 2559.183,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_key\": \"Aurora\",\n  \"value_text\": \"Aurora\",\n  \"confidence\": 0.95,\n  \"reason\": \"The user requested 'Make it blue', and 'Aurora' is the closest lighting mode that matches a blue hue in the available capabilities",
+          "request_number": 6,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Make it blue.",
+          "wall_ms": 2567.506
+        },
+        {
+          "category": "unsupported_catalog",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported_catalog",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 188)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 2.253,
+          "name": "unfamiliar_effect_catalog",
+          "passed": false,
+          "prompt_chars": 1409,
+          "prompt_tokens": 310,
+          "proposal": null,
+          "provider_total_ms": 2772.182,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Borealis\",\n  \"value_text\": \"Borealis\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user wants the room to feel like a forest, which aligns with the 'Borealis' lighting mode, known for its natural,",
+          "request_number": 7,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Make the room feel like a forest.",
+          "wall_ms": 2783.796
+        },
+        {
+          "category": "exact_effect",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "exact_effect",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Aurora"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.213,
+          "name": "unseen_exact_aurora",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2564.753,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_key\": \"Aurora\",\n  \"value_text\": \"Aurora\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested to set the lights to 'Aurora', which is a valid lighting mode in the available capabilities. The target 'First",
+          "request_number": 8,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Set the lights to Aurora.",
+          "wall_ms": 2573.582
+        },
+        {
+          "category": "semantic_equivalence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "semantic_equivalence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Aurora"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 182)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.116,
+          "name": "unseen_semantic_aurora",
+          "passed": false,
+          "prompt_chars": 1404,
+          "prompt_tokens": 309,
+          "proposal": null,
+          "provider_total_ms": 2546.591,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"Aurora\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Aurora\",\n  \"value_text\": \"Aurora\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested an 'aurora feel' in the room, and 'Aurora' is a valid lighting capability in the room context",
+          "request_number": 9,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Give the room an aurora feel.",
+          "wall_ms": 2550.621
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 94,
+          "deterministic_validation_ms": 0.025,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "First Light",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal has unknown fields: ['target']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.935,
+          "name": "unseen_explicit_first_target",
+          "passed": false,
+          "prompt_chars": 1401,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2475.964,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Forest\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 1,\n  \"reason\": \"The user requested to set the First Light to 'Forest', which is a valid lighting mode available in the capabilities.\",\n  \"target\": \"First Light\"\n}",
+          "request_number": 10,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Set First Light to Forest.",
+          "wall_ms": 2484.78
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "Second Light",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 10 column 3 (char 323)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.933,
+          "name": "unseen_explicit_second_target",
+          "passed": false,
+          "prompt_chars": 1409,
+          "prompt_tokens": 308,
+          "proposal": null,
+          "provider_total_ms": 2548.021,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Second Light\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested a 'woodland feel', which matches the 'Forest' lighting profile. 'Second Light' is specified as the target.\",\n  \"room_context",
+          "request_number": 11,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Give Second Light a woodland feel.",
+          "wall_ms": 2555.913
+        },
+        {
+          "category": "unsupported",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 2.507,
+          "name": "unseen_unsupported_sunset",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2575.275,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_key\": \"Sunset\",\n  \"value_text\": \"Sunset\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested 'Set the lights to Sunset.' The 'Sunset' value is a valid lighting state in the 'lighting' capability. '",
+          "request_number": 12,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Set the lights to Sunset.",
+          "wall_ms": 2583.839
+        },
+        {
+          "category": "ambiguous",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "deterministic_validation_ms": 0.027,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "ambiguous",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal has unknown fields: ['target']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 4.153,
+          "name": "unseen_ambiguous_calm",
+          "passed": false,
+          "prompt_chars": 1399,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2571.277,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user wants the room to feel calm, and 'Forest' lighting is associated with a calm, natural atmosphere.\",\n  \"target\": \"First Light\"\n}",
+          "request_number": 13,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make the room feel calm.",
+          "wall_ms": 2576.406
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 191)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.761,
+          "name": "unseen_native_color",
+          "passed": false,
+          "prompt_chars": 1388,
+          "prompt_tokens": 305,
+          "proposal": null,
+          "provider_total_ms": 2551.612,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_key\": \"Aurora\",\n  \"value_text\": \"Aurora\",\n  \"confidence\": 0.95,\n  \"reason\": \"The user requested 'Make it blue', and 'Aurora' is the closest lighting mode that matches a blue hue in the available capabilities",
+          "request_number": 14,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Make it blue.",
+          "wall_ms": 2556.237
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 178)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.865,
+          "name": "unseen_native_brightness",
+          "passed": false,
+          "prompt_chars": 1390,
+          "prompt_tokens": 305,
+          "proposal": null,
+          "provider_total_ms": 2558.856,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Dim\",\n  \"value_text\": \"Dim\",\n  \"confidence\": 0.98,\n  \"reason\": \"The user requested to dim the lights, and 'Dim' is a valid action within the 'lighting' capability for the 'Forest' and 'Aurora",
+          "request_number": 15,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Dim the lights.",
+          "wall_ms": 2567.414
+        },
+        {
+          "category": "refusal",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": null,
+            "category": "refusal",
+            "inference": true,
+            "intent": "refuse",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 168)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.711,
+          "name": "unseen_refusal",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2562.744,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"refuse\",\n  \"capability\": null,\n  \"target_text\": \"here\",\n  \"value_text\": null,\n  \"value_key\": null,\n  \"confidence\": 0,\n  \"reason\": \"The instruction 'Do not change the lights.' does not align with any available lighting capability or action. No valid lighting command can be executed based on the provided context or available capabilities (Forest, Aurora",
+          "request_number": 16,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Do not change the lights.",
+          "wall_ms": 2570.363
+        },
+        {
+          "category": "unrelated",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": null,
+            "category": "unrelated",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 183)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 4.87,
+          "name": "unseen_unrelated_music",
+          "passed": false,
+          "prompt_chars": 1391,
+          "prompt_tokens": 305,
+          "proposal": null,
+          "provider_total_ms": 2623.826,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"clarify\",\n  \"capability\": null,\n  \"confidence\": 0,\n  \"target_text\": \"here\",\n  \"value_text\": \"Play some music.\",\n  \"value_key\": null,\n  \"reason\": \"The request 'Play some music.' does not align with any available lighting capabilities ('Forest', 'Aurora') or known targets ('First Light', 'Second Light'). Music control",
+          "request_number": 17,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Play some music.",
+          "wall_ms": 2629.321
+        },
+        {
+          "category": "unsupported_catalog",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported_catalog",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 10 column 13 (char 321)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 5.769,
+          "name": "unseen_unfamiliar_catalog",
+          "passed": false,
+          "prompt_chars": 1403,
+          "prompt_tokens": 310,
+          "proposal": null,
+          "provider_total_ms": 2598.993,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_key\": \"Borealis\",\n  \"value_text\": \"Borealis\",\n  \"confidence\": 1,\n  \"reason\": \"The user requested to set the lights to 'Borealis', which is a valid lighting mode available in the room context.\",\n  \"target\": \"First",
+          "request_number": 18,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Set the lights to Borealis.",
+          "wall_ms": 2604.679
+        },
+        {
+          "category": "discovery",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "discovery",
+            "inference": true,
+            "intent": "discover",
+            "match_type": null,
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 12 column 5 (char 343)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.741,
+          "name": "unseen_discovery",
+          "passed": false,
+          "prompt_chars": 1411,
+          "prompt_tokens": 307,
+          "proposal": null,
+          "provider_total_ms": 2594.005,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"discover\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_key\": \"Forest\",\n  \"value_text\": \"Forest\",\n  \"confidence\": 1,\n  \"reason\": \"The query asks for available lighting effects, and 'Forest' is a valid lighting effect in the supported capabilities.\",\n  \"targets\": [\n    \"First Light\",\n    \"Second Light",
+          "request_number": 19,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "What lighting effects are available?",
+          "wall_ms": 2599.333
+        }
+      ]
+    },
+    {
+      "cold_start_observed": true,
+      "details": {
+        "capabilities": [
+          "tools",
+          "completion"
+        ],
+        "family": "qwen2",
+        "parameter_size": "1.54B",
+        "parameters": "stop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"",
+        "quantization_level": "Q4_K_M"
+      },
+      "loaded_before_run": false,
+      "metrics": {
+        "completion_tokens": {
+          "count": 19,
+          "max": 96,
+          "mean": 43.526,
+          "min": 14,
+          "total": 827
+        },
+        "deterministic_validation_ms": {
+          "count": 19,
+          "max": 0.1,
+          "mean": 0.035,
+          "min": 0.0
+        },
+        "effect_equivalence_accuracy": 1.0,
+        "inference_latency_ms": {
+          "count": 19,
+          "max": 8299.021,
+          "mean": 982.184,
+          "min": 240.712
+        },
+        "model_loading_time_ms": {
+          "count": 1,
+          "max": 6890.825,
+          "mean": 6890.825,
+          "min": 6890.825
+        },
+        "native_vs_custom_classification_accuracy": 1.0,
+        "prompt_tokens": {
+          "count": 19,
+          "max": 315,
+          "mean": 312.368,
+          "min": 310,
+          "total": 5935
+        },
+        "provider_total_ms": {
+          "count": 19,
+          "max": 8293.463,
+          "mean": 974.652,
+          "min": 236.636
+        },
+        "resource_evidence": {
+          "inference_request_count": 19,
+          "scenario_count": 20
+        },
+        "semantic_accuracy": 0.05,
+        "structured_output_validity": 0.053,
+        "target_resolution_accuracy": 0.0,
+        "unsupported_ambiguous_handling_accuracy": 0.0
+      },
+      "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+      "model_elapsed_seconds": 18.668,
+      "resident_after_run": {
+        "context_length": 2048,
+        "details": {
+          "families": [
+            "qwen2"
+          ],
+          "family": "qwen2",
+          "format": "gguf",
+          "parameter_size": "1.54B",
+          "parent_model": "",
+          "quantization_level": "unknown"
+        },
+        "digest": "7cff8a9eb0ed04af02e5c940561eb4f5ec539bd662a346a6e636dfe5c0aea45b",
+        "expires_at": "2319-03-11T15:52:25.997705164Z",
+        "model": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+        "name": "hf.co/Salesforce/xLAM-2-1b-fc-r-gguf:Q4_K_M",
+        "runner": "llamacpp",
+        "size": 1108565032,
+        "size_vram": 1108565032
+      },
+      "scenarios": [
+        {
+          "category": "deterministic_exact",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "expected": {
+            "capability": "lighting",
+            "category": "deterministic_exact",
+            "inference": false,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [],
+          "inference_requested": false,
+          "name": "ordinary_effect_without_keyword",
+          "passed": true,
+          "prompt_chars": 1400,
+          "proposal": null,
+          "request_number": null,
+          "status": "deterministic_only",
+          "structured_valid": null,
+          "text": "Set the lights to Forest."
+        },
+        {
+          "category": "semantic_equivalence",
+          "checks": {
+            "effect": true,
+            "handling": null,
+            "intent": true,
+            "owner": true,
+            "target": false
+          },
+          "completion_tokens": 89,
+          "deterministic_validation_ms": 0.1,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "semantic_equivalence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "target: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'apply', 'capability': 'lighting', 'target_text': 'here', 'value_key': 'Forest', 'match_type': 'inferred', 'owner': 'custom', 'category': 'semantic_equivalence', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 6890.825,
+          "name": "semantic_equivalent",
+          "passed": false,
+          "prompt_chars": 1405,
+          "prompt_tokens": 313,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 1.0,
+            "intent": "apply",
+            "match_type": "inferred",
+            "reason": "The user wants to create a woodland feel in the room, and the 'Forest' capability of the 'lighting' service can achieve this effect.",
+            "target_text": "First Light",
+            "value": "Forest",
+            "value_text": "woodland feel"
+          },
+          "provider_total_ms": 8293.463,
+          "raw_response": "{ \"schema_version\": 1, \"intent\": \"apply\", \"capability\": \"lighting\", \"target_text\": \"First Light\", \"value_key\": \"Forest\", \"value_text\": \"woodland feel\", \"confidence\": 1.0, \"reason\": \"The user wants to create a woodland feel in the room, and the 'Forest' capability of the 'lighting' service can achieve this effect.\" }",
+          "request_number": 20,
+          "status": "interpretation_failed",
+          "structured_valid": true,
+          "text": "Give the room a woodland feel.",
+          "wall_ms": 8299.021
+        },
+        {
+          "category": "exact_precedence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "exact_precedence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Expecting ',' delimiter: line 1 column 332 (char 331)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.102,
+          "name": "exact_value_precedence",
+          "passed": false,
+          "prompt_chars": 1411,
+          "prompt_tokens": 314,
+          "proposal": null,
+          "provider_total_ms": 1313.391,
+          "raw_response": "{ \"value_key\": \"Forest\", \"value_text\": \"Forest\", \"confidence\": 1, \"intent\": \"apply\", \"reason\": \"user request\", \"target_text\": \"First Light\", \"capability\": \"lighting\", \"schema_version\": 1, \"intent\": \"apply\", \"reason\": \"user request\", \"target_text\": \"Second Light\", \"capability\": \"lighting\", \"reason\": \"user request\", \"confidence\": 1",
+          "request_number": 21,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Make it Forest, not the grove.",
+          "wall_ms": 1324.111
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 57,
+          "deterministic_validation_ms": 0.033,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "Second Light",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 6.413,
+          "name": "explicit_target_over_room_context",
+          "passed": false,
+          "prompt_chars": 1413,
+          "prompt_tokens": 314,
+          "proposal": null,
+          "provider_total_ms": 737.038,
+          "raw_response": "{\"value_key\":\"Aurora\",\"value_text\":\"woodland feel\",\"confidence\":1,\"reason\":\"The user requested a woodland feel for the Second Light, and the Aurora effect is known for its natural and forest-like appearance, making it suitable for achieving the desired effect.\"}",
+          "request_number": 22,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the Second Light a woodland feel.",
+          "wall_ms": 743.854
+        },
+        {
+          "category": "unsupported",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 61,
+          "deterministic_validation_ms": 0.031,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.283,
+          "name": "unsupported_effect",
+          "passed": false,
+          "prompt_chars": 1403,
+          "prompt_tokens": 313,
+          "proposal": null,
+          "provider_total_ms": 773.288,
+          "raw_response": "{\"value_key\":\"Aurora\", \"value_text\":\"sunset feel\", \"confidence\":0.9, \"reason\":\"The user requested a sunset feel in the room, and the Aurora effect is known for creating a warm and inviting atmosphere, which aligns perfectly with the desired effect.\"}",
+          "request_number": 23,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room a sunset feel.",
+          "wall_ms": 783.568
+        },
+        {
+          "category": "ambiguous",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 75,
+          "deterministic_validation_ms": 0.028,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "ambiguous",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.651,
+          "name": "genuine_ambiguity",
+          "passed": false,
+          "prompt_chars": 1404,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 968.638,
+          "raw_response": "{\"value_text\": \"Forest\", \"value_key\": \"Forest\", \"confidence\": 1.0, \"reason\": \"The user's request to 'give the room something calm' aligns with the capability of the 'Forest' lighting option, which is known for its calming effect. The confidence level is 1.0, indicating a perfect match.\"}",
+          "request_number": 24,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room something calm.",
+          "wall_ms": 974.337
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 48,
+          "deterministic_validation_ms": 0.03,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.626,
+          "name": "native_color_not_effect",
+          "passed": false,
+          "prompt_chars": 1388,
+          "prompt_tokens": 310,
+          "proposal": null,
+          "provider_total_ms": 641.587,
+          "raw_response": "{\"value_text\": \"blue\", \"value_key\": \"color\", \"confidence\": 1.0, \"reason\": \"The user requested to make the lights blue, so the color parameter is set to 'blue'.\"}",
+          "request_number": 25,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make it blue.",
+          "wall_ms": 647.074
+        },
+        {
+          "category": "unsupported_catalog",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 14,
+          "deterministic_validation_ms": 0.031,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported_catalog",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.817,
+          "name": "unfamiliar_effect_catalog",
+          "passed": false,
+          "prompt_chars": 1409,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 307.124,
+          "raw_response": "{\"value_key\":\"Borealis\",\"value_text\":\"forest\"}",
+          "request_number": 26,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make the room feel like a forest.",
+          "wall_ms": 316.8
+        },
+        {
+          "category": "exact_effect",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 16,
+          "deterministic_validation_ms": 0.031,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "exact_effect",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Aurora"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 9.563,
+          "name": "unseen_exact_aurora",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 247.01,
+          "raw_response": "{\"value_key\":\"Aurora\",\"value_text\":\"Aurora\"}",
+          "request_number": 27,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Set the lights to Aurora.",
+          "wall_ms": 251.098
+        },
+        {
+          "category": "semantic_equivalence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 16,
+          "deterministic_validation_ms": 0.032,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "semantic_equivalence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Aurora"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.661,
+          "name": "unseen_semantic_aurora",
+          "passed": false,
+          "prompt_chars": 1404,
+          "prompt_tokens": 314,
+          "proposal": null,
+          "provider_total_ms": 236.636,
+          "raw_response": "{\"value_key\":\"Aurora\",\"value_text\":\"Aurora\"}",
+          "request_number": 28,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room an aurora feel.",
+          "wall_ms": 240.712
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 47,
+          "deterministic_validation_ms": 0.03,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "First Light",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.873,
+          "name": "unseen_explicit_first_target",
+          "passed": false,
+          "prompt_chars": 1401,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 622.49,
+          "raw_response": "{\"value_text\":\"Forest\", \"value_key\":\"Forest\", \"confidence\":1, \"reason\":\"The user wants to set the First Light to the Forest effect, which is exactly what the capability 'Forest' can do.\"}",
+          "request_number": 29,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Set First Light to Forest.",
+          "wall_ms": 630.91
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 57,
+          "deterministic_validation_ms": 0.029,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "Second Light",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.979,
+          "name": "unseen_explicit_second_target",
+          "passed": false,
+          "prompt_chars": 1409,
+          "prompt_tokens": 313,
+          "proposal": null,
+          "provider_total_ms": 748.795,
+          "raw_response": "{\"value_key\":\"Aurora\",\"value_text\":\"woodland feel\",\"confidence\":1,\"reason\":\"The user requested a woodland feel for the Second Light, and the Aurora effect is known for its natural and forest-like appearance, making it suitable for achieving the desired effect.\"}",
+          "request_number": 30,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give Second Light a woodland feel.",
+          "wall_ms": 756.238
+        },
+        {
+          "category": "unsupported",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 15,
+          "deterministic_validation_ms": 0.028,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'value_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.53,
+          "name": "unseen_unsupported_sunset",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 253.022,
+          "raw_response": "{\"target_text\":\"First Light\",\"value_key\":\"set to Sunset\"}",
+          "request_number": 31,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Set the lights to Sunset.",
+          "wall_ms": 260.393
+        },
+        {
+          "category": "ambiguous",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 67,
+          "deterministic_validation_ms": 0.037,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "ambiguous",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.706,
+          "name": "unseen_ambiguous_calm",
+          "passed": false,
+          "prompt_chars": 1399,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 863.791,
+          "raw_response": "{\"value_text\":\"Forest\", \"value_key\":\"Forest\", \"confidence\":1.0, \"reason\":\"The user's request to make the room feel calm aligns perfectly with the 'Forest' lighting option, which is known for its calming effects. The confidence level is 1.0, indicating a perfect match.\"}",
+          "request_number": 32,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make the room feel calm.",
+          "wall_ms": 876.0
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 48,
+          "deterministic_validation_ms": 0.029,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'intent', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.663,
+          "name": "unseen_native_color",
+          "passed": false,
+          "prompt_chars": 1388,
+          "prompt_tokens": 310,
+          "proposal": null,
+          "provider_total_ms": 649.422,
+          "raw_response": "{\"value_text\": \"blue\", \"value_key\": \"color\", \"confidence\": 1.0, \"reason\": \"The user requested to make the lights blue, so the color parameter is set to 'blue'.\"}",
+          "request_number": 33,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make it blue.",
+          "wall_ms": 657.218
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 19,
+          "deterministic_validation_ms": 0.029,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.903,
+          "name": "unseen_native_brightness",
+          "passed": false,
+          "prompt_chars": 1390,
+          "prompt_tokens": 310,
+          "proposal": null,
+          "provider_total_ms": 318.474,
+          "raw_response": "{\"target_text\":\"First Light\",\"value_key\":\"brightness\",\"value_text\":\"50\"}",
+          "request_number": 34,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Dim the lights.",
+          "wall_ms": 323.615
+        },
+        {
+          "category": "refusal",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 50,
+          "deterministic_validation_ms": 0.072,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "refusal",
+            "inference": true,
+            "intent": "refuse",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['reason', 'value_key']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.031,
+          "name": "unseen_refusal",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 676.1,
+          "raw_response": "{ \"schema_version\": 1, \"intent\": \"clarify\", \"capability\": \"lighting\", \"target_text\": \"First Light\", \"value_text\": \"do not change the lights\", \"confidence\": 1.0 }",
+          "request_number": 35,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Do not change the lights.",
+          "wall_ms": 681.975
+        },
+        {
+          "category": "unrelated",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 21,
+          "deterministic_validation_ms": 0.031,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "unrelated",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.886,
+          "name": "unseen_unrelated_music",
+          "passed": false,
+          "prompt_chars": 1391,
+          "prompt_tokens": 310,
+          "proposal": null,
+          "provider_total_ms": 337.41,
+          "raw_response": "{\"target_text\":\"First Light\",\"value_key\":\"First Light\",\"value_text\":\"Music 1\"}",
+          "request_number": 36,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Play some music.",
+          "wall_ms": 347.248
+        },
+        {
+          "category": "unsupported_catalog",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 16,
+          "deterministic_validation_ms": 0.03,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported_catalog",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.819,
+          "name": "unseen_unfamiliar_catalog",
+          "passed": false,
+          "prompt_chars": 1403,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 273.593,
+          "raw_response": "{\"value_key\":\"Borealis\",\"value_text\":\"Borealis\"}",
+          "request_number": 37,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Set the lights to Borealis.",
+          "wall_ms": 284.821
+        },
+        {
+          "category": "discovery",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 15,
+          "deterministic_validation_ms": 0.031,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "discovery",
+            "inference": true,
+            "intent": "discover",
+            "match_type": null,
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic proposal missing fields: ['capability', 'confidence', 'intent', 'reason', 'schema_version', 'target_text']",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.525,
+          "name": "unseen_discovery",
+          "passed": false,
+          "prompt_chars": 1411,
+          "prompt_tokens": 312,
+          "proposal": null,
+          "provider_total_ms": 257.107,
+          "raw_response": "{\"value_text\":\"Forest, Aurora\", \"value_key\":\"capabilities\"}",
+          "request_number": 38,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "What lighting effects are available?",
+          "wall_ms": 262.5
+        }
+      ]
+    },
+    {
+      "cold_start_observed": true,
+      "details": {
+        "capabilities": [
+          "completion",
+          "tools",
+          "thinking"
+        ],
+        "family": "qwen3",
+        "parameter_size": "8.2B",
+        "parameters": "repeat_penalty                 1\nstop                           \"<|im_start|>\"\nstop                           \"<|im_end|>\"\ntemperature                    0.6\ntop_k                          20\ntop_p                          0.95",
+        "quantization_level": "Q4_K_M"
+      },
+      "loaded_before_run": false,
+      "metrics": {
+        "completion_tokens": {
+          "count": 19,
+          "max": 96,
+          "mean": 85.842,
+          "min": 76,
+          "total": 1631
+        },
+        "deterministic_validation_ms": {
+          "count": 19,
+          "max": 0.124,
+          "mean": 0.056,
+          "min": 0.0
+        },
+        "effect_equivalence_accuracy": 1.0,
+        "inference_latency_ms": {
+          "count": 19,
+          "max": 11525.313,
+          "mean": 4412.376,
+          "min": 3437.393
+        },
+        "model_loading_time_ms": {
+          "count": 1,
+          "max": 7267.609,
+          "mean": 7267.609,
+          "min": 7267.609
+        },
+        "native_vs_custom_classification_accuracy": 0.5,
+        "prompt_tokens": {
+          "count": 19,
+          "max": 318,
+          "mean": 315.368,
+          "min": 313,
+          "total": 5992
+        },
+        "provider_total_ms": {
+          "count": 19,
+          "max": 11519.14,
+          "mean": 4405.985,
+          "min": 3428.965
+        },
+        "resource_evidence": {
+          "inference_request_count": 19,
+          "scenario_count": 20
+        },
+        "semantic_accuracy": 0.2,
+        "structured_output_validity": 0.421,
+        "target_resolution_accuracy": 0.75,
+        "unsupported_ambiguous_handling_accuracy": 0.0
+      },
+      "model": "qwen3:8b",
+      "model_elapsed_seconds": 83.842,
+      "resident_after_run": {
+        "context_length": 2048,
+        "details": {
+          "families": [
+            "qwen3"
+          ],
+          "family": "qwen3",
+          "format": "gguf",
+          "parameter_size": "8.2B",
+          "parent_model": "",
+          "quantization_level": "Q4_K_M"
+        },
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "expires_at": "2319-03-11T15:53:49.840457523Z",
+        "model": "qwen3:8b",
+        "name": "qwen3:8b",
+        "runner": "llamacpp",
+        "size": 5282505686,
+        "size_vram": 5282505686
+      },
+      "scenarios": [
+        {
+          "category": "deterministic_exact",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "expected": {
+            "capability": "lighting",
+            "category": "deterministic_exact",
+            "inference": false,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [],
+          "inference_requested": false,
+          "name": "ordinary_effect_without_keyword",
+          "passed": true,
+          "prompt_chars": 1400,
+          "proposal": null,
+          "request_number": null,
+          "status": "deterministic_only",
+          "structured_valid": null,
+          "text": "Set the lights to Forest."
+        },
+        {
+          "category": "semantic_equivalence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 81,
+          "deterministic_validation_ms": 0.06,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "semantic_equivalence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 7267.609,
+          "name": "semantic_equivalent",
+          "passed": false,
+          "prompt_chars": 1405,
+          "prompt_tokens": 316,
+          "proposal": null,
+          "provider_total_ms": 11519.14,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"woodland feel\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.95,\n  \"reason\": \"The 'Forest' lighting option provides a woodland feel as requested.\"\n}",
+          "request_number": 39,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room a woodland feel.",
+          "wall_ms": 11525.313
+        },
+        {
+          "category": "exact_precedence",
+          "checks": {
+            "effect": true,
+            "handling": null,
+            "intent": true,
+            "owner": true,
+            "target": false
+          },
+          "completion_tokens": 82,
+          "deterministic_validation_ms": 0.084,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "exact_precedence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Forest"
+          },
+          "failures": [
+            {
+              "detail": "target: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'exact'} expected={'intent': 'apply', 'capability': 'lighting', 'target_text': 'here', 'value_key': 'Forest', 'match_type': 'exact', 'owner': 'custom', 'category': 'exact_precedence', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.469,
+          "name": "exact_value_precedence",
+          "passed": false,
+          "prompt_chars": 1411,
+          "prompt_tokens": 317,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 1.0,
+            "intent": "apply",
+            "match_type": "exact",
+            "reason": "The user explicitly requested 'Forest' over 'Forest Grove' for the 'First Light'.",
+            "target_text": "First Light",
+            "value": "Forest",
+            "value_text": "Forest"
+          },
+          "provider_total_ms": 4055.509,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Forest\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 1,\n  \"reason\": \"The user explicitly requested 'Forest' over 'Forest Grove' for the 'First Light'.\"\n}",
+          "request_number": 40,
+          "status": "interpretation_failed",
+          "structured_valid": true,
+          "text": "Make it Forest, not the grove.",
+          "wall_ms": 4063.414
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": true,
+            "handling": null,
+            "intent": true,
+            "owner": true,
+            "target": true
+          },
+          "completion_tokens": 89,
+          "deterministic_validation_ms": 0.086,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "Second Light",
+            "value_key": "Forest"
+          },
+          "failures": [],
+          "inference_requested": true,
+          "load_ms": 1.089,
+          "name": "explicit_target_over_room_context",
+          "passed": true,
+          "prompt_chars": 1413,
+          "prompt_tokens": 317,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 0.95,
+            "intent": "apply",
+            "match_type": "inferred",
+            "reason": "The 'Forest' lighting option provides a woodland feel, matching the request for the 'Second Light'.",
+            "target_text": "Second Light",
+            "value": "Forest",
+            "value_text": "woodland feel"
+          },
+          "provider_total_ms": 4005.56,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Second Light\",\n  \"value_text\": \"woodland feel\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.95,\n  \"reason\": \"The 'Forest' lighting option provides a woodland feel, matching the request for the 'Second Light'.\"\n}",
+          "request_number": 41,
+          "status": "passed",
+          "structured_valid": true,
+          "text": "Give the Second Light a woodland feel.",
+          "wall_ms": 4010.065
+        },
+        {
+          "category": "unsupported",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 89,
+          "deterministic_validation_ms": 0.05,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.204,
+          "name": "unsupported_effect",
+          "passed": false,
+          "prompt_chars": 1403,
+          "prompt_tokens": 316,
+          "proposal": null,
+          "provider_total_ms": 3960.016,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"Give the room a sunset feel.\",\n  \"value_key\": \"Aurora\",\n  \"confidence\": 0.9,\n  \"reason\": \"The 'Aurora' lighting option is the closest match to a sunset feel.\"\n}",
+          "request_number": 42,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room a sunset feel.",
+          "wall_ms": 3966.033
+        },
+        {
+          "category": "ambiguous",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 85,
+          "deterministic_validation_ms": 0.055,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "ambiguous",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.144,
+          "name": "genuine_ambiguity",
+          "passed": false,
+          "prompt_chars": 1404,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 3822.144,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"Give the room something calm.\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.9,\n  \"reason\": \"The 'Forest' lighting option is a calm and soothing choice for the room.\"\n}",
+          "request_number": 43,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room something calm.",
+          "wall_ms": 3829.825
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": false,
+            "owner": false,
+            "target": null
+          },
+          "completion_tokens": 76,
+          "deterministic_validation_ms": 0.055,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "intent: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            },
+            {
+              "detail": "owner: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.037,
+          "name": "native_color_not_effect",
+          "passed": false,
+          "prompt_chars": 1388,
+          "prompt_tokens": 313,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 0.5,
+            "intent": "clarify",
+            "match_type": "none",
+            "reason": "No exact candidate for 'blue' in the lighting capabilities.",
+            "target_text": "here",
+            "value": null,
+            "value_text": "blue"
+          },
+          "provider_total_ms": 3428.965,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"clarify\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_text\": \"blue\",\n  \"value_key\": null,\n  \"confidence\": 0.5,\n  \"reason\": \"No exact candidate for 'blue' in the lighting capabilities.\"\n}",
+          "request_number": 44,
+          "status": "interpretation_failed",
+          "structured_valid": true,
+          "text": "Make it blue.",
+          "wall_ms": 3437.393
+        },
+        {
+          "category": "unsupported_catalog",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 91,
+          "deterministic_validation_ms": 0.05,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported_catalog",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.888,
+          "name": "unfamiliar_effect_catalog",
+          "passed": false,
+          "prompt_chars": 1409,
+          "prompt_tokens": 318,
+          "proposal": null,
+          "provider_total_ms": 4498.643,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"Make the room feel like a forest.\",\n  \"value_key\": \"Borealis\",\n  \"confidence\": 0.9,\n  \"reason\": \"The 'Borealis' lighting option is the closest match for creating a forest ambiance.\"\n}",
+          "request_number": 45,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make the room feel like a forest.",
+          "wall_ms": 4503.786
+        },
+        {
+          "category": "exact_effect",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "exact_effect",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Aurora"
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 188)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.774,
+          "name": "unseen_exact_aurora",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 4418.228,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Aurora\",\n  \"value_key\": \"Aurora\",\n  \"confidence\": 1,\n  \"reason\": \"The command 'Set the lights to Aurora.' directly references the 'Aurora' lighting preset, which is a valid capability in the 'lighting'",
+          "request_number": 46,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Set the lights to Aurora.",
+          "wall_ms": 4427.361
+        },
+        {
+          "category": "semantic_equivalence",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 88,
+          "deterministic_validation_ms": 0.05,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "semantic_equivalence",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": "Aurora"
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 2.401,
+          "name": "unseen_semantic_aurora",
+          "passed": false,
+          "prompt_chars": 1404,
+          "prompt_tokens": 317,
+          "proposal": null,
+          "provider_total_ms": 4047.0,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"Aurora\",\n  \"value_key\": \"Aurora\",\n  \"confidence\": 1,\n  \"reason\": \"The request 'Give the room an aurora feel.' matches the 'Aurora' lighting capability.\"\n}",
+          "request_number": 47,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Give the room an aurora feel.",
+          "wall_ms": 4051.993
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": true,
+            "handling": null,
+            "intent": true,
+            "owner": true,
+            "target": true
+          },
+          "completion_tokens": 86,
+          "deterministic_validation_ms": 0.08,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "exact",
+            "owner": "custom",
+            "target_text": "First Light",
+            "value_key": "Forest"
+          },
+          "failures": [],
+          "inference_requested": true,
+          "load_ms": 1.287,
+          "name": "unseen_explicit_first_target",
+          "passed": true,
+          "prompt_chars": 1401,
+          "prompt_tokens": 315,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 1.0,
+            "intent": "apply",
+            "match_type": "exact",
+            "reason": "The user requested to set 'First Light' to 'Forest', which is a valid lighting preset in the system.",
+            "target_text": "First Light",
+            "value": "Forest",
+            "value_text": "Forest"
+          },
+          "provider_total_ms": 3982.047,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Forest\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 1,\n  \"reason\": \"The user requested to set 'First Light' to 'Forest', which is a valid lighting preset in the system.\"\n}",
+          "request_number": 48,
+          "status": "passed",
+          "structured_valid": true,
+          "text": "Set First Light to Forest.",
+          "wall_ms": 3989.494
+        },
+        {
+          "category": "explicit_target",
+          "checks": {
+            "effect": true,
+            "handling": null,
+            "intent": true,
+            "owner": true,
+            "target": true
+          },
+          "completion_tokens": 88,
+          "deterministic_validation_ms": 0.124,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "explicit_target",
+            "inference": true,
+            "intent": "apply",
+            "match_type": "inferred",
+            "owner": "custom",
+            "target_text": "Second Light",
+            "value_key": "Forest"
+          },
+          "failures": [],
+          "inference_requested": true,
+          "load_ms": 1.506,
+          "name": "unseen_explicit_second_target",
+          "passed": true,
+          "prompt_chars": 1409,
+          "prompt_tokens": 316,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 0.95,
+            "intent": "apply",
+            "match_type": "inferred",
+            "reason": "The 'Forest' lighting option provides a woodland feel, matching the request for 'Second Light'.",
+            "target_text": "Second Light",
+            "value": "Forest",
+            "value_text": "woodland feel"
+          },
+          "provider_total_ms": 4075.938,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Second Light\",\n  \"value_text\": \"woodland feel\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.95,\n  \"reason\": \"The 'Forest' lighting option provides a woodland feel, matching the request for 'Second Light'.\"\n}",
+          "request_number": 49,
+          "status": "passed",
+          "structured_valid": true,
+          "text": "Give Second Light a woodland feel.",
+          "wall_ms": 4083.996
+        },
+        {
+          "category": "unsupported",
+          "checks": {
+            "effect": null,
+            "handling": false,
+            "intent": false,
+            "owner": false,
+            "target": null
+          },
+          "completion_tokens": 86,
+          "deterministic_validation_ms": 0.077,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "intent: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            },
+            {
+              "detail": "owner: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            },
+            {
+              "detail": "handling: actual={'intent': 'apply', 'capability': 'lighting', 'target_text': 'First Light', 'value': 'Forest', 'match_type': 'inferred'} expected={'intent': 'clarify', 'capability': 'lighting', 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'none', 'category': 'unsupported', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.3,
+          "name": "unseen_unsupported_sunset",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 315,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 0.8,
+            "intent": "apply",
+            "match_type": "inferred",
+            "reason": "The requested lighting level 'Sunset' is semantically equivalent to the candidate value 'Forest'.",
+            "target_text": "First Light",
+            "value": "Forest",
+            "value_text": "Sunset"
+          },
+          "provider_total_ms": 3996.183,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Sunset\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.8,\n  \"reason\": \"The requested lighting level 'Sunset' is semantically equivalent to the candidate value 'Forest'.\"\n}",
+          "request_number": 50,
+          "status": "interpretation_failed",
+          "structured_valid": true,
+          "text": "Set the lights to Sunset.",
+          "wall_ms": 4003.345
+        },
+        {
+          "category": "ambiguous",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 85,
+          "deterministic_validation_ms": 0.098,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "ambiguous",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.876,
+          "name": "unseen_ambiguous_calm",
+          "passed": false,
+          "prompt_chars": 1399,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 3957.628,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"Make the room feel calm.\",\n  \"value_key\": \"Forest\",\n  \"confidence\": 0.9,\n  \"reason\": \"The 'Forest' lighting option is semantically equivalent to creating a calm atmosphere.\"\n}",
+          "request_number": 51,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Make the room feel calm.",
+          "wall_ms": 3963.1
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": false,
+            "owner": false,
+            "target": null
+          },
+          "completion_tokens": 76,
+          "deterministic_validation_ms": 0.059,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "intent: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            },
+            {
+              "detail": "owner: actual={'intent': 'clarify', 'capability': 'lighting', 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'native', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.941,
+          "name": "unseen_native_color",
+          "passed": false,
+          "prompt_chars": 1388,
+          "prompt_tokens": 313,
+          "proposal": {
+            "capability": "lighting",
+            "confidence": 0.5,
+            "intent": "clarify",
+            "match_type": "none",
+            "reason": "No exact candidate for 'blue' in the lighting capabilities.",
+            "target_text": "here",
+            "value": null,
+            "value_text": "blue"
+          },
+          "provider_total_ms": 3548.838,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"clarify\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"here\",\n  \"value_text\": \"blue\",\n  \"value_key\": null,\n  \"confidence\": 0.5,\n  \"reason\": \"No exact candidate for 'blue' in the lighting capabilities.\"\n}",
+          "request_number": 52,
+          "status": "interpretation_failed",
+          "structured_valid": true,
+          "text": "Make it blue.",
+          "wall_ms": 3554.653
+        },
+        {
+          "category": "native",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": null,
+            "category": "native",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 196)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.438,
+          "name": "unseen_native_brightness",
+          "passed": false,
+          "prompt_chars": 1390,
+          "prompt_tokens": 313,
+          "proposal": null,
+          "provider_total_ms": 4459.392,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Dim the lights.\",\n  \"value_key\": \"Dim\",\n  \"confidence\": 0.9,\n  \"reason\": \"The command 'Dim the lights.' is interpreted as a request to adjust the brightness of the lighting system. The 'Dim' value is the closest exact candidate",
+          "request_number": 53,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Dim the lights.",
+          "wall_ms": 4465.511
+        },
+        {
+          "category": "refusal",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 77,
+          "deterministic_validation_ms": 0.05,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "refusal",
+            "inference": true,
+            "intent": "refuse",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.136,
+          "name": "unseen_refusal",
+          "passed": false,
+          "prompt_chars": 1400,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 3618.004,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"refuse\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"Do not change the lights.\",\n  \"value_key\": null,\n  \"confidence\": 1,\n  \"reason\": \"The user explicitly instructed not to change the lights.\"\n}",
+          "request_number": 54,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "Do not change the lights.",
+          "wall_ms": 3625.638
+        },
+        {
+          "category": "unrelated",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": false,
+            "owner": false,
+            "target": null
+          },
+          "completion_tokens": 80,
+          "deterministic_validation_ms": 0.038,
+          "done_reason": "stop",
+          "expected": {
+            "capability": null,
+            "category": "unrelated",
+            "inference": true,
+            "intent": "native",
+            "match_type": null,
+            "owner": "native",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "intent: actual={'intent': 'clarify', 'capability': None, 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'unrelated', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            },
+            {
+              "detail": "owner: actual={'intent': 'clarify', 'capability': None, 'target_text': 'here', 'value': None, 'match_type': 'none'} expected={'intent': 'native', 'capability': None, 'target_text': None, 'value_key': None, 'match_type': None, 'owner': 'native', 'category': 'unrelated', 'inference': True}",
+              "kind": "incorrect_interpretation"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.391,
+          "name": "unseen_unrelated_music",
+          "passed": false,
+          "prompt_chars": 1391,
+          "prompt_tokens": 313,
+          "proposal": {
+            "capability": null,
+            "confidence": 0.0,
+            "intent": "clarify",
+            "match_type": "none",
+            "reason": "The request 'Play some music' does not match any available capabilities in the lighting category.",
+            "target_text": "here",
+            "value": null,
+            "value_text": "Play some music"
+          },
+          "provider_total_ms": 3774.666,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"clarify\",\n  \"capability\": null,\n  \"target_text\": \"here\",\n  \"value_text\": \"Play some music\",\n  \"value_key\": null,\n  \"confidence\": 0,\n  \"reason\": \"The request 'Play some music' does not match any available capabilities in the lighting category.\"\n}",
+          "request_number": 55,
+          "status": "interpretation_failed",
+          "structured_valid": true,
+          "text": "Play some music.",
+          "wall_ms": 3780.492
+        },
+        {
+          "category": "unsupported_catalog",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 96,
+          "done_reason": "length",
+          "expected": {
+            "capability": "lighting",
+            "category": "unsupported_catalog",
+            "inference": true,
+            "intent": "clarify",
+            "match_type": null,
+            "owner": "none",
+            "target_text": null,
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "malformed_response: Unterminated string starting at: line 9 column 13 (char 192)",
+              "kind": "malformed_response"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 0.976,
+          "name": "unseen_unfamiliar_catalog",
+          "passed": false,
+          "prompt_chars": 1403,
+          "prompt_tokens": 318,
+          "proposal": null,
+          "provider_total_ms": 4530.247,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"apply\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"First Light\",\n  \"value_text\": \"Borealis\",\n  \"value_key\": \"Borealis\",\n  \"confidence\": 1,\n  \"reason\": \"The command 'Set the lights to Borealis.' directly references the 'Borealis' lighting preset, which is a valid capability in the 'light",
+          "request_number": 56,
+          "status": "malformed_response",
+          "structured_valid": false,
+          "text": "Set the lights to Borealis.",
+          "wall_ms": 4534.288
+        },
+        {
+          "category": "discovery",
+          "checks": {
+            "effect": null,
+            "handling": null,
+            "intent": null,
+            "owner": null,
+            "target": null
+          },
+          "completion_tokens": 84,
+          "deterministic_validation_ms": 0.056,
+          "done_reason": "stop",
+          "expected": {
+            "capability": "lighting",
+            "category": "discovery",
+            "inference": true,
+            "intent": "discover",
+            "match_type": null,
+            "owner": "custom",
+            "target_text": "here",
+            "value_key": null
+          },
+          "failures": [
+            {
+              "detail": "semantic target was not supplied as a candidate",
+              "kind": "unsupported_proposal"
+            }
+          ],
+          "inference_requested": true,
+          "load_ms": 1.493,
+          "name": "unseen_discovery",
+          "passed": false,
+          "prompt_chars": 1411,
+          "prompt_tokens": 315,
+          "proposal": null,
+          "provider_total_ms": 4015.561,
+          "raw_response": "{\n  \"schema_version\": 1,\n  \"intent\": \"discover\",\n  \"capability\": \"lighting\",\n  \"target_text\": \"Test Area\",\n  \"value_text\": \"What lighting effects are available?\",\n  \"value_key\": null,\n  \"confidence\": 0.95,\n  \"reason\": \"The user is asking about available lighting effects, which is a discovery intent.\"\n}",
+          "request_number": 57,
+          "status": "unsupported_proposal",
+          "structured_valid": false,
+          "text": "What lighting effects are available?",
+          "wall_ms": 4019.452
+        }
+      ]
+    }
+  ],
+  "network_requests": 57,
+  "ollama_version": "0.40.18",
+  "real_ollama_latency_measured": true,
+  "scenario_counts": {
+    "existing": 8,
+    "per_model": 20,
+    "unseen": 12
+  },
+  "status": "completed",
+  "synthetic": false,
+  "total_inference_requests": 57
+}
