@@ -89,15 +89,19 @@ INTENT stage inside the disposable HA instance. It uses synthetic host facts and
 a synthetic successful script response, then restores every patched object. It
 checks that:
 
-- the real options flow selected `silent_same_area_observable_success`;
+- the validated quiet policy was active in the live router for this objective;
+  the fixture otherwise stays in `verbose` mode so earlier objectives are unaffected;
 - a same-area observable apply completes with empty speech and an actual INTENT
   completion event;
 - the accepted execution is not converted into pending continuation context;
 - the next Assist request is answered normally after the empty-speech turn;
 - no production gateway, model, service or device is contacted.
 
-Real satellite TTS completion and the client's handling of empty speech remain
-owner validation with the Atom Echo; the harness does not claim that proof.
+Config-flow selection of `response_mode` is covered by the portable unit suite;
+the runtime objective installs the validated policy directly into the live router
+so that no config-entry reload replaces the instrumented runtime. Real satellite
+TTS completion and the client's handling of empty speech remain owner validation
+with the Atom Echo; the harness does not claim that proof.
 
 ## Ownership prerequisites still open
 

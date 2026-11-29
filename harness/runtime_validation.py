@@ -1457,6 +1457,9 @@ class Stage4OValidator:
             )
         }
         boundary = config.configured_authorization
+        quiet_policy = ResponsePolicyConfig.from_dict(
+            {"mode": "silent_same_area_observable_success"}
+        )
         original = {
             "apply_disabled": config.apply_disabled,
             "satellite_area_provider": config.satellite_area_provider,
@@ -1466,10 +1469,14 @@ class Stage4OValidator:
             "label_provider": config.label_provider,
             "gateway_call": runtime.gateway.async_call,
             "context_apply_disabled": router.context.config.get("apply_disabled"),
+            "config_response_policy": config.response_policy,
+            "router_response_policy": router.response_policy,
         }
 
         config.apply_disabled = False
         router.context.config["apply_disabled"] = False
+        config.response_policy = quiet_policy
+        router.response_policy = quiet_policy
         config.satellite_area_provider = lambda turn: area if turn.satellite_id == satellite else None
         config.entity_facts_provider = lambda entity_id: facts.get(entity_id)
         config.area_entities_provider = (
@@ -1546,13 +1553,17 @@ class Stage4OValidator:
             config.policy_provider = original["policy_provider"]
             config.label_provider = original["label_provider"]
             runtime.gateway.async_call = original["gateway_call"]
+            config.response_policy = original["config_response_policy"]
+            router.response_policy = original["router_response_policy"]
 
         objective.check(
-            "response policy was configured from the real options flow",
-            config.response_policy.mode == "silent_same_area_observable_success",
+            "quiet response policy was active in the live router",
+            config.response_policy.mode == "silent_same_area_observable_success"
+            and router.response_policy.mode == "silent_same_area_observable_success",
             {
                 "entry_options": jsonable(self.entry.options),
-                "router_mode": config.response_policy.mode,
+                "config_mode": config.response_policy.mode,
+                "router_mode": router.response_policy.mode,
             },
         )
         objective.check(

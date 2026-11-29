@@ -24,12 +24,12 @@
     "ollama_temperature": 0.0,
     "ollama_num_predict": 64,
     "ollama_keep_alive": "5m",
-    "response_mode": "silent_same_area_observable_success"
+    "response_mode": "verbose"
   },
   "option_overrides": {
     "max_choices": 2,
     "effects": "Rose Mist, Deep Forest, Aurora",
-    "response_mode": "silent_same_area_observable_success"
+    "response_mode": "verbose"
   },
   "users": [
     "validation-user-a",
