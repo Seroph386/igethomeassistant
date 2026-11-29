@@ -13,7 +13,7 @@ permissions:
 jobs:
   runtime-validation:
     name: Real HA runtime on GitHub-hosted runner
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       STAGE4O_SKIP_REQUIREMENTS: "1"
