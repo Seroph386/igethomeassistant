@@ -1815,6 +1815,15 @@ class Stage4OValidator:
             f"{report['summary']['checks_failed']} failed checks. "
             f"Evidence: {self.artifact_dir}"
         )
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            for objective in self.objectives.values():
+                for check in objective.failures:
+                    detail = json.dumps(check["detail"], sort_keys=True, default=jsonable)
+                    text = detail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                    print(
+                        f"::error::Objective {objective.id} ({objective.name}): "
+                        f"{check['name']} — {text[:1200]}"
+                    )
 
 
 async def main() -> int:
