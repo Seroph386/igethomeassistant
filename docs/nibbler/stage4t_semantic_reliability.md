@@ -221,8 +221,9 @@ VRAM pressure and CPU offload were not measured.
 Across contracts: refined 9/54 passed (16.7%), candidate 11/66 passed
 (16.7%); strict validity 40/54 (74.1%) and 28/66 (42.4%). No phase or model
 combination approached the 95% semantic-accuracy target. `handling`
-(no-match/ambiguity/clarify) accuracy was **0/78** on the refined path; the
-broader schema effectively collapsed to `apply` on 40/54 routed requests.
+(no-match/ambiguity/clarify) accuracy was **0/36** on the refined path and
+**0/42** on the candidate path; the broader schema effectively collapsed to
+`apply` on 40/54 routed requests.
 Decision-level accuracy on the candidate path was 0.464 (66 cases). Maximum
 inference calls was **1** in every routed case. The focused phases contain
 **zero deterministic zero-inference jobs by design** (`inference_free_count=0`);
@@ -268,10 +269,11 @@ A **sensitivity check only** — not a contract change — shows that all 38 str
 candidate validation failures came from one rule: a non-`equivalent` decision
 that still carried the harmless index `0`. Ignoring that redundant index would
 raise candidate structured validity to 66/66, but decision accuracy would still
-be 11/22 for each Qwen model and 10/22 for xLAM. The two-field output therefore
-**does meaningfully improve speed and strict JSON average** (candidate prompt
-135–147 tokens vs 246–258 for refined; completion 10–14 vs 30–52; warm wall
-p50 277–551 ms vs 962–2400 ms), but it does **not** make semantic decisions
+be 11/22 for each Qwen model and 10/22 for xLAM. The two-field output
+**does meaningfully improve speed and compactness** (candidate prompt 135–147
+tokens vs 246–258 for refined; completion 10–14 vs 30–52; warm wall p50
+277–551 ms vs 962–2400 ms), but it does **not** improve strict validity on its
+own (42.4% candidate vs 74.1% refined) and does **not** make semantic decisions
 reliable enough to generalize.
 
 Telemetry is retained in `docs/nibbler/evidence/stage4t-candidate-evaluation.json`
