@@ -155,12 +155,16 @@ expectations are not altered.
   avoids blocking a useful controlled pilot on an ownership signal that Core
   2026.11.3 does not expose.
 - The Assist pipeline selects the `Nibbler AI` conversation engine with local
-  STT/TTS. The Ollama integration lists four conversation subentries, but the
-  allowed read-only HAB commands expose titles, not subentry model/context
-  options. Current `qwen3:8b` residency is not proof of the configured model;
-  the exact production subentry model remains unconfirmed without starting a
-  reconfigure flow or using restricted internal state, neither of which was
-  done.
+  STT/TTS. A read-only HAB audit confirmed the Ollama entry (four subentries,
+  both `conversation` and `ai_task_data` subentry types supported). `hab
+  integration subentry list` exposes only titles — `Nibbler AI`, `Nibbler 8B`,
+  `Nibbler Granite`, `Nibbler Liquid` — and no model or context option. `hab
+  integration get` likewise returns entry metadata only. Reading the exact
+  model would require `integration subentry flow start`, a write that creates a
+  pending flow, or restricted internal state; neither was done. Current
+  `qwen3:8b` residency is not proof of the configured model, and a title is not
+  a configuration value. The exact production subentry model remains
+  unconfirmed.
 
 ## Focused evaluation design
 
