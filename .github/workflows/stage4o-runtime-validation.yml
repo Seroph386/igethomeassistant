@@ -7,6 +7,7 @@ on:
       - stage4p/orchestration-resolution
       - stage4q/bounded-semantic-inference
       - stage4r/response-policy-ownership
+      - 'stage4*/**'
   pull_request:
   workflow_dispatch:
 

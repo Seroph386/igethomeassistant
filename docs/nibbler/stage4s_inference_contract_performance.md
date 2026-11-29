@@ -181,3 +181,21 @@ scenario-specific synonyms.
 
 Branch tip at report time: `ae65b88`. Code CI was last run on `bf19972`, the
 preceding code commit; the only later commits added evidence and this report.
+
+## Stage 4T addendum: final CI and trigger coverage
+
+The Stage 4S branch tip `cc9081e` was verified after this report was written.
+GitHub `validate` check run `141435394582` in Actions run `46291334677`
+completed with `success`. The legacy commit-status endpoint remained `pending`
+with no statuses because these checks are Check Runs, not commit statuses.
+
+Direct pushes to `stage4s/inference-contract-performance` did not originally
+trigger the full runtime workflow. Stage 4T added a `stage4*/**` push-branch
+pattern to `.github/workflows/stage4o-runtime-validation.yml` so both
+`Real HA runtime on GitHub-hosted runner` and `HA container import/startup
+smoke` run on Stage 4S and later development branches. Job names, permissions,
+pinning and the absence of deployment/release triggers were left unchanged.
+
+Stage 4S branched from `8873076`, while the accepted Stage 4R reference remains
+`62a64f4`; see `docs/nibbler/stage4r_response_policy_ownership.md`. No history
+was rewritten.

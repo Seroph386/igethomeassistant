@@ -5,6 +5,10 @@ never calls Home Assistant services, never executes a model proposal, never
 manages models, and never writes persistent Ollama configuration. Requests are
 sequential and bounded by a shared request/time budget.
 
+The candidate phase evaluates a two-field decision path only where the host has
+already resolved action, target and capability. It performs no model or runtime
+change.
+
 Cold-start and model-switch phases are refused unless --allow-model-switch is
 passed, so the currently resident production model cannot be displaced without
 an explicitly approved quiet period.
@@ -33,7 +37,9 @@ if str(_REPO_ROOT) not in sys.path:
 from custom_components.nibbler.core.models import ContractError
 from custom_components.nibbler.core.semantic import (
     SEMANTIC_INTENTS,
+    build_candidate_request,
     build_semantic_request,
+    validate_candidate_payload,
     validate_proposal_payload,
 )
 
@@ -68,6 +74,25 @@ PREFIX_SCENARIO_NAMES = (
     "unseen_ambiguous_calm",
 )
 HANDLING_CATEGORIES = {"unsupported", "unsupported_catalog", "ambiguous", "refusal"}
+CANDIDATE_CATEGORY_DECISIONS = {
+    "semantic_equivalence": "equivalent",
+    "explicit_target": "equivalent",
+    "unsupported": "no_match",
+    "unsupported_catalog": "no_match",
+    "ambiguous": "ambiguous",
+}
+
+
+def _candidate_decision(spec: dict[str, Any]) -> str | None:
+    """Return the expected minimal decision where the host can pre-resolve the route."""
+
+    expected = spec["real_expected"]
+    decision = CANDIDATE_CATEGORY_DECISIONS.get(expected["category"])
+    if decision is None or expected.get("inference") is False:
+        return None
+    if decision == "equivalent" and expected.get("value_key") is None:
+        return None
+    return decision
 
 
 def _extract_json_object(text: str) -> dict[str, Any]:
@@ -186,6 +211,51 @@ def _refined_request(spec: dict[str, Any]) -> tuple[str, str, dict[str, Any], in
         room_name=REAL_ROOM,
     )
     return request.system, request.user, request.format_schema, 160
+
+
+def _candidate_request(spec: dict[str, Any]) -> tuple[str, str, dict[str, Any], int]:
+    request = build_candidate_request(text=spec["text"], values=spec["effects"])
+    return request.system, request.user, request.format_schema, 32
+
+
+def _validate_candidate(payload: Any, spec: dict[str, Any]) -> dict[str, Any]:
+    """Validate the two-field payload and add only host-derived routing facts."""
+
+    proposal = validate_candidate_payload(
+        payload, values=spec["effects"], text=spec["text"]
+    )
+    expected = spec["real_expected"]
+    if proposal.decision == "equivalent":
+        intent = "apply"
+        target = expected["target_text"]
+        capability = REAL_CAPABILITY
+    else:
+        intent = "clarify"
+        target = None
+        capability = None
+    return {
+        "decision": proposal.decision,
+        "intent": intent,
+        "capability": capability,
+        "target_text": target,
+        "value": proposal.value,
+        "match_type": proposal.match_type,
+    }
+
+
+def _candidate_checks(
+    proposal: dict[str, Any], expected: dict[str, Any], decision: str
+) -> dict[str, bool]:
+    checks = {
+        "decision": proposal["decision"] == decision,
+        "intent": proposal["intent"] == expected["intent"],
+    }
+    if expected.get("value_key") is not None:
+        checks["value"] = proposal["value"] == expected["value_key"]
+        checks["match_type"] = proposal["match_type"] == expected["match_type"]
+    else:
+        checks["no_value"] = proposal["value"] is None
+    return checks
 
 
 def _normalized(value: Any) -> str:
@@ -469,8 +539,13 @@ def _run_request(
     request_timeout: int,
     prefix_group: str | None,
 ) -> dict[str, Any]:
+    candidate_decision = _candidate_decision(spec) if contract == "candidate" else None
     if contract == "legacy":
         system, user, response_format, num_predict = _legacy_request(spec)
+    elif contract == "candidate":
+        if candidate_decision is None:
+            raise ValueError(f"scenario is not eligible for candidate selection: {spec['name']}")
+        system, user, response_format, num_predict = _candidate_request(spec)
     else:
         system, user, response_format, num_predict = _refined_request(spec)
     expected = spec["real_expected"]
@@ -478,6 +553,7 @@ def _run_request(
         "request_number": request_number,
         "model": model,
         "contract": contract,
+        "candidate_decision": candidate_decision,
         "scenario": spec["name"],
         "workload": expected["category"],
         "prefix_group": prefix_group,
@@ -566,6 +642,8 @@ def _run_request(
     try:
         if contract == "legacy":
             proposal = _validate_legacy(payload, spec)
+        elif contract == "candidate":
+            proposal = _validate_candidate(payload, spec)
         else:
             validated = validate_proposal_payload(
                 payload,
@@ -593,7 +671,11 @@ def _run_request(
 
     result["structured_valid"] = True
     result["proposal"] = proposal
-    checks = _interpretation_checks(proposal, expected)
+    checks = (
+        _candidate_checks(proposal, expected, str(candidate_decision))
+        if contract == "candidate" and candidate_decision is not None
+        else _interpretation_checks(proposal, expected)
+    )
     result["checks"] = checks
     result["passed"] = all(checks.values())
     result["status"] = "passed" if result["passed"] else "incorrect_interpretation"
@@ -726,6 +808,13 @@ def run(
                 for contract in ("legacy", "refined")
                 for spec in _scenario_map(DIAGNOSTIC_SCENARIO_NAMES)
             ]
+        elif phase == "candidate":
+            jobs = [
+                (model, "candidate", spec, None)
+                for model in models
+                for spec in list(SCENARIOS) + list(UNSEEN_SCENARIOS)
+                if _candidate_decision(spec) is not None
+            ]
         elif phase == "screen":
             jobs = [
                 (model, "refined", spec, None)
@@ -853,7 +942,7 @@ def run(
             contract: _metrics(
                 [item for item in records if item["contract"] == contract]
             )
-            for contract in ("legacy", "refined")
+            for contract in ("legacy", "refined", "candidate")
             if any(item["contract"] == contract for item in records)
         },
         "cold_warm": {
@@ -897,7 +986,7 @@ def main() -> None:
         "--phases",
         nargs="+",
         default=["diagnostics"],
-        choices=("diagnostics", "screen", "evaluate", "prefix"),
+        choices=("diagnostics", "candidate", "screen", "evaluate", "prefix"),
     )
     parser.add_argument("--models", nargs="*", default=None)
     parser.add_argument("--allow-model-switch", action="store_true")

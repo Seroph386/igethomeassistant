@@ -4,6 +4,19 @@ Stage 4Q ended with bounded semantic inference and branch-only evidence. Stage 4
 adds a **separate, deterministic response policy** without giving inference,
 authorization or execution any new authority.
 
+## Accepted checkpoint and branch-history note
+
+The accepted Stage 4R reference is
+`62a64f4c030e647662faa98229051fcad866a268`, the documentation-only commit that
+recorded final CI evidence for code state `8cb3193`. The mutable branch
+`stage4r/response-policy-ownership` was subsequently advanced by an early Stage
+4S contract commit, `8873076ff1c5f503a7055d76b17fb54973284c8a`, which was made
+and pushed while that branch was still checked out. That commit is not part of
+the accepted Stage 4R scope. Stage 4S continued from it on
+`stage4s/inference-contract-performance`. The accepted reference remains the
+direct parent of `8873076`, so no history was rewritten and no force-push or tag
+is needed.
+
 ## Response policy boundary
 
 `custom_components/nibbler/core/response_policy.py` is a portable policy module.

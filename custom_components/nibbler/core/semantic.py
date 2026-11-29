@@ -20,6 +20,7 @@ from .models import ContractError
 
 Intent = Literal["apply", "discover", "native", "clarify", "refuse"]
 MatchType = Literal["exact", "inferred", "none"]
+CandidateDecision = Literal["equivalent", "no_match", "ambiguous"]
 
 SEMANTIC_INTENTS: tuple[Intent, ...] = (
     "apply",
@@ -29,6 +30,12 @@ SEMANTIC_INTENTS: tuple[Intent, ...] = (
     "refuse",
 )
 SEMANTIC_SCHEMA_VERSION = 2
+CANDIDATE_DECISIONS: tuple[CandidateDecision, ...] = (
+    "equivalent",
+    "no_match",
+    "ambiguous",
+)
+_CANDIDATE_FIELDS = frozenset({"decision", "candidate"})
 
 _BASE_SEMANTIC_FORMAT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -138,6 +145,28 @@ class InferenceResult:
     duration_ms: float = 0.0
 
 
+@dataclass(frozen=True)
+class CandidateProposal:
+    """A two-field decision after the host established all other routing facts."""
+
+    decision: CandidateDecision
+    value: str | None
+    match_type: MatchType
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class CandidateResult:
+    """Provider outcome for the minimal candidate-selection contract."""
+
+    request: InferenceRequest
+    proposal: CandidateProposal | None = None
+    error: str | None = None
+    duration_ms: float = 0.0
+
+
 class SemanticInferenceClient(Protocol):
     """Injectable provider contract: one prompt in, one bounded payload out."""
 
@@ -221,6 +250,49 @@ def build_semantic_request(
             target_count=len(target_labels),
         ),
     )
+
+
+def build_candidate_request(*, text: str, values: Sequence[Any]) -> InferenceRequest:
+    """Ask only for the remaining value uncertainty, not the whole route.
+
+    The host has already established the action, target and capability. The
+    prompt contains only bounded value labels and the original wording, with
+    no household identifiers or execution authority.
+    """
+
+    labels = list(_bounded_labels(values, _MAX_CANDIDATES))
+    system = (
+        "The action, target and capability are already established. Decide only "
+        "the remaining value request. Return exactly the declared two-field JSON "
+        "object: decision and candidate. Use decision 'equivalent' with a candidate "
+        "index only when one listed value is a clear, supported equivalent of the "
+        "request. Use 'no_match' when no listed value is supported or equivalent. "
+        "Use 'ambiguous' when more than one listed value is plausible. A loose "
+        "resemblance is not enough. Never add action, target, capability, "
+        "confidence, explanation or any other field."
+    )
+    user = json.dumps(
+        {
+            "text": str(text)[:_MAX_TEXT_CHARS],
+            "values": labels,
+        },
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+    format_schema: dict[str, Any] = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["decision", "candidate"],
+        "properties": {
+            "decision": {"enum": list(CANDIDATE_DECISIONS)},
+            "candidate": {
+                "type": ["integer", "null"],
+                "minimum": 0,
+                "maximum": max(len(labels) - 1, 0),
+            },
+        },
+    }
+    return InferenceRequest(system=system, user=user, format_schema=format_schema)
 
 
 def _index_value(payload: Any, field_name: str) -> int | None:
@@ -354,6 +426,44 @@ def validate_proposal_payload(
     )
 
 
+def validate_candidate_payload(
+    payload: Any,
+    *,
+    values: Sequence[Any],
+    text: str,
+) -> CandidateProposal:
+    """Validate the two-field decision against the exact supplied value list."""
+
+    if not isinstance(payload, dict):
+        raise ContractError("candidate decision must be a JSON object")
+    unknown = set(payload) - _CANDIDATE_FIELDS
+    if unknown:
+        raise ContractError(f"candidate decision has unknown fields: {sorted(unknown)}")
+    missing = _CANDIDATE_FIELDS - set(payload)
+    if missing:
+        raise ContractError(f"candidate decision missing fields: {sorted(missing)}")
+
+    decision = payload.get("decision")
+    if decision not in CANDIDATE_DECISIONS:
+        raise ContractError(f"candidate decision is not allowed: {decision!r}")
+    candidate = _index_value(payload, "candidate")
+
+    if decision != "equivalent":
+        if candidate is not None:
+            raise ContractError(f"candidate decision {decision} must not select a value")
+        return CandidateProposal(decision=decision, value=None, match_type="none")
+
+    if candidate is None:
+        raise ContractError("equivalent candidate decision requires an index")
+    labels = tuple(_bounded_labels(values, _MAX_CANDIDATES))
+    if candidate >= len(labels):
+        raise ContractError("candidate index was not supplied as a candidate")
+    value = labels[candidate]
+    exact = _exact_candidate(labels, text)
+    match_type: MatchType = "exact" if exact == value else "inferred"
+    return CandidateProposal(decision=decision, value=value, match_type=match_type)
+
+
 class SemanticInferenceEngine:
     """Run one bounded inference call and validate its proposal."""
 
@@ -403,5 +513,33 @@ class SemanticInferenceEngine:
                 request=request, error="low_confidence", duration_ms=duration_ms
             )
         return InferenceResult(
+            request=request, proposal=proposal, duration_ms=duration_ms
+        )
+
+    async def propose_candidate(
+        self,
+        *,
+        text: str,
+        values: Sequence[Any],
+    ) -> CandidateResult:
+        """Resolve only a remaining value uncertainty with one inference call."""
+
+        request = build_candidate_request(text=text, values=values)
+        started = time.perf_counter()
+        payload = await self.client.infer(request)
+        duration_ms = (time.perf_counter() - started) * 1000.0
+        if payload is None:
+            return CandidateResult(
+                request=request, error="inference_unavailable", duration_ms=duration_ms
+            )
+        try:
+            proposal = validate_candidate_payload(payload, values=values, text=text)
+        except ContractError as exc:
+            return CandidateResult(
+                request=request,
+                error=f"invalid_candidate_decision: {exc}",
+                duration_ms=duration_ms,
+            )
+        return CandidateResult(
             request=request, proposal=proposal, duration_ms=duration_ms
         )
