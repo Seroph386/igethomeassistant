@@ -194,6 +194,7 @@ class Stage4OValidator:
             (12, "Integration unload, reload and failure cleanup", "Unload removes runtime state, reload restores it and failed setup leaves no stale runtime."),
             (13, "Enforcement of all existing execution interlocks", "Apply routes, gateway, authorization verifier, inference and public outcome interlocks hold."),
             (14, "Stage 4R quiet success through Assist lifecycle", "A successful same-area observable apply completes with empty speech and leaves the next Assist request ready."),
+            (15, "Agent-owned continuation prevents native intent bypass", "An agent-owned Assist turn skips local intents, reaches the selected agent, disarms pending context and executes nothing."),
         )
 
     @property
@@ -248,6 +249,7 @@ class Stage4OValidator:
             await self._objective_12()
             await self._objective_13()
             await self._objective_14()
+            await self._objective_15()
             self._record_common_limitations()
         except Exception as exc:  # artifact still records the failure
             self.harness_error = {
@@ -1637,6 +1639,102 @@ class Stage4OValidator:
             "followup_decision": followup_decision,
             "synthetic_gateway_calls": gateway_calls,
             "restored_apply_disabled": config.apply_disabled,
+        }
+
+    async def _objective_15(self) -> None:
+        """Exercise a real agent-owned Assist continuation with a native turn.
+
+        Core 2026.11.3 keeps the owning agent in ``PipelineConversationData`` and
+        sets ``_intent_agent_only`` on the next turn, which skips sentence
+        triggers and local intents. The selected agent therefore sees the native
+        command and can disarm pending context. No production pipeline, service,
+        model or device is touched.
+        """
+        objective = self.objectives[15]
+        self._reset_target()
+        conversation_id = "stage4t-agent-owned"
+
+        discovery = await self.run_pipeline(
+            "native_first",
+            self.fixture["turns"]["discovery"],
+            conversation_id,
+            user_name="validation-user-a",
+        )
+        pending = await self.session_state(
+            self.fixture["turns"]["discovery"],
+            conversation_id,
+            user_name="validation-user-a",
+        )
+        objective.check(
+            "discovery claimed agent-owned continuation",
+            discovery["processed_locally"] is False
+            and discovery["continue_conversation"] is True
+            and pending is not None
+            and pending["awaiting_followup"]
+            and pending["has_single_use_token"],
+            {"discovery": discovery, "pending": pending},
+        )
+
+        before_agent_calls = len(self.agent_calls)
+        before_gateway_calls = len(self.gateway_calls)
+        owned_native = await self.run_pipeline(
+            "native_first",
+            self.fixture["turns"]["native"],
+            conversation_id,
+            user_name="validation-user-a",
+        )
+        added_agent_calls = self.agent_calls[before_agent_calls:]
+        decision = self._last_decision()
+        after = await self.session_state(
+            self.fixture["turns"]["native"],
+            conversation_id,
+            user_name="validation-user-a",
+        )
+        objective.check(
+            "agent-owned turn skipped local intents and reached the selected agent",
+            owned_native["prefer_local_intents"] is True
+            and owned_native["processed_locally"] is False
+            and len(added_agent_calls) == 1
+            and added_agent_calls[0]["conversation_id"] == conversation_id,
+            {"trace": owned_native, "agent_calls": added_agent_calls},
+        )
+        objective.check(
+            "agent-owned native command executed nothing through the custom gateway",
+            len(self.gateway_calls) == before_gateway_calls
+            and decision.get("execution_owner") in (None, "none"),
+            {
+                "gateway_calls_added": self.gateway_calls[before_gateway_calls:],
+                "decision": decision,
+            },
+        )
+        objective.check(
+            "agent-owned native turn disarmed the stale pending context",
+            after is not None
+            and not after["awaiting_followup"]
+            and not after["has_single_use_token"]
+            and after["actionable_target_entity"] is None,
+            after,
+        )
+        self.api_limitations.append(
+            {
+                "id": "agent-owned-ownership-signal",
+                "finding": "Core 2026.11.3 ConversationInput exposes no ownership or invocation field; the adapter must still report invocation='unknown' and agent_owned_continuation=False, so native delegation is not used even when Core owns the turn.",
+                "evidence": jsonable(
+                    {
+                        "decision_invocation": decision.get("invocation"),
+                        "decision_owner_flag": decision.get("agent_owned_continuation"),
+                        "notes": decision.get("notes"),
+                    }
+                ),
+            }
+        )
+        objective.evidence = {
+            "discovery": discovery,
+            "pending_before": pending,
+            "agent_owned_native": owned_native,
+            "agent_calls_added": added_agent_calls,
+            "decision": decision,
+            "pending_after": after,
         }
 
     def _record_common_limitations(self) -> None:

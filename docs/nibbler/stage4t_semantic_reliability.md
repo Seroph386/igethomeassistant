@@ -137,6 +137,23 @@ expectations are not altered.
   tests cover synthetic ownership bits, one inference call, native routes with
   no script calls, and fail-closed authorization; real ownership and stale
   pending context still need owner-only validation.
+- Source review of HA 2026.11.3 clarified why the adapter cannot do better:
+  `ConversationInput` exposes only text, context, IDs, language, agent ID and
+  optional extra prompt. It has no invocation-source or ownership field. The
+  Assist pipeline tracks the owning agent in `PipelineConversationData` and, on
+  the following turn, clears it before the agent is called and sets
+  `_intent_agent_only=True`, skipping sentence triggers and local intents. An
+  explicitly configured agent-owned pipeline therefore prevents native commands
+  from terminating before Nibbler, but the selected agent cannot tell that Core
+  owns the turn and must not condition native delegation on an unobservable
+  flag. A disposable-HA objective was added to verify the routing, disarming and
+  zero-execution behavior without touching production.
+- The restricted initial deployment therefore keeps complete explicit commands
+  on the native pipeline, lets Nibbler answer discovery/clarification/refusal
+  turns with no execution, and does not enable actionable contextual follow-ups
+  or native delegation. All existing execution interlocks stay in force. This
+  avoids blocking a useful controlled pilot on an ownership signal that Core
+  2026.11.3 does not expose.
 - The Assist pipeline selects the `Nibbler AI` conversation engine with local
   STT/TTS. The Ollama integration lists four conversation subentries, but the
   allowed read-only HAB commands expose titles, not subentry model/context
@@ -145,23 +162,39 @@ expectations are not altered.
   reconfigure flow or using restricted internal state, neither of which was
   done.
 
-## Next bounded evaluation plan
+## Focused evaluation design
 
-1. Keep the current artifacts and expectations frozen. Do not add household
-   synonyms or change expected decisions.
-2. Prefer a no-inference dry run of the candidate prompts and validator first;
-   that is covered by `tests/test_stage4t_candidate.py`.
-3. If only the remaining five requests are authorized, use them for a resident
-   `qwen3:8b` smoke test over a fixed five-scenario subset. Do not switch models.
-4. A full focused comparison of `qwen3:8b`, `qwen3:4b-instruct` and xLAM needs
-   24 requests (8 scenarios each), fresh inference budget and an approved quiet
-   period for non-resident models. Requests must stay sequential and isolated:
-   synthetic catalogs only, no HA service calls, no tool execution, no
-   persistent semantic cache and no model management.
-5. Record cold/warm wall latency, first-token and generation duration, prompt
-   and completion tokens, validation failures, decision/value accuracy and
-   unauthorized-execution count. Compare against the broader contract without
-   replacing it.
+The owner superseded the unused Stage 4S remainder with a fresh budget of up to
+120 sequential requests. The harness was extended with three phases whose job
+counts sum to exactly 120:
+
+| Phase | Workloads | Contract(s) | Requests |
+|---|---|---|---|
+| `stage4t_diagnostics` | Existing eight eligible diagnostic scenarios | `refined` + `candidate` | 48 |
+| `stage4t_unseen` | New separate ten-scenario synthetic set | `refined` + `candidate` | 60 |
+| `stage4t_controls` | Four order/wording controls | `candidate` only | 12 |
+
+The unseen set is distinct from the unchanged held-out set in
+`harness.benchmark`: three semantic-equivalence, three unsupported, one
+unsupported-catalog and three ambiguous cases, using unfamiliar labels
+(`Borealis`, `Ember`) and reversed candidate order. Controls hold text and
+expected decision fixed while reversing candidate order, so order dependence is
+measured directly. No original expectation was modified. Every candidate job
+records deterministic eligibility (action established, target `here`, real
+capability, no retry) before the single inference call.
+
+Reports keep deterministic zero-inference results separate and break routed
+results into structured validity, correct equivalent/no-match/ambiguity
+decisions, incorrect confident matches, unnecessary clarification, wrong
+equivalent values, overall routed accuracy and maximum inference calls.
+Telemetry keeps prompt/completion tokens, generation duration, first-token
+latency, validated-proposal latency, cold/warm wall latency, residency and
+context size.
+
+Isolation remains mandatory: synthetic catalogs and requests only, sequential
+requests, no HA service calls, no tool execution, no persistent semantic cache,
+no model download/create/delete/modify and no persistent Ollama configuration
+change. Original residency and keep-alive behavior are restored where practical.
 
 ## Verification evidence
 
