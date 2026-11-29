@@ -1558,6 +1558,7 @@ class Stage4OValidator:
             quiet_session = await self.session_state(
                 self.fixture["turns"]["apply"],
                 "stage4r-quiet-success",
+                user_name="validation-user-a",
                 satellite_id=satellite,
             )
             followup = await self.run_pipeline(
