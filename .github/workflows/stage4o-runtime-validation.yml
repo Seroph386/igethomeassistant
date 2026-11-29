@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      STAGE4O_ARTIFACT_DIR: ${{ runner.temp }}/stage4o-evidence
       STAGE4O_SKIP_REQUIREMENTS: "1"
     steps:
       - name: Check out repository
@@ -39,6 +38,8 @@ jobs:
           python scripts/check_hygiene.py
 
       - name: Stage 4O isolated runtime validation
+        env:
+          STAGE4O_ARTIFACT_DIR: ${{ runner.temp }}/stage4o-evidence
         run: python -m harness.runtime_validation
 
       - name: Upload Stage 4O evidence
@@ -46,6 +47,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: stage4o-evidence-${{ github.run_id }}
-          path: ${{ env.STAGE4O_ARTIFACT_DIR }}
+          path: ${{ runner.temp }}/stage4o-evidence
           if-no-files-found: error
           retention-days: 30
