@@ -394,3 +394,15 @@ No broad LLM benchmark, no model download or switch, no service installation,
 no firmware flash, no Core restart or reload, no Nibbler infrastructure change,
 no physical device action, no production pipeline edit, and no change to the
 restricted-pilot contract.
+
+## 10. Verification
+
+- Offline suite: **171 tests OK (16 skipped)**, including 7 new reducer tests.
+- `python3 -m harness.benchmark`: **8/8**, prompt max 1127 chars.
+- `python3 -m harness.replay`: **25/25** fixtures passed.
+- `python3 scripts/check_hygiene.py`: **147 files** checked, clean.
+- `git diff --check`: clean.
+- `scripts/stage4u_voice_baseline.py` smoke-checked against the three recorded
+  runs above; values match the table.
+- CI check runs for `9d6e7c2`: `validate`, `HA container import/startup smoke`
+  and `Real HA runtime on GitHub-hosted runner` all completed `success`.
